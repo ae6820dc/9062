@@ -20,6 +20,71 @@ const readingState = setupNewsReadingState({
   key: storageKey, dialog: detail, search, getStories: () => stories, openStory
 });
 
+const speakerStories = new WeakMap();
+const synthesizer = window.speechSynthesis;
+let playback = null;
+
+function updateSpeaker(button) {
+  const active = playback?.story === speakerStories.get(button);
+  const action = active ? 'Dừng đọc' : 'Nghe tin';
+  button.textContent = active ? '⏹️' : '🔊';
+  button.title = action;
+  button.setAttribute('aria-label', action + ': ' + speakerStories.get(button).title);
+}
+function refreshSpeakers() {
+  document.querySelectorAll('.story-speaker').forEach(updateSpeaker);
+}
+function stopReading() {
+  if (!playback) return;
+  playback = null;
+  synthesizer.cancel();
+  refreshSpeakers();
+}
+function toggleReading(story) {
+  const wasPlaying = playback?.story === story;
+  stopReading();
+  if (wasPlaying) return;
+  const session = { story, utterance: null };
+  playback = session;
+  refreshSpeakers();
+  const voices = synthesizer.getVoices();
+  const voice = voices.find(v => /^vi[-_]VN$/i.test(v.lang))
+    || voices.find(v => /^vi(?:[-_]|$)/i.test(v.lang));
+  const parts = [story.title, ...(story.body.match(/[^.!?]+[.!?]*\s*/g) || [])];
+  let index = 0;
+  function next() {
+    if (playback !== session) return;
+    if (index === parts.length) {
+      playback = null;
+      refreshSpeakers();
+      return;
+    }
+    const speech = new SpeechSynthesisUtterance(parts[index++].trim());
+    session.utterance = speech;
+    speech.lang = voice?.lang || 'vi-VN';
+    if (voice) speech.voice = voice;
+    speech.onend = next;
+    speech.onerror = () => {
+      if (playback !== session) return;
+      stopReading();
+      alert('Không thể đọc tin. Hãy kiểm tra cài đặt giọng đọc tiếng Việt trên thiết bị.');
+    };
+    synthesizer.speak(speech);
+  }
+  next();
+}
+function speakerButton(story) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'story-speaker';
+  speakerStories.set(button, story);
+  updateSpeaker(button);
+  button.hidden = !synthesizer || !window.SpeechSynthesisUtterance;
+  button.onclick = () => toggleReading(story);
+  return button;
+}
+window.addEventListener('pagehide', stopReading);
+
 function restoreStories() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -58,6 +123,7 @@ function generateStory() {
 }
 
 function generateBatch() {
+  stopReading();
   stories = Array.from({ length: batchSize }, generateStory);
   saveStories();
   render();
@@ -92,6 +158,8 @@ function openStory(index) {
   const story = stories[index];
   document.querySelector('#detail-title').textContent = story.title;
   document.querySelector('#detail-body').textContent = story.body;
+  detail.querySelector('.story-speaker')?.remove();
+  document.querySelector('#detail-body').before(speakerButton(story));
   detail.showModal();
   readingState.opened(index);
 }
@@ -110,13 +178,13 @@ function render() {
     const share = element('button', 'Chia sẻ');
     share.onclick = () => shareStory(story);
     const actions = element('div', '', 'actions');
-    actions.append(read, share);
+    actions.append(speakerButton(story), read, share);
     const content = element('div', '', 'content');
     content.append(
       element('div', story.category + ' · Châm biếm', 'tag'),
+      actions,
       element('h2', story.title),
-      element('p', story.body),
-      actions
+      element('p', story.body)
     );
     const article = document.createElement('article');
     article.append(art, content);
@@ -151,6 +219,7 @@ async function loadDictionary() {
 
 newButton.onclick = generateBatch;
 oneButton.onclick = () => {
+  stopReading();
   stories = [generateStory(), ...stories].slice(0, 24);
   saveStories();
   render();
