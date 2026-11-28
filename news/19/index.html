@@ -38,6 +38,8 @@
     dialog::backdrop { background: #0c1424b9; }
     footer { text-align: center; padding: 24px; }
     footer a { color: #224e9a; }
+    .actions { margin-top: 8px; }
+    .back-to-top { display: grid; place-items: center; width: 44px; height: 44px; margin: 12px auto 0; border-radius: 10px; background: #152f58; color: white; text-decoration: none; font-size: 20px; }
   </style>
   <script defer src="../reading-state.js"></script>
   <script defer src="./news.js"></script>
@@ -45,7 +47,7 @@
   <script defer src="../pwa-install.js"></script>
 </head>
 <body>
-  <header><h1>🌪️ विश्व हल्लाउने समाचार</h1></header>
+  <header id="page-top" tabindex="-1"><h1>🌪️ विश्व हल्लाउने समाचार</h1></header>
   <div class="ticker">🔴 ताजा खबर: वास्तविकताले फेरि शीर्षकहरूको जिम्मेवारी लिन अस्वीकार गरेको छ!</div>
   <main>
     <div class="notice">🤣 सबै समाचार अनियमित रूपमा छानिएका शब्दबाट बनेका काल्पनिक व्यङ्ग्य हुन्।</div>
@@ -66,6 +68,7 @@
   <footer>
     <div><bdi dir="ltr">Program ID: 9062000000000013</bdi></div>
     <a href="./dictionary-source.txt">शब्दकोशको स्रोत र इजाजतपत्र</a>
+    <a class="back-to-top" href="#page-top" aria-label="पृष्ठको शीर्षमा जानुहोस्" title="पृष्ठको शीर्षमा जानुहोस्">↑</a>
   </footer>
 </body>
 </html>
