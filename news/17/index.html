@@ -38,6 +38,8 @@
     dialog::backdrop { background: #0c1424b9; }
     footer { text-align: center; padding: 24px; }
     footer a { color: #224e9a; }
+    .actions { margin-top: 8px; }
+    .back-to-top { display: grid; place-items: center; width: 44px; height: 44px; margin: 12px auto 0; border-radius: 10px; background: #152f58; color: white; text-decoration: none; font-size: 20px; }
   </style>
   <script defer src="../reading-state.js"></script>
   <script defer src="./news.js"></script>
@@ -45,7 +47,7 @@
   <script defer src="../pwa-install.js"></script>
 </head>
 <body>
-  <header>
+  <header id="page-top" tabindex="-1">
     <h1>🌪️ Wiadomości, które wstrząsają światem</h1>
     <small>Program ID <bdi dir="ltr">9062000000000011</bdi></small>
   </header>
@@ -68,6 +70,7 @@
   </dialog>
   <footer>
     <a href="./dictionary-source.txt">Źródło i licencja słownika</a>
+    <a class="back-to-top" href="#page-top" aria-label="Na górę strony" title="Na górę strony">↑</a>
   </footer>
 </body>
 </html>
