@@ -37,6 +37,8 @@
     dialog::backdrop { background: #0c1424b9; }
     footer { text-align: center; padding: 24px; }
     footer a { color: #224e9a; }
+    .actions { margin-top: 8px; }
+    .back-to-top { display: grid; place-items: center; width: 44px; height: 44px; margin: 12px auto 0; border-radius: 10px; background: #152f58; color: white; text-decoration: none; font-size: 20px; }
   </style>
   <script defer src="../reading-state.js"></script>
   <script defer src="./news.js"></script>
@@ -44,7 +46,7 @@
   <script defer src="../pwa-install.js"></script>
 </head>
 <body>
-  <header><h1>🌪️ اخباری که دنیا را تکان می‌دهد</h1></header>
+  <header id="page-top" tabindex="-1"><h1>🌪️ اخباری که دنیا را تکان می‌دهد</h1></header>
   <div class="ticker">🔴 خبر فوری: واقعیت دوباره زیر بار مسئولیت تیترها نرفت!</div>
   <main>
     <div class="notice">🤣 همهٔ خبرهای این صفحه ساختگی و طنزآمیزند و از واژه‌های تصادفی ساخته شده‌اند.</div>
@@ -65,6 +67,7 @@
   <footer>
     <div><bdi dir="ltr">Program ID: 906200000000000E</bdi></div>
     <a href="./dictionary-source.txt">منبع واژه‌نامه (Lilak)</a>
+    <a class="back-to-top" href="#page-top" aria-label="رفتن به بالای صفحه" title="رفتن به بالای صفحه">↑</a>
   </footer>
 </body>
 </html>
