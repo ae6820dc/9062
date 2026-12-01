@@ -91,7 +91,7 @@ function restoreStories() {
     if (Array.isArray(saved) && saved.length && saved.length <= 24 &&
         saved.every(story => story && typeof story.title === 'string' &&
           typeof story.body === 'string' && categories.includes(story.category) && symbols.includes(story.symbol))) {
-      return saved;
+      return saved.map(story => ({ ...story, body: story.body.replace(/\r?\n(?:\r?\n)+/g, ' ') }));
     }
   } catch {}
   return [];
@@ -114,13 +114,13 @@ function randomText(length, addPunctuation = false) {
 }
 
 function generateStory() {
-  const paragraphs = Array.from({ length: 5 }, () => {
-    const firstLength = 5 + Math.floor(Math.random() * 11);
-    return randomText(firstLength, true) + ' ' + randomText(20 - firstLength, true);
+  const sentences = Array.from({ length: 22 }, () => {
+    const length = 5 + Math.floor(Math.random() * 14);
+    return randomText(length, true);
   });
   return {
     title: randomText(4 + Math.floor(Math.random() * 7)),
-    body: paragraphs.join('\n\n'),
+    body: sentences.join(' '),
     category: pick(categories),
     symbol: pick(symbols)
   };
