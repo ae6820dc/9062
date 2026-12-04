@@ -169,7 +169,8 @@ const batchCounter = document.querySelector('#batch-count');
 const batchDigits = batchCounter.firstElementChild;
 const cycleFields = document.querySelectorAll('.cycle-counter output span');
 const cycleLimits = [536870912n, 16777216n, 524288n, 16384n, 512n];
-const batchCountKey = key + ':batch-count';
+// Start a new count for the current set of cycle limits.
+const batchCountKey = key + ':batch-count-v2';
 let batchesGenerated = 0n;
 try {
   const savedCount = localStorage.getItem(batchCountKey);
