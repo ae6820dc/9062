@@ -32,30 +32,33 @@
   flex: 0 0 100%;
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(3px, 1vw, 9px);
 }
 .cycle-counter output {
-  padding: 9px 4px;
+  padding: 9px 1px;
   border: 1px solid #cbd3df;
   border-radius: 10px;
   background: #14233b;
   color: #fff;
   text-align: center;
-  font-size: clamp(14px, 4vw, 18px);
+  font-size: clamp(9px, 3.125vw, 18px);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .cycle-counter small {
-  margin-inline-start: .2em;
+  display: block;
+  margin-top: 2px;
   color: #c4d1e6;
-  font-size: .75em;
+  font-size: max(9px, .75em);
 }
 </style></head><body><header id="page-top" tabindex="-1"><h1>🌪️ WORLD-SHAKING NEWS</h1><small>Completely random English word generator • 100% fictional satire</small></header><div class="ticker">🔴 BREAKING: Reality once again refuses responsibility for the headlines!</div><main class="wrap"><div class="notice"><b>🤣 SATIRE:</b> Every article is randomly assembled fiction. This is not a real news service.</div><div class="tools"><button id="new">🎲 12 new wild stories</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">Batches generated</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="Cycle counters">
-  <output for="new" aria-label="400-step counter"><span>000</span><small>/ 400</small></output>
-  <output for="new" aria-label="32-step counter"><span>00</span><small>/ 32</small></output>
-  <output for="new" aria-label="8-step counter"><span>0</span><small>/ 8</small></output>
+  <output for="new" aria-label="Counter from 0 to 16777216"><span>0</span><small>/ 16777216</small></output>
+  <output for="new" aria-label="Counter from 0 to 8192"><span>0</span><small>/ 8192</small></output>
+  <output for="new" aria-label="Counter from 0 to 512"><span>0</span><small>/ 512</small></output>
+  <output for="new" aria-label="Counter from 0 to 32"><span>0</span><small>/ 32</small></output>
+  <output for="new" aria-label="Counter from 0 to 8"><span>0</span><small>/ 8</small></output>
 </div><input id="search" placeholder="🔎 Search stories…" aria-label="Search"><button id="install">📲 Install</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><footer>World-Shaking News • Random satire • Program ID: 9062000000000002<a class="back-to-top" href="#page-top" aria-label="Back to top" title="Back to top">↑</a></footer><script src="../reading-state.js"></script><script>
 const categories=['COSMIC CHAOS','BREAKING NEWS','WORLD REPORT','SCIENCE?','POLITICAL ABSURDITY','WEATHER DRAMA'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
@@ -165,7 +168,7 @@ const generationButton = document.querySelector('#new');
 const batchCounter = document.querySelector('#batch-count');
 const batchDigits = batchCounter.firstElementChild;
 const cycleFields = document.querySelectorAll('.cycle-counter output span');
-const cycleLimits = [400n, 32n, 8n];
+const cycleLimits = [16777216n, 8192n, 512n, 32n, 8n];
 const batchCountKey = key + ':batch-count';
 let batchesGenerated = 0n;
 try {
@@ -180,13 +183,11 @@ function showBatchCount() {
   batchDigits.textContent = batchesGenerated.toString();
   showLastDigits();
 
-  const started = batchesGenerated > 0n;
-  let position = started ? batchesGenerated - 1n : 0n;
+  let position = batchesGenerated;
   for (let i = cycleLimits.length - 1; i >= 0; i--) {
-    const limit = cycleLimits[i];
-    const value = started ? position % limit + 1n : 0n;
-    cycleFields[i].textContent = value.toString().padStart(limit.toString().length, '0');
-    position /= limit;
+    const range = cycleLimits[i] + 1n;
+    cycleFields[i].textContent = (position % range).toString();
+    position /= range;
   }
 }
 showBatchCount();
