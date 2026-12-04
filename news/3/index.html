@@ -54,11 +54,11 @@
   font-size: max(9px, .75em);
 }
 </style></head><body><header id="page-top" tabindex="-1"><h1>🌪️ WELTERSCHÜTTERNDE NACHRICHTEN</h1><small>Völlig zufälliger deutscher Wortgenerator • 100 % erfundene Satire</small></header><div class="ticker">🔴 EILMELDUNG: Die Realität übernimmt erneut keine Verantwortung für die Schlagzeilen!</div><main class="wrap"><div class="notice"><b>🤣 SATIRE:</b> Alle Meldungen sind zufällig zusammengestellte, frei erfundene Satire. Keine echten Nachrichten.</div><div class="tools"><button id="new">🎲 12 neue verrückte Meldungen</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">Generierungen gesamt</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="Zykluszähler">
-  <output for="new" aria-label="Zähler von 0 bis 536870912"><span>0</span><small>/ 536870912</small></output>
-  <output for="new" aria-label="Zähler von 0 bis 16777216"><span>0</span><small>/ 16777216</small></output>
-  <output for="new" aria-label="Zähler von 0 bis 524288"><span>0</span><small>/ 524288</small></output>
-  <output for="new" aria-label="Zähler von 0 bis 16384"><span>0</span><small>/ 16384</small></output>
-  <output for="new" aria-label="Zähler von 0 bis 512"><span>0</span><small>/ 512</small></output>
+  <output for="new" aria-label="Zähler von 0 bis 536870911"><span>0</span><small>/ 536870911</small></output>
+  <output for="new" aria-label="Zähler von 0 bis 16777215"><span>0</span><small>/ 16777215</small></output>
+  <output for="new" aria-label="Zähler von 0 bis 524287"><span>0</span><small>/ 524287</small></output>
+  <output for="new" aria-label="Zähler von 0 bis 16383"><span>0</span><small>/ 16383</small></output>
+  <output for="new" aria-label="Zähler von 0 bis 511"><span>0</span><small>/ 511</small></output>
 </div><input id="search" placeholder="🔎 Meldungen durchsuchen…" aria-label="Suche"><button id="install">📲 Installieren</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><footer>Welterschütternde Nachrichten • Zufällige Satire • Program ID: 9062000000000003<a class="back-to-top" href="#page-top" aria-label="Zum Seitenanfang" title="Zum Seitenanfang">↑</a></footer><script src="../reading-state.js"></script><script>
 const categories=['KOSMISCHES CHAOS','EILMELDUNG','WELTNACHRICHT','WISSENSCHAFT?','POLITISCHE ABSURDITÄT','WETTERDRAMA'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
@@ -168,7 +168,7 @@ const generationButton = document.querySelector('#new');
 const batchCounter = document.querySelector('#batch-count');
 const batchDigits = batchCounter.firstElementChild;
 const cycleFields = document.querySelectorAll('.cycle-counter output span');
-const cycleLimits = [536870912n, 16777216n, 524288n, 16384n, 512n];
+const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
 const batchCountKey = key + ':batch-count';
 let batchesGenerated = 0n;
 try {
