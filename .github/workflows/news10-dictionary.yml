@@ -1,8 +1,5 @@
 name: Import Arabic dictionary
 on:
-  push:
-    paths:
-      - '.github/workflows/news10-dictionary.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -34,7 +31,7 @@ jobs:
           if not candidates: raise RuntimeError('No readable Arabic dictionary')
           count,enc,words=max(candidates,key=lambda x:x[0])
           if count<10000: raise RuntimeError(f'Only {count} Arabic entries')
-          output=pathlib.Path('news/10/arabic-dictionary.txt')
+          output=pathlib.Path('news/10/1/arabic-dictionary.txt')
           output.parent.mkdir(parents=True,exist_ok=True)
           output.write_text('\n'.join(sorted(words))+'\n',encoding='utf-8')
           print('Saved',count,'distinct Arabic dictionary entries, encoding:',enc)
@@ -43,8 +40,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news/10/arabic-dictionary.txt
+          git add news/10/1/arabic-dictionary.txt
           if ! git diff --cached --quiet; then
-            git commit -m "Add Arabic Hunspell dictionary to news/10"
+            git commit -m "Add Arabic Hunspell dictionary to news/10/1"
             git push
           fi

@@ -1,8 +1,5 @@
 name: Import English dictionary (100k)
 on:
-  push:
-    paths:
-      - '.github/workflows/news2-dictionary.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -26,7 +23,7 @@ jobs:
           selected = [valid[(i*(len(valid)-1))//99999] for i in range(100000)]
           if len(set(selected)) != 100000:
               raise RuntimeError('Unexpected duplicate in selected words')
-          out=pathlib.Path('news/2/english-dictionary-100k.txt')
+          out=pathlib.Path('news/2/1/english-dictionary-100k.txt')
           out.parent.mkdir(parents=True, exist_ok=True)
           out.write_text('\n'.join(selected)+'\n', encoding='utf-8')
           print(f'Saved {len(selected)} unique English dictionary entries from {len(valid)} valid source words')
@@ -35,8 +32,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news/2/english-dictionary-100k.txt
+          git add news/2/1/english-dictionary-100k.txt
           if ! git diff --cached --quiet; then
-            git commit -m "Add verified 100,000-word English dictionary to news/2"
+            git commit -m "Add verified 100,000-word English dictionary to news/2/1"
             git push
           fi

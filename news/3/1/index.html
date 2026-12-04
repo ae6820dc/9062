@@ -1,0 +1,219 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Welterschütternde Nachrichten"><link rel="manifest" href="./manifest-de.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>Welterschütternde Nachrichten</title><style>*{box-sizing:border-box}body{margin:0;background:#eef1f6;color:#152033;font-family:system-ui,-apple-system,Segoe UI,sans-serif}header{background:#101827;color:white;padding:18px max(16px,calc((100vw - 1120px)/2))}h1{font-size:clamp(27px,5vw,43px);margin:0}header small{color:#c4d1e6}.ticker{background:#d3213a;color:white;padding:12px 18px;font-weight:800}.wrap{max-width:1120px;margin:auto;padding:20px 15px}.notice{background:#fff3d8;border-left:5px solid #e5a41d;padding:12px 16px;border-radius:7px;margin-bottom:17px}.tools{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}button,input{font:inherit;border-radius:10px;padding:11px 14px;border:1px solid #cbd3df}button{background:#14233b;color:white;cursor:pointer}button:hover{background:#314d73}input{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}.article{background:white;border-radius:16px;overflow:hidden;box-shadow:0 5px 22px #15203312;display:flex;flex-direction:column}.art{width:100%;aspect-ratio:16/9;object-fit:cover;background:#c4d8ef}.content{padding:18px;flex:1}.tag{color:#c3213b;font-size:11px;font-weight:900;letter-spacing:1px}.content h2{font-size:18px;line-height:1.3;margin:10px 0}.content p{font-size:20px;line-height:1.6;color:#465368}.foot{display:flex;gap:8px;flex-wrap:wrap}footer{text-align:center;padding:26px;color:#66758a}dialog{border:0;border-radius:17px;max-width:690px;width:calc(100% - 24px);padding:23px;max-height:90vh;overflow:auto}dialog::backdrop{background:#0c1424b9}dialog img{width:100%;border-radius:12px}dialog p{font-size:22px;line-height:1.8}#install{display:none}.content p,dialog p{text-align:start;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}.back-to-top{display:grid;place-items:center;width:44px;height:44px;margin:12px auto 0;border-radius:10px;background:#14233b;color:#fff;text-decoration:none;font-size:20px}.content>.foot{margin-top:8px}
+.batch-counter {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid #cbd3df;
+  border-radius: 10px;
+  background: #14233b;
+  color: #fff;
+}
+.batch-counter-label {
+  color: #c4d1e6;
+  font-size: .85em;
+  font-weight: 700;
+}
+.batch-count {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.batch-count::-webkit-scrollbar { display: none; }
+.batch-count > span { display: block; min-width: 100%; width: max-content; }
+
+.cycle-counter {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .75fr);
+  gap: clamp(3px, 1vw, 9px);
+}
+.cycle-counter output {
+  padding: 9px 1px;
+  border: 1px solid #cbd3df;
+  border-radius: 10px;
+  background: #14233b;
+  color: #fff;
+  text-align: center;
+  font-size: clamp(9px, 3.125vw, 18px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cycle-counter small {
+  display: block;
+  margin-top: 2px;
+  color: #c4d1e6;
+  font-size: max(9px, .75em);
+}
+</style></head><body><header id="page-top" tabindex="-1"><h1>🌪️ WELTERSCHÜTTERNDE NACHRICHTEN</h1><small>Völlig zufälliger deutscher Wortgenerator • 100 % erfundene Satire</small></header><div class="ticker">🔴 EILMELDUNG: Die Realität übernimmt erneut keine Verantwortung für die Schlagzeilen!</div><main class="wrap"><div class="notice"><b>🤣 SATIRE:</b> Alle Meldungen sind zufällig zusammengestellte, frei erfundene Satire. Keine echten Nachrichten.</div><div class="tools"><button id="new">🎲 12 neue verrückte Meldungen</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">Generierungen gesamt</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="Zykluszähler">
+  <output for="new" aria-label="Zähler von 0 bis 536870911"><span>0</span><small>/ 536870911</small></output>
+  <output for="new" aria-label="Zähler von 0 bis 16777215"><span>0</span><small>/ 16777215</small></output>
+  <output for="new" aria-label="Zähler von 0 bis 524287"><span>0</span><small>/ 524287</small></output>
+  <output for="new" aria-label="Zähler von 0 bis 16383"><span>0</span><small>/ 16383</small></output>
+  <output for="new" aria-label="Zähler von 0 bis 511"><span>0</span><small>/ 511</small></output>
+</div><input id="search" placeholder="🔎 Meldungen durchsuchen…" aria-label="Suche"><button id="install">📲 Installieren</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><footer>Welterschütternde Nachrichten • Zufällige Satire • Program ID: 9062000000000003<a class="back-to-top" href="#page-top" aria-label="Zum Seitenanfang" title="Zum Seitenanfang">↑</a></footer><script src="../../reading-state.js"></script><script>
+const categories=['KOSMISCHES CHAOS','EILMELDUNG','WELTNACHRICHT','WISSENSCHAFT?','POLITISCHE ABSURDITÄT','WETTERDRAMA'];
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const low=s=>s.charAt(0).toLocaleLowerCase('de')+s.slice(1);
+const count=s=>(s.match(/\S+/g)||[]).length;
+const words=('der die das ein eine einer einem einen eines und oder aber nicht ja nein was warum wie wo wann heute gestern morgen jetzt dann später vielleicht sicher niemals immer einmal zweimal schnell langsam sehr völlig fast schon weil obwohl deshalb trotzdem während jeder jemand niemand etwas nichts alles überall irgendwo nirgendwo hier dort zurück vorwärts wieder Wolke Sonne Mond Erde Stern Planet Mars Jupiter Saturn Galaxie Universum Schwerkraft Zeit Raum Kaffee Suppe Kartoffel Gurke Pfannkuchen Löffel Gabel Teller Tisch Stuhl Tür Fenster Schlüssel Schuh Socke Hose Mantel Hut Bus Zug Flugzeug Rakete Fahrrad Auto Schiff Uboot Meer Fluss Berg Tal Wald Baum Blume Gras Stein Sand Schnee Regen Sturm Wind Donner Blitz Wetter Vorhersage Temperatur Uhr Kalender Frühstück Mittagessen Abendessen Schule Lehrer Schüler Wissenschaftler Forscher Professor Universität Labor Experiment Entdeckung Theorie Beweis Frage Antwort Rätsel Geheimnis Bericht Ankündigung Schlagzeile Zeitung Zeitschrift Fernsehen Radio Satellit Computer Tastatur Bildschirm Batterie Internet Webseite Anwendung Nachricht Email Telefon Roboter Maschine Motor Knopf Schalter Rad Aufzug Treppe Flur Tunnel Brücke Straße Stadt Dorf Land Königreich Parlament Präsident Minister Bürgermeister Rat Ausschuss Abteilung Büro Sitzung Konferenz Rede Debatte Streit Vereinbarung Entscheidung Wahl Gesetz Politik Wirtschaft Geld Markt Bank Geschäft Fabrik Lager Laden Supermarkt Kunde Mitarbeiter Manager Direktor Buchhalter Haushalt Rechnung Quittung Zahlung Steuer Gewinn Verlust Preis Rabatt Währung Schatz Diamant Gold Silber Kupfer Eisen Stahl Glas Plastik Papier Pappe Bleistift Notizbuch Wörterbuch Enzyklopädie Bibliothek Museum Theater Kino Musik Konzert Gitarre Klavier Trommel Geige Gemälde Skulptur Foto Kamera Objektiv Teleskop Mikroskop Astronaut Raumschiff Außerirdischer Dinosaurier Pinguin Huhn Ente Taube Hamster Elefant Giraffe Löwe Tiger Bär Wolf Fuchs Kaninchen Katze Hund Pferd Kuh Schaf Ziege Fisch Hai Wal Delfin Krake Krebs Spinne Schmetterling Biene Ameise Mücke Frosch Schlange Schildkröte Krokodil Drache Zauberer Magier Pirat Kapitän Seemann Pilot Fahrer Fahrgast Tourist Besucher Nachbar Freund Familie Mutter Vater Bruder Schwester Cousin Großvater Großmutter Baby Kind Jugendlicher Erwachsener Riese winzig riesig mikroskopisch geheimnisvoll ungewöhnlich gewöhnlich seltsam unglaublich unmöglich außergewöhnlich bemerkenswert spektakulär verwirrend lächerlich absurd erfunden imaginär hypothetisch theoretisch offiziell inoffiziell geheim öffentlich privat lokal global universell kosmisch lunar solar planetarisch galaktisch wissenschaftlich politisch wirtschaftlich kulturell historisch zukünftig alt modern digital virtuell automatisch manuell zufällig unvorhersehbar überraschend plötzlich dringend wichtig kritisch dramatisch lustig ernst professionell akademisch international national regional kommunal legal illegal logisch unlogisch mathematisch statistisch physikalisch chemisch biologisch astronomisch geologisch meteorologisch psychologisch philosophisch technologisch mechanisch elektrisch elektronisch magnetisch quantenphysikalisch nuklear gravitativ bürokratisch diplomatisch administrativ pädagogisch landwirtschaftlich industriell finanziell kommerziell experimentell unsichtbar sichtbar leise laut bunt hell dunkel rot blau grün gelb lila orange weiß schwarz grau silbern golden gefroren kochend schwebend fliegend gehend laufend springend tanzend singend schreiend flüsternd lachend weinend schlafend träumend denkend lesend schreibend zählend rechnend messend wiegend drehend fallend steigend wachsend schrumpfend explodierend schmelzend verdampfend verschwindend erscheinend ankommend abfahrend zurückkehrend wartend suchend entdeckend erfindend berichtend erklärend vorhersagend verneinend bestätigend fragend fordernd bittend ankündigend untersuchend prüfend diskutierend feiernd protestierend kündigend ernennend wählend verhandelnd organisierend ordnend ersetzend verwandelnd umkehrend vergleichend beobachtend aufzeichnend dokumentierend übersetzend veröffentlichend druckend sendend hochladend herunterladend verbindend trennend reparierend zerstörend bauend planend vorbereitend kochend essend trinkend schmeckend riechend berührend hörend sehend schauend zuhörend erinnernd vergessend verstehend missverstehend zustimmend widersprechend gewinnend verlierend findend vermissend öffnend schließend startend stoppend pausierend neustartend fortsetzend beendend versehentlich absichtlich angeblich möglicherweise wahrscheinlich definitiv absolut erstaunlich merkwürdig dringend ernsthaft statistisch theoretisch historisch politisch wirtschaftlich rechtlich weltweit örtlich öffentlich heimlich rasch langsam sorgfältig zufällig dramatisch schön schrecklich erfolgreich erfolglos sofort schließlich dauerhaft vorübergehend Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag Januar Februar März April Mai Juni Juli August September Oktober November Dezember erste zweite dritte vierte fünfte sechste siebte achte neunte zehnte hundert tausend Million Milliarde Billion null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn zwanzig dreißig vierzig fünfzig sechzig siebzig achtzig neunzig unendlich unmöglich unglaublich erstaunlich beispiellos spektakulär bizarr katastrophal erfreulich neugierig eigenartig Unsinn Chaos Verwirrung Paradox Widerspruch Hypothese Folge Ergebnis Reaktion Antwort Aussage Erklärung Interpretation Beobachtung Untersuchung Experiment Messung Berechnung Wahrscheinlichkeit Möglichkeit Unmöglichkeit Notfall Überraschung Katastrophe Sieg Niederlage Feier Unsicherheit Gewissheit Entdeckung Erfindung Offenbarung Vorhersage Korrelation Zufall Ursache Bürokratie Papierkram Sandwich Banane Ananas Wassermelone Erdbeere Himbeere Blaubeere Zitrone Apfel Birne Pfirsich Kirsche Mango Kokosnuss Kürbis Zwiebel Knoblauch Pilz Käse Brot Butter Milch Joghurt Schokolade Vanille Zimt Pfeffer Salz Zucker Honig Marmelade Müsli Keks Kuchen Torte Pizza Burger Nudeln Spaghetti Reis Bohnen Erbsen Karotten Tomate Salat Brokkoli Spinat Kohl Wurst Speck Hähnchen Pute Gans Hummer Lachs Thunfisch Sardine Auster Garnele Seetang Vulkan Erdbeben Tsunami Hurrikan Tornado Schneesturm Lawine Erdrutsch Wüste Insel Kontinent Halbinsel Archipel Asteroid Komet Meteor Meteorit Nebel Schwarzesloch Wurmloch Supernova Sternbild Umlaufbahn Sonnenfinsternis Tagundnachtgleiche Sonnenwende Atmosphäre Sauerstoff Wasserstoff Stickstoff Helium Kohlenstoff Neon Argon Uran Plutonium Photon Elektron Proton Neutron Atom Molekül Teilchen Welle Frequenz Schwingung Resonanz Energie Kraft Bewegung Beschleunigung Geschwindigkeit Entfernung Richtung Winkel Kreis Dreieck Quadrat Rechteck Polygon Kugel Würfel Pyramide Dimension Geometrie Algebra Analysis Fakultät Permutation Kombination Wahrscheinlichkeit Unendlichkeit Zufall Generator Simulation Algorithmus Datenbank Speicher Browser Netzwerk Server Client Passwort Sicherheit Verschlüsselung Hexadezimal Binär Dezimal Oktal Symbol Zeichen Unicode Sprache Deutsch Grammatik Satz Absatz Titel Artikel Geschichte Schlagzeile Zitat Quelle Referenz Fiktion Satire Humor Komödie Ironie Parodie Fantasie Kreativität Analyse Schlussfolgerung Empfehlung Spekulation').split(' ');
+let wordForms=words.slice();
+async function loadDictionary(){try{const response=await fetch('./german-dictionary.txt',{cache:'force-cache'});if(!response.ok)throw Error('HTTP '+response.status);const clean=(await response.text()).split(/\r?\n/).map(w=>w.trim()).filter(w=>/^[a-zäöüßÄÖÜ]{2,}$/.test(w));const dictionary=[...new Set(clean)];if(dictionary.length<10000)throw Error('Wörterbuch zu klein');wordForms=[...new Set([...words,...dictionary])];console.info('Deutsches Wörterbuch geladen:',wordForms.length)}catch(err){console.warn('Wörterbuch nicht verfügbar; integrierter Wortschatz aktiv:',err)}}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const newsSubjects=["Die Regierung","Die Wissenschaftsakademie","Der Stadtrat","Die Museumsleitung","Der Wetterdienst","Das Parlament","Ein Forschungsteam","Die Bibliotheksleitung"];
+const newsVerbs=["kündigte eine dringende Untersuchung an","veröffentlichte einen überraschenden Bericht","berief eine Sondersitzung ein","präsentierte ein unerwartetes Ergebnis"];
+const newsTemplates=["{a} erklärte, dass der Zusammenhang zwischen „{b}“ und „{d}“ weiter untersucht werden müsse.","Auf einer Pressekonferenz betonte {a} die Bedeutung von „{b}“.","Fachleute verglichen „{b}“ mit „{d}“ und kamen zu einem rätselhaften Ergebnis.","Die Debatte über „{b}“ wurde immer heftiger, während {a} zur Ruhe aufrief.","Ein geheimer Bericht behauptet, dass „{b}“ die Zukunft von „{d}“ verändern könnte.","{a} {v}, nachdem „{b}“ unerwartet aufgetaucht war."];
+// Fully random dictionary words: no grammatical or semantic sentence templates.
+const randomEndings=[".","!","?"];
+const randomSeparators=[",",";",":"];
+function randomSentence(){
+  const n=5+Math.floor(Math.random()*14);
+  const arr=Array.from({length:n},()=>pick(wordForms));
+  const joiner=' ';
+  if(n>7&&Math.random()<0.65){const pos=2+Math.floor(Math.random()*(n-4));arr[pos-1]+=' '+pick(randomSeparators);}
+  let s=arr.join(joiner).trim();
+  s=s.charAt(0).toLocaleUpperCase("de")+s.slice(1);
+  return s+pick(randomEndings);
+}
+const sentenceSeparator=' ';
+function generate(){
+  const body=Array.from({length:22},()=>randomSentence()).join(sentenceSeparator);
+  const titleWords=Array.from({length:4+Math.floor(Math.random()*7)},()=>pick(wordForms));
+  let title=titleWords.join(' ');
+  title=title.charAt(0).toLocaleUpperCase("de")+title.slice(1);
+  title+=pick(randomEndings);
+  return {title,body,category:pick(categories),symbol:pick(['☀️','🌙','🪐','🚀','🐔','🌍','👽','🚌','🥔','🐧','⏰','☁️'])};
+}
+function art(symbol){const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#14233c"/><stop offset="1" stop-color="#523f75"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><text x="400" y="225" font-size="150" text-anchor="middle" dominant-baseline="central">'+symbol+'</text></svg>';return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+const key = '59662322D44DE3A4';let stories;try{stories=JSON.parse(localStorage.getItem(key));if(!Array.isArray(stories)||!stories.length)throw 0;
+  for(const story of stories){
+    if(typeof story?.body==='string')story.body=story.body.replace(/\r?\n(?:\r?\n)+/g,sentenceSeparator);
+  }
+}catch(e){stories=[]}function save(){try{localStorage.setItem(key,JSON.stringify(stories))}catch(e){}}
+const grid=document.querySelector('#grid'),dialog=document.querySelector('#detail');const readingState = setupNewsReadingState({ storageKey: '374196BB32BD532E', dialog, search: document.querySelector('#search'), getStories: () => stories, openStory });
+const speakerStories = new WeakMap();
+const synthesizer = window.speechSynthesis;
+let playback = null;
+
+function updateSpeaker(button) {
+  const active = playback?.story === speakerStories.get(button);
+  const action = active ? 'Vorlesen beenden' : 'Vorlesen';
+  button.textContent = active ? '⏹️' : '🔊';
+  button.title = action;
+  button.setAttribute('aria-label', action + ': ' + speakerStories.get(button).title);
+}
+function refreshSpeakers() {
+  document.querySelectorAll('.story-speaker').forEach(updateSpeaker);
+}
+function stopReading() {
+  if (!playback) return;
+  playback = null;
+  synthesizer.cancel();
+  refreshSpeakers();
+}
+function toggleReading(story) {
+  const wasPlaying = playback?.story === story;
+  stopReading();
+  if (wasPlaying) return;
+  const session = { story, utterance: null };
+  playback = session;
+  refreshSpeakers();
+  const voice = synthesizer.getVoices().find(v => /^de(?:[-_]|$)/i.test(v.lang));
+  const parts = [story.title, ...(story.body.match(/[^.!?]+[.!?]*\s*/g) || [])];
+  let index = 0;
+  function next() {
+    if (playback !== session) return;
+    if (index === parts.length) {
+      playback = null;
+      refreshSpeakers();
+      return;
+    }
+    const speech = new SpeechSynthesisUtterance(parts[index++].trim());
+    session.utterance = speech;
+    speech.lang = voice?.lang || 'de-DE';
+    if (voice) speech.voice = voice;
+    speech.onend = next;
+    speech.onerror = () => {
+      if (playback !== session) return;
+      stopReading();
+      alert('Vorlesen fehlgeschlagen. Bitte prüfe die Einstellungen für die deutsche Sprachausgabe.');
+    };
+    synthesizer.speak(speech);
+  }
+  next();
+}
+function speakerButton(story) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'story-speaker';
+  speakerStories.set(button, story);
+  updateSpeaker(button);
+  button.hidden = !synthesizer || !window.SpeechSynthesisUtterance;
+  button.onclick = () => toggleReading(story);
+  return button;
+}
+window.addEventListener('pagehide', stopReading);
+function openStory(i){let s=stories[i],el=document.querySelector('#detailbody');el.replaceChildren();let img=document.createElement('img');img.width=800;img.height=450;img.style.height='auto';img.src=art(s.symbol);img.alt='Humorvolle, stilisierte Illustration: '+s.symbol;let tag=document.createElement('div');tag.className='tag';tag.textContent=s.category+' · ERFUNDENE SATIRE';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let note=document.createElement('small');note.textContent='Dieser Artikel wurde automatisch erstellt und ist vollständig erfundene Satire.';el.append(img,tag,h,speakerButton(s),p,note);dialog.showModal();readingState.opened(i)}
+function render(){let q=document.querySelector('#search').value.toLowerCase();grid.replaceChildren();stories.forEach((s,i)=>{if(!(s.title+' '+s.body+' '+s.category).toLocaleLowerCase('de').includes(q))return;let article=document.createElement('article');article.className='article';let img=document.createElement('img');img.className='art';img.src=art(s.symbol);img.alt='Stilisierte Illustration: '+s.symbol;let content=document.createElement('div');content.className='content';let tag=document.createElement('span');tag.className='tag';tag.textContent=s.category+' · SATIRE';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let foot=document.createElement('div');foot.className='foot';let read=document.createElement('button');read.textContent='Ganze Meldung';read.onclick=()=>openStory(i);let share=document.createElement('button');share.textContent='Teilen';share.onclick=async()=>{let text='🤣 Erfundene satirische Meldung: '+s.title+'\n\n'+s.body+'\n\n'+location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:s.title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('Meldung kopiert!')}else prompt('Kopieren:',text)}catch(e){}};foot.append(speakerButton(s),read,share);content.append(tag,foot,h,p);article.append(img,content);grid.append(article)})}
+const generationButton = document.querySelector('#new');
+const batchCounter = document.querySelector('#batch-count');
+const batchDigits = batchCounter.firstElementChild;
+const cycleFields = document.querySelectorAll('.cycle-counter output span');
+const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
+const batchCountKey = '4181A456CC3D4205';
+let batchesGenerated = 0n;
+try {
+  const savedCount = localStorage.getItem(batchCountKey);
+  if (savedCount && /^\d+$/.test(savedCount)) batchesGenerated = BigInt(savedCount);
+} catch {}
+
+function showLastDigits() {
+  batchCounter.scrollLeft = batchCounter.scrollWidth;
+}
+function showBatchCount() {
+  batchDigits.textContent = batchesGenerated.toString();
+  showLastDigits();
+
+  let position = batchesGenerated;
+  for (let i = cycleLimits.length - 1; i >= 0; i--) {
+    const range = cycleLimits[i] + 1n;
+    cycleFields[i].textContent = (position % range).toString();
+    position /= range;
+  }
+}
+showBatchCount();
+new ResizeObserver(showLastDigits).observe(batchCounter);
+
+generationButton.onclick = () => {
+  stopReading();
+  stories = Array.from({ length: 12 }, generate);
+  batchesGenerated += 1n;
+  try {
+    localStorage.setItem(batchCountKey, batchesGenerated.toString());
+  } catch {}
+  showBatchCount();
+  save();
+  render();
+};
+document.querySelector('#search').oninput=render;document.querySelector('#close').onclick=()=>dialog.close();render();
+readingState.restore();
+generationButton.disabled = true;
+loadDictionary().finally(() => {
+  if (!stories.length) {
+    stories = Array.from({ length: 12 }, generate);
+    save();
+    render();
+  }
+  generationButton.disabled = false;
+});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.querySelector('#install').style.display='block'});document.querySelector('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
+</script></body></html>

@@ -1,8 +1,5 @@
 name: Import Japanese dictionary
 on:
-  push:
-    paths:
-      - '.github/workflows/news8-dictionary.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -46,7 +43,7 @@ jobs:
                   entry.clear()
           if len(words)<10000:
               raise RuntimeError(f'Only {len(words)} valid Japanese dictionary entries')
-          output=pathlib.Path('news/8/japanese-dictionary.txt')
+          output=pathlib.Path('news/8/1/japanese-dictionary.txt')
           output.parent.mkdir(parents=True,exist_ok=True)
           output.write_text('\n'.join(sorted(words))+'\n',encoding='utf-8')
           print('Saved',len(words),'distinct Japanese dictionary entries')
@@ -55,8 +52,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news/8/japanese-dictionary.txt
+          git add news/8/1/japanese-dictionary.txt
           if ! git diff --cached --quiet; then
-            git commit -m "Add attributed JMdict Japanese dictionary to news/8"
+            git commit -m "Add attributed JMdict Japanese dictionary to news/8/1"
             git push
           fi

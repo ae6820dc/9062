@@ -1,8 +1,5 @@
 name: Import Latin dictionary
 on:
-  push:
-    paths:
-      - '.github/workflows/news9-dictionary.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -33,7 +30,7 @@ jobs:
           if not candidates: raise RuntimeError('No readable Latin dictionary')
           count,enc,words=max(candidates,key=lambda x:x[0])
           if count<10000: raise RuntimeError(f'Only {count} Latin dictionary entries')
-          output=pathlib.Path('news/9/latin-dictionary.txt')
+          output=pathlib.Path('news/9/1/latin-dictionary.txt')
           output.parent.mkdir(parents=True,exist_ok=True)
           output.write_text('\n'.join(sorted(words,key=str.casefold))+'\n',encoding='utf-8')
           print('Saved',count,'distinct Latin dictionary entries, encoding:',enc)
@@ -42,8 +39,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news/9/latin-dictionary.txt
+          git add news/9/1/latin-dictionary.txt
           if ! git diff --cached --quiet; then
-            git commit -m "Add licensed Latin dictionary to news/9"
+            git commit -m "Add licensed Latin dictionary to news/9/1"
             git push
           fi

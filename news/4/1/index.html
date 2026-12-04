@@ -1,0 +1,219 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nouvelles bouleversantes"><link rel="manifest" href="./manifest-fr.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>Nouvelles bouleversantes</title><style>*{box-sizing:border-box}body{margin:0;background:#eef1f6;color:#152033;font-family:system-ui,-apple-system,Segoe UI,sans-serif}header{background:#101827;color:white;padding:18px max(16px,calc((100vw - 1120px)/2))}h1{font-size:clamp(27px,5vw,43px);margin:0}header small{color:#c4d1e6}.ticker{background:#d3213a;color:white;padding:12px 18px;font-weight:800}.wrap{max-width:1120px;margin:auto;padding:20px 15px}.notice{background:#fff3d8;border-left:5px solid #e5a41d;padding:12px 16px;border-radius:7px;margin-bottom:17px}.tools{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}button,input{font:inherit;border-radius:10px;padding:11px 14px;border:1px solid #cbd3df}button{background:#14233b;color:white;cursor:pointer}button:hover{background:#314d73}input{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}.article{background:white;border-radius:16px;overflow:hidden;box-shadow:0 5px 22px #15203312;display:flex;flex-direction:column}.art{width:100%;aspect-ratio:16/9;object-fit:cover;background:#c4d8ef}.content{padding:18px;flex:1}.tag{color:#c3213b;font-size:11px;font-weight:900;letter-spacing:1px}.content h2{font-size:18px;line-height:1.3;margin:10px 0}.content p{font-size:20px;line-height:1.6;color:#465368}.foot{display:flex;gap:8px;flex-wrap:wrap}footer{text-align:center;padding:26px;color:#66758a}dialog{border:0;border-radius:17px;max-width:690px;width:calc(100% - 24px);padding:23px;max-height:90vh;overflow:auto}dialog::backdrop{background:#0c1424b9}dialog img{width:100%;border-radius:12px}dialog p{font-size:22px;line-height:1.8}#install{display:none}.content p,dialog p{text-align:start;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}.back-to-top{display:grid;place-items:center;width:44px;height:44px;margin:12px auto 0;border-radius:10px;background:#14233b;color:#fff;text-decoration:none;font-size:20px}.content>.foot{margin-top:8px}
+.batch-counter {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid #cbd3df;
+  border-radius: 10px;
+  background: #14233b;
+  color: #fff;
+}
+.batch-counter-label {
+  color: #c4d1e6;
+  font-size: .85em;
+  font-weight: 700;
+}
+.batch-count {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.batch-count::-webkit-scrollbar { display: none; }
+.batch-count > span { display: block; min-width: 100%; width: max-content; }
+
+.cycle-counter {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .75fr);
+  gap: clamp(3px, 1vw, 9px);
+}
+.cycle-counter output {
+  padding: 9px 1px;
+  border: 1px solid #cbd3df;
+  border-radius: 10px;
+  background: #14233b;
+  color: #fff;
+  text-align: center;
+  font-size: clamp(9px, 3.125vw, 18px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cycle-counter small {
+  display: block;
+  margin-top: 2px;
+  color: #c4d1e6;
+  font-size: max(9px, .75em);
+}
+</style></head><body><header id="page-top" tabindex="-1"><h1>🌪️ NOUVELLES BOULEVERSANTES</h1><small>Générateur de mots français entièrement aléatoire • Satire 100 % fictive</small></header><div class="ticker">🔴 FLASH INFO : La réalité décline encore toute responsabilité pour les gros titres !</div><main class="wrap"><div class="notice"><b>🤣 SATIRE:</b> Tous les articles sont des fictions satiriques assemblées au hasard. Ce ne sont pas de vraies informations.</div><div class="tools"><button id="new">🎲 12 nouvelles infos délirantes</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">Générations au total</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="Compteurs de cycles">
+  <output for="new" aria-label="Compteur de 0 à 536870911"><span>0</span><small>/ 536870911</small></output>
+  <output for="new" aria-label="Compteur de 0 à 16777215"><span>0</span><small>/ 16777215</small></output>
+  <output for="new" aria-label="Compteur de 0 à 524287"><span>0</span><small>/ 524287</small></output>
+  <output for="new" aria-label="Compteur de 0 à 16383"><span>0</span><small>/ 16383</small></output>
+  <output for="new" aria-label="Compteur de 0 à 511"><span>0</span><small>/ 511</small></output>
+</div><input id="search" placeholder="🔎 Rechercher des articles…" aria-label="Recherche"><button id="install">📲 Installer</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><footer>Nouvelles bouleversantes • Satire aléatoire • Program ID: 9062000000000004<a class="back-to-top" href="#page-top" aria-label="Haut de page" title="Haut de page">↑</a></footer><script src="../../reading-state.js"></script><script>
+const categories=['CHAOS COSMIQUE','DERNIÈRE MINUTE','ACTUALITÉ MONDIALE','SCIENCE ?','ABSURDITÉ POLITIQUE','DRAME MÉTÉO'];
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const low=s=>s.charAt(0).toLocaleLowerCase('fr')+s.slice(1);
+const count=s=>(s.match(/\S+/g)||[]).length;
+const words=('le la les un une des du de et ou mais pas oui non que quoi qui pourquoi comment où quand aujourd’hui hier demain maintenant alors ensuite peutêtre certainement jamais toujours parfois rapidement lentement très complètement presque déjà parceque pourtant cependant tandisque chacun quelquun personne quelquechose rien tout partout ici là retour avant après encore nuage soleil lune terre étoile planète mars jupiter saturne galaxie univers gravité temps espace café soupe pomme terre concombre crêpe cuillère fourchette assiette table chaise porte fenêtre clé chaussure chaussette pantalon manteau chapeau bus train avion fusée vélo voiture bateau mer rivière montagne vallée forêt arbre fleur herbe pierre sable neige pluie tempête vent tonnerre éclair météo prévision température horloge calendrier matin soir minuit midi petit déjeuner dîner école professeur élève scientifique chercheur université laboratoire expérience découverte théorie preuve question réponse mystère secret rapport annonce titre journal magazine télévision radio satellite ordinateur clavier écran batterie internet site application message téléphone robot machine moteur bouton interrupteur roue ascenseur escalier couloir tunnel pont route rue ville village pays royaume parlement président ministre maire conseil comité département bureau réunion conférence discours débat argument accord décision élection loi politique économie argent marché banque entreprise usine entrepôt magasin supermarché client employé directeur comptable budget facture reçu paiement taxe bénéfice perte prix réduction monnaie trésor diamant or argent cuivre fer acier verre plastique papier carton crayon carnet dictionnaire encyclopédie bibliothèque musée théâtre cinéma musique concert guitare piano tambour violon peinture sculpture photographie caméra objectif télescope microscope astronaute vaisseau extraterrestre dinosaure pingouin poulet canard pigeon hamster éléphant girafe lion tigre ours loup renard lapin chat chien cheval vache mouton chèvre poisson requin baleine dauphin pieuvre crabe araignée papillon abeille fourmi moustique grenouille serpent tortue crocodile dragon sorcier magicien pirate capitaine marin pilote conducteur passager touriste visiteur voisin ami famille mère père frère sœur cousin grandpère grandmère bébé enfant adolescent adulte géant minuscule énorme microscopique mystérieux inhabituel ordinaire étrange incroyable impossible extraordinaire remarquable spectaculaire déroutant ridicule absurde fictif imaginaire hypothétique théorique officiel secret public privé local mondial universel cosmique lunaire solaire planétaire galactique scientifique politique économique culturel historique futur ancien moderne numérique virtuel automatique manuel aléatoire imprévisible surprenant soudain urgent important critique dramatique hilarant drôle sérieux professionnel académique international national régional municipal légal illégal logique illogique mathématique statistique physique chimique biologique astronomique géologique météorologique psychologique philosophique technologique mécanique électrique électronique magnétique quantique nucléaire gravitationnel bureaucratique diplomatique administratif éducatif agricole industriel financier commercial expérimental invisible visible silencieux bruyant coloré brillant sombre rouge bleu vert jaune violet orange blanc noir gris argenté doré gelé bouillant flottant volant marchant courant sautant dansant chantant criant chuchotant riant pleurant dormant rêvant pensant lisant écrivant comptant calculant mesurant pesant tournant tombant montant grandissant rétrécissant explosant fondant évaporant disparaissant apparaissant arrivant partant revenant attendant cherchant découvrant inventant rapportant expliquant prédisant niant confirmant demandant annonçant enquêtant inspectant discutant célébrant protestant démissionnant nommant élisant négociant organisant réorganisant remplaçant transformant inversant comparant observant enregistrant documentant traduisant publiant imprimant diffusant téléchargeant connectant déconnectant réparant détruisant construisant planifiant préparant cuisinant mangeant buvant goûtant sentant touchant écoutant voyant regardant rappelant oubliant comprenant mécomprenant acceptant refusant gagnant perdant trouvant manquant ouvrant fermant commençant arrêtant reprenant continuant terminant accidentellement volontairement officiellement secrètement soudainement mystérieusement apparemment prétendument probablement définitivement absolument extraordinairement remarquablement bizarrement inhabituellement immédiatement finalement définitivement temporairement lundi mardi mercredi jeudi vendredi samedi dimanche janvier février mars avril mai juin juillet août septembre octobre novembre décembre premier deuxième troisième quatrième cinquième sixième septième huitième neuvième dixième cent mille million milliard zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dixsept dixhuit dixneuf vingt trente quarante cinquante soixante soixantedix quatrevingt quatrevingtdix infini impossible incroyable étonnant inédit spectaculaire bizarre catastrophique délicieux curieux particulier absurdité absurdités chaos confusion paradoxe contradiction hypothèse conséquence résultat réaction réponse déclaration explication interprétation observation enquête expérience mesure calcul probabilité possibilité impossibilité urgence surprise catastrophe victoire défaite célébration incertitude certitude découverte invention révélation prédiction corrélation coïncidence causalité bureaucratie paperasse sandwich banane ananas pastèque fraise framboise myrtille citron pomme poire pêche cerise mangue noix coco citrouille oignon ail champignon fromage pain beurre lait yaourt chocolat vanille cannelle poivre sel sucre miel confiture céréale biscuit gâteau tarte pizza hamburger nouilles spaghetti riz haricots pois carottes tomate laitue brocoli épinards chou saucisse bacon dinde oie homard saumon thon sardine huître crevette algue volcan séisme tsunami ouragan tornade blizzard avalanche glissement désert île continent péninsule archipel astéroïde comète météore météorite nébuleuse trou noir supernova constellation orbite éclipse équinoxe solstice atmosphère oxygène hydrogène azote hélium carbone néon argon uranium plutonium photon électron proton neutron atome molécule particule onde fréquence vibration résonance énergie force mouvement accélération vitesse distance direction angle cercle triangle carré rectangle polygone sphère cube pyramide dimension géométrie algèbre analyse factorielle permutation combinaison probabilité infinité hasard générateur simulation algorithme base données stockage mémoire navigateur réseau serveur client mot passe sécurité chiffrement hexadécimal binaire décimal octal symbole caractère unicode langue français grammaire phrase paragraphe titre article histoire citation source référence fiction satire humour comédie ironie parodie imagination créativité conclusion recommandation spéculation').split(' ');
+let wordForms=words.slice();
+async function loadDictionary(){try{const response=await fetch('./french-dictionary.txt',{cache:'force-cache'});if(!response.ok)throw Error('HTTP '+response.status);const clean=(await response.text()).split(/\r?\n/).map(w=>w.trim()).filter(w=>/^[a-zàâäæçéèêëîïôœùûüÿA-ZÀÂÄÆÇÉÈÊËÎÏÔŒÙÛÜŸ]{2,}$/.test(w));const dictionary=[...new Set(clean)];if(dictionary.length<10000)throw Error('Dictionnaire trop petit');wordForms=[...new Set([...words,...dictionary])];console.info('Dictionnaire français chargé :',wordForms.length)}catch(err){console.warn('Dictionnaire indisponible, vocabulaire intégré utilisé :',err)}}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const newsSubjects=["Le gouvernement","Le conseil municipal","Le ministère de la recherche","Le musée national","Le service météorologique","Le parlement","Un groupe de chercheurs","Le directeur de la bibliothèque"];
+const newsVerbs=["a annoncé une enquête urgente","a publié un rapport surprenant","a convoqué une réunion extraordinaire","a présenté une conclusion inattendue"];
+const newsTemplates=["Selon les experts, le lien entre « {b} » et « {d} » mérite une nouvelle enquête.","Lors d’une conférence de presse, {a} a souligné l’importance de « {b} ».","Après avoir comparé « {b} » et « {d} », les spécialistes sont restés perplexes.","La controverse autour de « {b} » s’est intensifiée, tandis que {a} appelait au calme.","Un rapport mystérieux affirme que « {b} » pourrait transformer l’avenir de « {d} ».","{a} {v} après l’apparition inattendue de « {b} »."];
+// Fully random dictionary words: no grammatical or semantic sentence templates.
+const randomEndings=[".","!","?"];
+const randomSeparators=[",",";",":"];
+function randomSentence(){
+  const n=5+Math.floor(Math.random()*14);
+  const arr=Array.from({length:n},()=>pick(wordForms));
+  const joiner=' ';
+  if(n>7&&Math.random()<0.65){const pos=2+Math.floor(Math.random()*(n-4));arr[pos-1]+=' '+pick(randomSeparators);}
+  let s=arr.join(joiner).trim();
+  s=s.charAt(0).toLocaleUpperCase("fr")+s.slice(1);
+  return s+pick(randomEndings);
+}
+const sentenceSeparator=' ';
+function generate(){
+  const body=Array.from({length:22},()=>randomSentence()).join(sentenceSeparator);
+  const titleWords=Array.from({length:4+Math.floor(Math.random()*7)},()=>pick(wordForms));
+  let title=titleWords.join(' ');
+  title=title.charAt(0).toLocaleUpperCase("fr")+title.slice(1);
+  title+=pick(randomEndings);
+  return {title,body,category:pick(categories),symbol:pick(['☀️','🌙','🪐','🚀','🐔','🌍','👽','🚌','🥔','🐧','⏰','☁️'])};
+}
+function art(symbol){const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#14233c"/><stop offset="1" stop-color="#523f75"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><text x="400" y="225" font-size="150" text-anchor="middle" dominant-baseline="central">'+symbol+'</text></svg>';return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+const key = '7AE9665126BD43CD';let stories;try{stories=JSON.parse(localStorage.getItem(key));if(!Array.isArray(stories)||!stories.length)throw 0;
+  for(const story of stories){
+    if(typeof story?.body==='string')story.body=story.body.replace(/\r?\n(?:\r?\n)+/g,sentenceSeparator);
+  }
+}catch(e){stories=[]}function save(){try{localStorage.setItem(key,JSON.stringify(stories))}catch(e){}}
+const grid=document.querySelector('#grid'),dialog=document.querySelector('#detail');const readingState = setupNewsReadingState({ storageKey: '6D65B95EA189C5A3', dialog, search: document.querySelector('#search'), getStories: () => stories, openStory });
+const speakerStories = new WeakMap();
+const synthesizer = window.speechSynthesis;
+let playback = null;
+
+function updateSpeaker(button) {
+  const active = playback?.story === speakerStories.get(button);
+  const action = active ? 'Arrêter la lecture' : 'Lire à voix haute';
+  button.textContent = active ? '⏹️' : '🔊';
+  button.title = action;
+  button.setAttribute('aria-label', action + ': ' + speakerStories.get(button).title);
+}
+function refreshSpeakers() {
+  document.querySelectorAll('.story-speaker').forEach(updateSpeaker);
+}
+function stopReading() {
+  if (!playback) return;
+  playback = null;
+  synthesizer.cancel();
+  refreshSpeakers();
+}
+function toggleReading(story) {
+  const wasPlaying = playback?.story === story;
+  stopReading();
+  if (wasPlaying) return;
+  const session = { story, utterance: null };
+  playback = session;
+  refreshSpeakers();
+  const voice = synthesizer.getVoices().find(v => /^fr(?:[-_]|$)/i.test(v.lang));
+  const parts = [story.title, ...(story.body.match(/[^.!?]+[.!?]*\s*/g) || [])];
+  let index = 0;
+  function next() {
+    if (playback !== session) return;
+    if (index === parts.length) {
+      playback = null;
+      refreshSpeakers();
+      return;
+    }
+    const speech = new SpeechSynthesisUtterance(parts[index++].trim());
+    session.utterance = speech;
+    speech.lang = voice?.lang || 'fr-FR';
+    if (voice) speech.voice = voice;
+    speech.onend = next;
+    speech.onerror = () => {
+      if (playback !== session) return;
+      stopReading();
+      alert('La lecture a échoué. Vérifiez les réglages de la voix française sur votre appareil.');
+    };
+    synthesizer.speak(speech);
+  }
+  next();
+}
+function speakerButton(story) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'story-speaker';
+  speakerStories.set(button, story);
+  updateSpeaker(button);
+  button.hidden = !synthesizer || !window.SpeechSynthesisUtterance;
+  button.onclick = () => toggleReading(story);
+  return button;
+}
+window.addEventListener('pagehide', stopReading);
+function openStory(i){let s=stories[i],el=document.querySelector('#detailbody');el.replaceChildren();let img=document.createElement('img');img.width=800;img.height=450;img.style.height='auto';img.src=art(s.symbol);img.alt='Illustration humoristique stylisée : '+s.symbol;let tag=document.createElement('div');tag.className='tag';tag.textContent=s.category+' · SATIRE INVENTÉE';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let note=document.createElement('small');note.textContent='Cet article est généré automatiquement et relève entièrement de la satire fictive.';el.append(img,tag,h,speakerButton(s),p,note);dialog.showModal();readingState.opened(i)}
+function render(){let q=document.querySelector('#search').value.toLowerCase();grid.replaceChildren();stories.forEach((s,i)=>{if(!(s.title+' '+s.body+' '+s.category).toLocaleLowerCase('fr').includes(q))return;let article=document.createElement('article');article.className='article';let img=document.createElement('img');img.className='art';img.src=art(s.symbol);img.alt='Illustration stylisée : '+s.symbol;let content=document.createElement('div');content.className='content';let tag=document.createElement('span');tag.className='tag';tag.textContent=s.category+' · SATIRE';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let foot=document.createElement('div');foot.className='foot';let read=document.createElement('button');read.textContent='Article complet';read.onclick=()=>openStory(i);let share=document.createElement('button');share.textContent='Partager';share.onclick=async()=>{let text='🤣 Info satirique inventée : '+s.title+'\n\n'+s.body+'\n\n'+location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:s.title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('Article copié !')}else prompt('Copier :',text)}catch(e){}};foot.append(speakerButton(s),read,share);content.append(tag,foot,h,p);article.append(img,content);grid.append(article)})}
+const generationButton = document.querySelector('#new');
+const batchCounter = document.querySelector('#batch-count');
+const batchDigits = batchCounter.firstElementChild;
+const cycleFields = document.querySelectorAll('.cycle-counter output span');
+const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
+const batchCountKey = '3CDDC9676813A842';
+let batchesGenerated = 0n;
+try {
+  const savedCount = localStorage.getItem(batchCountKey);
+  if (savedCount && /^\d+$/.test(savedCount)) batchesGenerated = BigInt(savedCount);
+} catch {}
+
+function showLastDigits() {
+  batchCounter.scrollLeft = batchCounter.scrollWidth;
+}
+function showBatchCount() {
+  batchDigits.textContent = batchesGenerated.toString();
+  showLastDigits();
+
+  let position = batchesGenerated;
+  for (let i = cycleLimits.length - 1; i >= 0; i--) {
+    const range = cycleLimits[i] + 1n;
+    cycleFields[i].textContent = (position % range).toString();
+    position /= range;
+  }
+}
+showBatchCount();
+new ResizeObserver(showLastDigits).observe(batchCounter);
+
+generationButton.onclick = () => {
+  stopReading();
+  stories = Array.from({ length: 12 }, generate);
+  batchesGenerated += 1n;
+  try {
+    localStorage.setItem(batchCountKey, batchesGenerated.toString());
+  } catch {}
+  showBatchCount();
+  save();
+  render();
+};
+document.querySelector('#search').oninput=render;document.querySelector('#close').onclick=()=>dialog.close();render();
+readingState.restore();
+generationButton.disabled = true;
+loadDictionary().finally(() => {
+  if (!stories.length) {
+    stories = Array.from({ length: 12 }, generate);
+    save();
+    render();
+  }
+  generationButton.disabled = false;
+});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.querySelector('#install').style.display='block'});document.querySelector('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
+</script></body></html>

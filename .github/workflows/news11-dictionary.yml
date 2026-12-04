@@ -1,8 +1,5 @@
 name: Import Chinese dictionary
 on:
-  push:
-    paths:
-      - '.github/workflows/news11-dictionary.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -32,7 +29,7 @@ jobs:
               if re.fullmatch(r'[\u3400-\u9fff\uf900-\ufaff]{2,8}',simplified):
                   words.add(simplified)
           if len(words)<10000: raise RuntimeError(f'Only {len(words)} Chinese entries')
-          output=pathlib.Path('news/11/chinese-dictionary.txt')
+          output=pathlib.Path('news/11/1/chinese-dictionary.txt')
           output.parent.mkdir(parents=True,exist_ok=True)
           output.write_text('\n'.join(sorted(words))+'\n',encoding='utf-8')
           print('Saved',len(words),'distinct Simplified Chinese CC-CEDICT entries')
@@ -41,8 +38,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news/11/chinese-dictionary.txt
+          git add news/11/1/chinese-dictionary.txt
           if ! git diff --cached --quiet; then
-            git commit -m "Import CC-CEDICT Chinese dictionary into news/11"
+            git commit -m "Import CC-CEDICT Chinese dictionary into news/11/1"
             git push
           fi

@@ -1,8 +1,5 @@
 name: Import Russian dictionary
 on:
-  push:
-    paths:
-      - '.github/workflows/news7-dictionary.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -40,7 +37,7 @@ jobs:
           count,encoding,words=max(candidates,key=lambda item:item[0])
           if count<10000:
               raise RuntimeError(f'Only {count} Russian entries after decoding with {encoding}')
-          output=pathlib.Path('news/7/russian-dictionary.txt')
+          output=pathlib.Path('news/7/1/russian-dictionary.txt')
           output.parent.mkdir(parents=True,exist_ok=True)
           output.write_text('\n'.join(sorted(words,key=str.casefold))+'\n',encoding='utf-8')
           print('Saved',count,'distinct Russian dictionary entries; decoded as',encoding)
@@ -49,8 +46,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news/7/russian-dictionary.txt
+          git add news/7/1/russian-dictionary.txt
           if ! git diff --cached --quiet; then
-            git commit -m "Add licensed Russian dictionary to news/7"
+            git commit -m "Add licensed Russian dictionary to news/7/1"
             git push
           fi
