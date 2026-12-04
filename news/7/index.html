@@ -54,11 +54,11 @@
   font-size: max(9px, .75em);
 }
 </style></head><body><header id="page-top" tabindex="-1"><h1>🌪️ НОВОСТИ, ПОТРЯСАЮЩИЕ МИР</h1><small>Генератор случайных русских слов • 100% вымышленная сатира</small></header><div class="ticker">🔴 СРОЧНО: реальность вновь отказалась отвечать за заголовки!</div><main class="wrap"><div class="notice"><b>🤣 САТИРА:</b> Все материалы созданы случайным образом и являются вымышленной сатирой. Это не настоящие новости.</div><div class="tools"><button id="new">🎲 12 новых абсурдных новостей</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">Всего генераций</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="Счётчики циклов">
-  <output for="new" aria-label="Счётчик от 0 до 536870912"><span>0</span><small>/ 536870912</small></output>
-  <output for="new" aria-label="Счётчик от 0 до 16777216"><span>0</span><small>/ 16777216</small></output>
-  <output for="new" aria-label="Счётчик от 0 до 524288"><span>0</span><small>/ 524288</small></output>
-  <output for="new" aria-label="Счётчик от 0 до 16384"><span>0</span><small>/ 16384</small></output>
-  <output for="new" aria-label="Счётчик от 0 до 512"><span>0</span><small>/ 512</small></output>
+  <output for="new" aria-label="Счётчик от 0 до 536870911"><span>0</span><small>/ 536870911</small></output>
+  <output for="new" aria-label="Счётчик от 0 до 16777215"><span>0</span><small>/ 16777215</small></output>
+  <output for="new" aria-label="Счётчик от 0 до 524287"><span>0</span><small>/ 524287</small></output>
+  <output for="new" aria-label="Счётчик от 0 до 16383"><span>0</span><small>/ 16383</small></output>
+  <output for="new" aria-label="Счётчик от 0 до 511"><span>0</span><small>/ 511</small></output>
 </div><input id="search" placeholder="🔎 Поиск новостей…" aria-label="Поиск"><button id="install">📲 Установить</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><footer>Новости, потрясающие мир • Случайная сатира • Program ID: 9062000000000007<a class="back-to-top" href="#page-top" aria-label="В начало страницы" title="В начало страницы">↑</a></footer><script src="../reading-state.js"></script><script>
 const categories=['КОСМИЧЕСКИЙ ХАОС',"СРОЧНЫЕ НОВОСТИ",'МИРОВЫЕ НОВОСТИ','НАУКА?','ПОЛИТИЧЕСКИЙ АБСУРД','ПОГОДНАЯ ДРАМА'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
@@ -168,7 +168,7 @@ const generationButton = document.querySelector('#new');
 const batchCounter = document.querySelector('#batch-count');
 const batchDigits = batchCounter.firstElementChild;
 const cycleFields = document.querySelectorAll('.cycle-counter output span');
-const cycleLimits = [536870912n, 16777216n, 524288n, 16384n, 512n];
+const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
 const batchCountKey = key + ':batch-count';
 let batchesGenerated = 0n;
 try {
