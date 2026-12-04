@@ -1,6 +1,6 @@
 'use strict';
 
-const storageKey = '9062000000000010';
+const storageKey = 'DE29FFABC2E7D99E';
 const dictionarySize = 706203;
 const batchSize = 12;
 const categories = ['Vitenskap', 'Verdensrommet', 'Kultur', 'Vær', 'Verden', 'Siste nytt'];
@@ -15,7 +15,7 @@ const batchCounter = document.querySelector('#batch-count');
 const batchDigits = batchCounter.firstElementChild;
 const cycleFields = document.querySelectorAll('.cycle-counter output span');
 const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
-const batchCountKey = storageKey + ':batch-count';
+const batchCountKey = 'DC6F841D2157A600';
 const pick = items => items[Math.floor(Math.random() * items.length)];
 
 let words = [];
@@ -26,7 +26,7 @@ try {
   if (savedCount && /^\d+$/.test(savedCount)) batchesGenerated = BigInt(savedCount);
 } catch {}
 const readingState = setupNewsReadingState({
-  key: storageKey, dialog: detail, search, getStories: () => stories, openStory
+  storageKey: '2590098CB7E954C5', dialog: detail, search, getStories: () => stories, openStory
 });
 
 const speakerStories = new WeakMap();

@@ -1,6 +1,6 @@
 'use strict';
 
-const storageKey = '906200000000000F';
+const storageKey = 'EF2EC9A8C366B6D4';
 const dictionarySize = 71810;
 const batchSize = 12;
 const categories = ['Khoa học', 'Vũ trụ', 'Văn hóa', 'Thời tiết', 'Tin thế giới', 'Tin nóng'];
@@ -15,7 +15,7 @@ const batchCounter = document.querySelector('#batch-count');
 const batchDigits = batchCounter.firstElementChild;
 const cycleFields = document.querySelectorAll('.cycle-counter output span');
 const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
-const batchCountKey = storageKey + ':batch-count';
+const batchCountKey = 'FD8314B43ACF8935';
 const pick = items => items[Math.floor(Math.random() * items.length)];
 
 let words = [];
@@ -26,7 +26,7 @@ try {
   if (savedCount && /^\d+$/.test(savedCount)) batchesGenerated = BigInt(savedCount);
 } catch {}
 const readingState = setupNewsReadingState({
-  key: storageKey, dialog: detail, search, getStories: () => stories, openStory
+  storageKey: 'CAC37899CB37AAC0', dialog: detail, search, getStories: () => stories, openStory
 });
 
 const speakerStories = new WeakMap();

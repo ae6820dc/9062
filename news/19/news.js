@@ -1,6 +1,6 @@
 'use strict';
 
-const storageKey = '9062000000000013';
+const storageKey = '05E8F0B59EEA664C';
 const dictionarySize = 100000;
 const batchSize = 12;
 const categories = ['विज्ञान', 'अन्तरिक्ष', 'संस्कृति', 'मौसम', 'विश्व', 'ताजा खबर'];
@@ -15,7 +15,7 @@ const batchCounter = document.querySelector('#batch-count');
 const batchDigits = batchCounter.firstElementChild;
 const cycleFields = document.querySelectorAll('.cycle-counter output span');
 const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
-const batchCountKey = storageKey + ':batch-count';
+const batchCountKey = '815E34317F326EA9';
 const pick = items => items[Math.floor(Math.random() * items.length)];
 
 let words = [];
@@ -26,7 +26,7 @@ try {
   if (savedCount && /^\d+$/.test(savedCount)) batchesGenerated = BigInt(savedCount);
 } catch {}
 const readingState = setupNewsReadingState({
-  key: storageKey, dialog: detail, search, getStories: () => stories, openStory
+  storageKey: 'A4CF1BBC6F071644', dialog: detail, search, getStories: () => stories, openStory
 });
 
 const speakerStories = new WeakMap();

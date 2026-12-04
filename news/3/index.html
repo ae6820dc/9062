@@ -94,12 +94,12 @@ function generate(){
   return {title,body,category:pick(categories),symbol:pick(['☀️','🌙','🪐','🚀','🐔','🌍','👽','🚌','🥔','🐧','⏰','☁️'])};
 }
 function art(symbol){const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#14233c"/><stop offset="1" stop-color="#523f75"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><text x="400" y="225" font-size="150" text-anchor="middle" dominant-baseline="central">'+symbol+'</text></svg>';return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-const key='welterschuetternde-nachrichten-3-v1-pure-random-v2';let stories;try{stories=JSON.parse(localStorage.getItem(key));if(!Array.isArray(stories)||!stories.length)throw 0;
+const key = '59662322D44DE3A4';let stories;try{stories=JSON.parse(localStorage.getItem(key));if(!Array.isArray(stories)||!stories.length)throw 0;
   for(const story of stories){
     if(typeof story?.body==='string')story.body=story.body.replace(/\r?\n(?:\r?\n)+/g,sentenceSeparator);
   }
 }catch(e){stories=[]}function save(){try{localStorage.setItem(key,JSON.stringify(stories))}catch(e){}}
-const grid=document.querySelector('#grid'),dialog=document.querySelector('#detail');const readingState = setupNewsReadingState({ key, dialog, search: document.querySelector('#search'), getStories: () => stories, openStory });
+const grid=document.querySelector('#grid'),dialog=document.querySelector('#detail');const readingState = setupNewsReadingState({ storageKey: '374196BB32BD532E', dialog, search: document.querySelector('#search'), getStories: () => stories, openStory });
 const speakerStories = new WeakMap();
 const synthesizer = window.speechSynthesis;
 let playback = null;
@@ -169,7 +169,7 @@ const batchCounter = document.querySelector('#batch-count');
 const batchDigits = batchCounter.firstElementChild;
 const cycleFields = document.querySelectorAll('.cycle-counter output span');
 const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
-const batchCountKey = key + ':batch-count';
+const batchCountKey = '4181A456CC3D4205';
 let batchesGenerated = 0n;
 try {
   const savedCount = localStorage.getItem(batchCountKey);

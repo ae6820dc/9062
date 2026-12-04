@@ -1,10 +1,10 @@
 'use strict';
 
-function setupNewsReadingState({ key, dialog, search, getStories, openStory }) {
-  const storageKey = key + ':reading-state';
+function setupNewsReadingState({ storageKey, dialog, search, getStories, openStory }) {
+  const hasStorageKey = /^[0-9A-Fa-f]{16}$/.test(storageKey ?? '');
   let saved;
   try {
-    saved = JSON.parse(localStorage.getItem(storageKey));
+    if (hasStorageKey) saved = JSON.parse(localStorage.getItem(storageKey));
   } catch {}
 
   let articleIndex = -1;
@@ -15,7 +15,7 @@ function setupNewsReadingState({ key, dialog, search, getStories, openStory }) {
 
   function save() {
     clearTimeout(timer);
-    if (!ready) return;
+    if (!ready || !hasStorageKey) return;
 
     const story = dialog.open ? getStories()[articleIndex] : undefined;
     const article = story ? { title: story.title, index: articleIndex, top: dialog.scrollTop } : null;
