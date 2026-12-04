@@ -11,11 +11,20 @@ const detail = document.querySelector('#detail');
 const search = document.querySelector('#search');
 const status = document.querySelector('#status');
 const newButton = document.querySelector('#new');
-const oneButton = document.querySelector('#one');
+const batchCounter = document.querySelector('#batch-count');
+const batchDigits = batchCounter.firstElementChild;
+const cycleFields = document.querySelectorAll('.cycle-counter output span');
+const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
+const batchCountKey = storageKey + ':batch-count';
 const pick = items => items[Math.floor(Math.random() * items.length)];
 
 let words = [];
 let stories = [];
+let batchesGenerated = 0n;
+try {
+  const savedCount = localStorage.getItem(batchCountKey);
+  if (savedCount && /^\d+$/.test(savedCount)) batchesGenerated = BigInt(savedCount);
+} catch {}
 const readingState = setupNewsReadingState({
   key: storageKey, dialog: detail, search, getStories: () => stories, openStory
 });
@@ -134,6 +143,23 @@ function generateBatch() {
   render();
 }
 
+function showLastDigits() {
+  batchCounter.scrollLeft = batchCounter.scrollWidth;
+}
+function showBatchCount() {
+  batchDigits.textContent = batchesGenerated.toString();
+  showLastDigits();
+
+  let position = batchesGenerated;
+  for (let i = cycleLimits.length - 1; i >= 0; i--) {
+    const range = cycleLimits[i] + 1n;
+    cycleFields[i].textContent = (position % range).toString();
+    position /= range;
+  }
+}
+showBatchCount();
+new ResizeObserver(showLastDigits).observe(batchCounter);
+
 function element(tag, text, className) {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -216,7 +242,6 @@ async function loadDictionary() {
     status.textContent = '';
     status.hidden = true;
     newButton.disabled = false;
-    oneButton.disabled = false;
     if (!stories.length) generateBatch();
   } catch (error) {
     status.textContent = 'Não foi possível carregar o dicionário. Atualize a página.';
@@ -224,12 +249,13 @@ async function loadDictionary() {
   }
 }
 
-newButton.onclick = generateBatch;
-oneButton.onclick = () => {
-  stopReading();
-  stories = [generateStory(), ...stories].slice(0, 24);
-  saveStories();
-  render();
+newButton.onclick = () => {
+  generateBatch();
+  batchesGenerated += 1n;
+  try {
+    localStorage.setItem(batchCountKey, batchesGenerated.toString());
+  } catch {}
+  showBatchCount();
 };
 search.oninput = render;
 stories = restoreStories();
