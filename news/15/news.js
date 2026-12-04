@@ -229,9 +229,9 @@ async function loadDictionary() {
       throw new Error('Invalid Vietnamese dictionary');
     }
     words = entries;
-    status.textContent = 'Danh sách từ: ' + words.length.toLocaleString('vi-VN') + ' từ và cụm từ';
     newButton.disabled = false;
     if (!stories.length) generateBatch();
+    status.hidden = true;
   } catch (error) {
     status.textContent = 'Không tải được danh sách từ. Hãy tải lại trang.';
     console.error(error);

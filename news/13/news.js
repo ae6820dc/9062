@@ -223,9 +223,9 @@ async function loadDictionary() {
       throw new Error('Invalid Hebrew dictionary');
     }
     words = entries;
-    status.textContent = 'מילון: ' + words.length.toLocaleString('he-IL') + ' צורות מילים';
     newButton.disabled = false;
     if (!stories.length) generateBatch();
+    status.hidden = true;
   } catch (error) {
     status.textContent = 'טעינת המילון נכשלה. אפשר לרענן את הדף ולנסות שוב.';
     console.error(error);

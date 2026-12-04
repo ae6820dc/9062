@@ -230,9 +230,9 @@ async function loadDictionary() {
       throw new Error('Invalid Persian dictionary');
     }
     words = entries;
-    status.textContent = 'واژه‌نامه: ' + words.length.toLocaleString('fa-IR') + ' صورت نوشتاری';
     newButton.disabled = false;
     if (!stories.length) generateBatch();
+    status.hidden = true;
   } catch (error) {
     status.textContent = 'واژه‌نامه بارگیری نشد. صفحه را دوباره بارگیری کنید.';
     console.error(error);

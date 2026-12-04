@@ -236,9 +236,9 @@ async function loadDictionary() {
       throw new Error('Invalid Polish dictionary');
     }
     words = entries;
-    status.textContent = 'Liczba form wyrazowych w słowniku: ' + words.length.toLocaleString('pl-PL') + '.';
     newButton.disabled = false;
     if (!stories.length) generateBatch();
+    status.hidden = true;
   } catch (error) {
     status.textContent = 'Nie udało się wczytać słownika. Odśwież stronę.';
     console.error(error);

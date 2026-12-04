@@ -229,9 +229,9 @@ async function loadDictionary() {
       throw new Error('Invalid Norwegian dictionary');
     }
     words = entries;
-    status.textContent = 'Ordlisten inneholder ' + words.length.toLocaleString('nb-NO') + ' ordformer';
     newButton.disabled = false;
     if (!stories.length) generateBatch();
+    status.hidden = true;
   } catch (error) {
     status.textContent = 'Kunne ikke laste ordlisten. Last inn siden på nytt.';
     console.error(error);
