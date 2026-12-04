@@ -54,11 +54,11 @@
   font-size: max(9px, .75em);
 }
 </style></head><body><header id="page-top" tabindex="-1"><h1>🌪️ VILÁGRENGETŐ HÍREK</h1><small>Teljesen véletlen magyar szógenerátor • 100% kitalált szatíra</small></header><div class="ticker">🔴 RENDKÍVÜLI: A valóság ma ismét nem vállal felelősséget a hírekért!</div><main class="wrap"><div class="notice"><b>🤣 SZATÍRA:</b> Minden hír véletlenszerűen összeállított, kitalált történet. Nem valódi hírszolgáltatás.</div><div class="tools"><button id="new">🎲 12 új őrült hír</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">Generálások száma</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="Ciklusszámlálók">
-  <output for="new" aria-label="Számláló 0-tól 536870912-ig"><span>0</span><small>/ 536870912</small></output>
-  <output for="new" aria-label="Számláló 0-tól 16777216-ig"><span>0</span><small>/ 16777216</small></output>
-  <output for="new" aria-label="Számláló 0-tól 524288-ig"><span>0</span><small>/ 524288</small></output>
-  <output for="new" aria-label="Számláló 0-tól 16384-ig"><span>0</span><small>/ 16384</small></output>
-  <output for="new" aria-label="Számláló 0-tól 512-ig"><span>0</span><small>/ 512</small></output>
+  <output for="new" aria-label="Számláló 0-tól 536870911-ig"><span>0</span><small>/ 536870911</small></output>
+  <output for="new" aria-label="Számláló 0-tól 16777215-ig"><span>0</span><small>/ 16777215</small></output>
+  <output for="new" aria-label="Számláló 0-tól 524287-ig"><span>0</span><small>/ 524287</small></output>
+  <output for="new" aria-label="Számláló 0-tól 16383-ig"><span>0</span><small>/ 16383</small></output>
+  <output for="new" aria-label="Számláló 0-tól 511-ig"><span>0</span><small>/ 511</small></output>
 </div><input id="search" placeholder="🔎 Keresés a hírekben…" aria-label="Keresés"><button id="install">📲 Telepítés</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><footer>Világrengető Hírek • Random szatíra • Program ID: 9062000000000001<a class="back-to-top" href="#page-top" aria-label="Az oldal tetejére" title="Az oldal tetejére">↑</a></footer><script src="../reading-state.js"></script><script>
 const subjects=['A Nap','A Hold','Egy szökött krumpli','A NASA képzeletbeli kávéfőzője','Egy beszélő busz','A Mars','Egy titokzatos pingvin','A világ legnagyobb palacsintája','Egy álruhás uborka','A Jupiter','Egy nyugdíjas robot','A Nemzetközi Felhőtanács','Egy láthatatlan elefánt','A városi galambok szövetsége','Egy túlképzett hörcsög','A gravitáció','Egy eltévedt űrhajó','A tegnapi kedd','Egy hatalmas gumicsizma','A Föld forgása'];
 const verbs=['váratlanul megszökött','hivatalosan panaszt tett','titokban összeházasodott','háromszor újraindult','véletlenül elcserélte az árnyékát','rendkívüli sajtótájékoztatót tartott','eltévesztette a kijáratot','bejelentette a visszavonulását','felmondta a gravitációs szerződését','egy éjszaka alatt eltűnt','összeveszett a saját visszhangjával','követelte az időjárás leváltását','nem volt hajlandó tovább forogni','megválasztotta önmagát igazgatónak','új időzónát alapított','feljelentette a szomszéd bolygót'];
@@ -176,7 +176,7 @@ const generationButton = document.querySelector('#new');
 const batchCounter = document.querySelector('#batch-count');
 const batchDigits = batchCounter.firstElementChild;
 const cycleFields = document.querySelectorAll('.cycle-counter output span');
-const cycleLimits = [536870912n, 16777216n, 524288n, 16384n, 512n];
+const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
 const batchCountKey = key + ':batch-count';
 let batchesGenerated = 0n;
 try {
