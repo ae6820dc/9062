@@ -54,11 +54,11 @@
   font-size: max(9px, .75em);
 }
 </style></head><body><header id="page-top" tabindex="-1"><h1>🌪️ NOTICIAS QUE SACUDEN EL MUNDO</h1><small>Generador de palabras españolas completamente aleatorio • Sátira 100 % ficticia</small></header><div class="ticker">🔴 ÚLTIMA HORA: ¡La realidad vuelve a rechazar toda responsabilidad por los titulares!</div><main class="wrap"><div class="notice"><b>🤣 SÁTIRA:</b> Todas las noticias son sátiras ficticias generadas al azar. No son noticias reales.</div><div class="tools"><button id="new">🎲 12 noticias disparatadas</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">Generaciones totales</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="Contadores de ciclos">
-  <output for="new" aria-label="Contador de 0 a 536870912"><span>0</span><small>/ 536870912</small></output>
-  <output for="new" aria-label="Contador de 0 a 16777216"><span>0</span><small>/ 16777216</small></output>
-  <output for="new" aria-label="Contador de 0 a 524288"><span>0</span><small>/ 524288</small></output>
-  <output for="new" aria-label="Contador de 0 a 16384"><span>0</span><small>/ 16384</small></output>
-  <output for="new" aria-label="Contador de 0 a 512"><span>0</span><small>/ 512</small></output>
+  <output for="new" aria-label="Contador de 0 a 536870911"><span>0</span><small>/ 536870911</small></output>
+  <output for="new" aria-label="Contador de 0 a 16777215"><span>0</span><small>/ 16777215</small></output>
+  <output for="new" aria-label="Contador de 0 a 524287"><span>0</span><small>/ 524287</small></output>
+  <output for="new" aria-label="Contador de 0 a 16383"><span>0</span><small>/ 16383</small></output>
+  <output for="new" aria-label="Contador de 0 a 511"><span>0</span><small>/ 511</small></output>
 </div><input id="search" placeholder="🔎 Buscar noticias…" aria-label="Buscar"><button id="install">📲 Instalar</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><footer>Noticias que sacuden el mundo • Sátira aleatoria • Program ID: 9062000000000005<a class="back-to-top" href="#page-top" aria-label="Volver al inicio" title="Volver al inicio">↑</a></footer><script src="../reading-state.js"></script><script>
 const categories=['CAOS CÓSMICO','ÚLTIMA HORA','NOTICIAS MUNDIALES','¿CIENCIA?','ABSURDO POLÍTICO','DRAMA METEOROLÓGICO'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
@@ -168,7 +168,7 @@ const generationButton = document.querySelector('#new');
 const batchCounter = document.querySelector('#batch-count');
 const batchDigits = batchCounter.firstElementChild;
 const cycleFields = document.querySelectorAll('.cycle-counter output span');
-const cycleLimits = [536870912n, 16777216n, 524288n, 16384n, 512n];
+const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
 const batchCountKey = key + ':batch-count';
 let batchesGenerated = 0n;
 try {
