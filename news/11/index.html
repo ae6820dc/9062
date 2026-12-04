@@ -1,6 +1,67 @@
-<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="震撼世界的新闻"><link rel="manifest" href="./manifest-zh.webmanifest"><link rel="icon" href="./icon-192.png?v=2" type="image/png"><title>震撼世界的新闻</title><style>*{box-sizing:border-box}body{margin:0;background:#eef1f6;color:#152033;font-family:system-ui,-apple-system,Segoe UI,sans-serif}header{background:#101827;color:white;padding:18px max(16px,calc((100vw - 1120px)/2))}h1{font-size:clamp(27px,5vw,43px);margin:0}header small{color:#c4d1e6}.ticker{background:#d3213a;color:white;padding:12px 18px;font-weight:800}.wrap{max-width:1120px;margin:auto;padding:20px 15px}.notice{background:#fff3d8;border-left:5px solid #e5a41d;padding:12px 16px;border-radius:7px;margin-bottom:17px}.tools{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}button,input{font:inherit;border-radius:10px;padding:11px 14px;border:1px solid #cbd3df}button{background:#14233b;color:white;cursor:pointer}button:hover{background:#314d73}input{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}.article{background:white;border-radius:16px;overflow:hidden;box-shadow:0 5px 22px #15203312;display:flex;flex-direction:column}.art{width:100%;aspect-ratio:16/9;object-fit:cover;background:#c4d8ef}.content{padding:18px;flex:1}.tag{color:#c3213b;font-size:11px;font-weight:900;letter-spacing:1px}.content h2{font-size:18px;line-height:1.3;margin:10px 0}.content p{font-size:20px;line-height:1.75;color:#465368;white-space:pre-line}.foot{display:flex;gap:8px;flex-wrap:wrap}footer{text-align:center;padding:26px;color:#66758a}dialog{border:0;border-radius:17px;max-width:690px;width:calc(100% - 24px);padding:23px;max-height:90vh;overflow:auto}dialog::backdrop{background:#0c1424b9}dialog img{width:100%;border-radius:12px}dialog p{font-size:22px;line-height:1.8;white-space:pre-line}body{direction:ltr;text-align:left;font-family:system-ui,'Noto Sans CJK SC','Microsoft YaHei',sans-serif}header,.wrap,footer{direction:ltr}.notice{border-left:5px solid #e5a41d;border-right:0}.tag{letter-spacing:.5px}input{text-align:left}dialog{direction:ltr;text-align:left}.back-to-top{display:grid;place-items:center;width:44px;height:44px;margin:12px auto 0;border-radius:10px;background:#14233b;color:#fff;text-decoration:none;font-size:20px}.content>.foot{margin-top:8px}</style><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2">
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="震撼世界的新闻"><link rel="manifest" href="./manifest-zh.webmanifest"><link rel="icon" href="./icon-192.png?v=2" type="image/png"><title>震撼世界的新闻</title><style>*{box-sizing:border-box}body{margin:0;background:#eef1f6;color:#152033;font-family:system-ui,-apple-system,Segoe UI,sans-serif}header{background:#101827;color:white;padding:18px max(16px,calc((100vw - 1120px)/2))}h1{font-size:clamp(27px,5vw,43px);margin:0}header small{color:#c4d1e6}.ticker{background:#d3213a;color:white;padding:12px 18px;font-weight:800}.wrap{max-width:1120px;margin:auto;padding:20px 15px}.notice{background:#fff3d8;border-left:5px solid #e5a41d;padding:12px 16px;border-radius:7px;margin-bottom:17px}.tools{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}button,input{font:inherit;border-radius:10px;padding:11px 14px;border:1px solid #cbd3df}button{background:#14233b;color:white;cursor:pointer}button:hover{background:#314d73}input{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}.article{background:white;border-radius:16px;overflow:hidden;box-shadow:0 5px 22px #15203312;display:flex;flex-direction:column}.art{width:100%;aspect-ratio:16/9;object-fit:cover;background:#c4d8ef}.content{padding:18px;flex:1}.tag{color:#c3213b;font-size:11px;font-weight:900;letter-spacing:1px}.content h2{font-size:18px;line-height:1.3;margin:10px 0}.content p{font-size:20px;line-height:1.75;color:#465368;white-space:pre-line}.foot{display:flex;gap:8px;flex-wrap:wrap}footer{text-align:center;padding:26px;color:#66758a}dialog{border:0;border-radius:17px;max-width:690px;width:calc(100% - 24px);padding:23px;max-height:90vh;overflow:auto}dialog::backdrop{background:#0c1424b9}dialog img{width:100%;border-radius:12px}dialog p{font-size:22px;line-height:1.8;white-space:pre-line}body{direction:ltr;text-align:left;font-family:system-ui,'Noto Sans CJK SC','Microsoft YaHei',sans-serif}header,.wrap,footer{direction:ltr}.notice{border-left:5px solid #e5a41d;border-right:0}.tag{letter-spacing:.5px}input{text-align:left}dialog{direction:ltr;text-align:left}.back-to-top{display:grid;place-items:center;width:44px;height:44px;margin:12px auto 0;border-radius:10px;background:#14233b;color:#fff;text-decoration:none;font-size:20px}.content>.foot{margin-top:8px}
+.batch-counter {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid #cbd3df;
+  border-radius: 10px;
+  background: #14233b;
+  color: #fff;
+}
+.batch-counter-label {
+  color: #c4d1e6;
+  font-size: .85em;
+  font-weight: 700;
+}
+.batch-count {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.batch-count::-webkit-scrollbar { display: none; }
+.batch-count > span { display: block; min-width: 100%; width: max-content; }
+
+.cycle-counter {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .75fr);
+  gap: clamp(3px, 1vw, 9px);
+}
+.cycle-counter output {
+  padding: 9px 1px;
+  border: 1px solid #cbd3df;
+  border-radius: 10px;
+  background: #14233b;
+  color: #fff;
+  text-align: center;
+  font-size: clamp(9px, 3.125vw, 18px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cycle-counter small {
+  display: block;
+  margin-top: 2px;
+  color: #c4d1e6;
+  font-size: max(9px, .75em);
+}
+</style><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2">
 <script defer src="../pwa-install.js"></script>
-</head><body><header id="page-top" tabindex="-1"><h1>🌪️ 震撼世界的新闻</h1><small>中文随机讽刺新闻生成器 · 内容纯属虚构</small></header><div class="ticker">🔴 突发新闻：现实再次拒绝为头条负责！</div><main class="wrap"><div class="notice"><b>🤣 讽刺:</b> 提示：所有新闻均为随机生成的虚构讽刺内容，并非真实新闻。</div><div class="tools"><button id="new">🎲 生成12条荒诞新闻</button><button id="one">📰 再来一条新闻</button><input id="search" placeholder="🔎 搜索新闻…" aria-label="搜索"><button id="install" type="button" hidden data-ios-help="在浏览器中轻点「分享」，选择「添加到主屏幕」，然后轻点「添加」。如果看到「作为网页 App 打开」，请开启它。">📲 安装应用</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><footer>震撼世界的新闻 • 随机讽刺 • Program ID: 906200000000000B<a class="back-to-top" href="#page-top" aria-label="返回顶部" title="返回顶部">↑</a></footer><script src="../reading-state.js"></script><script>
+</head><body><header id="page-top" tabindex="-1"><h1>🌪️ 震撼世界的新闻</h1><small>中文随机讽刺新闻生成器 · 内容纯属虚构</small></header><div class="ticker">🔴 突发新闻：现实再次拒绝为头条负责！</div><main class="wrap"><div class="notice"><b>🤣 讽刺:</b> 提示：所有新闻均为随机生成的虚构讽刺内容，并非真实新闻。</div><div class="tools"><button id="new">🎲 生成12条荒诞新闻</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">生成总次数</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="循环计数器">
+  <output for="new" aria-label="从 0 到 536870911 的计数器"><span>0</span><small>/ 536870911</small></output>
+  <output for="new" aria-label="从 0 到 16777215 的计数器"><span>0</span><small>/ 16777215</small></output>
+  <output for="new" aria-label="从 0 到 524287 的计数器"><span>0</span><small>/ 524287</small></output>
+  <output for="new" aria-label="从 0 到 16383 的计数器"><span>0</span><small>/ 16383</small></output>
+  <output for="new" aria-label="从 0 到 511 的计数器"><span>0</span><small>/ 511</small></output>
+</div><input id="search" placeholder="🔎 搜索新闻…" aria-label="搜索"><button id="install" type="button" hidden data-ios-help="在浏览器中轻点「分享」，选择「添加到主屏幕」，然后轻点「添加」。如果看到「作为网页 App 打开」，请开启它。">📲 安装应用</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><footer>震撼世界的新闻 • 随机讽刺 • Program ID: 906200000000000B<a class="back-to-top" href="#page-top" aria-label="返回顶部" title="返回顶部">↑</a></footer><script src="../reading-state.js"></script><script>
 const categories=['宇宙混乱',"突发新闻",'世界新闻','科学奇闻','荒诞政治','天气怪事'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -100,17 +161,56 @@ function speakerButton(story) {
 window.addEventListener('pagehide', stopReading);
 function openStory(i){let s=stories[i],el=document.querySelector('#detailbody');el.replaceChildren();let img=document.createElement('img');img.width=800;img.height=450;img.style.height='auto';img.src=art(s.symbol);img.alt='幽默插画： '+s.symbol;let tag=document.createElement('div');tag.className='tag';tag.textContent=s.category+' · 虚构讽刺';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let note=document.createElement('small');note.textContent='本文为随机生成的虚构讽刺新闻。';el.append(img,tag,h,speakerButton(s),p,note);dialog.showModal();readingState.opened(i)}
 function render(){let q=document.querySelector('#search').value.toLowerCase();grid.replaceChildren();stories.forEach((s,i)=>{if(!(s.title+' '+s.body+' '+s.category).toLocaleLowerCase('zh-CN').includes(q))return;let article=document.createElement('article');article.className='article';let img=document.createElement('img');img.className='art';img.src=art(s.symbol);img.alt='图片： '+s.symbol;let content=document.createElement('div');content.className='content';let tag=document.createElement('span');tag.className='tag';tag.textContent=s.category+' · 讽刺';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let foot=document.createElement('div');foot.className='foot';let read=document.createElement('button');read.textContent='阅读全文';read.onclick=()=>openStory(i);let share=document.createElement('button');share.textContent='分享';share.onclick=async()=>{let text='🤣 虚构讽刺新闻:  '+s.title+'\n\n'+s.body+'\n\n'+location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:s.title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('已复制新闻！')}else prompt('复制：',text)}catch(e){}};foot.append(speakerButton(s),read,share);content.append(tag,foot,h,p);article.append(img,content);grid.append(article)})}
-document.querySelector('#new').onclick=()=>{stopReading();stories=Array.from({length:12},generate);save();render()};document.querySelector('#one').onclick=()=>{stopReading();stories.unshift(generate());stories=stories.slice(0,24);save();render();window.scrollTo({top:0,behavior:'smooth'})};document.querySelector('#search').oninput=render;document.querySelector('#close').onclick=()=>dialog.close();render();
+const generationButton = document.querySelector('#new');
+const batchCounter = document.querySelector('#batch-count');
+const batchDigits = batchCounter.firstElementChild;
+const cycleFields = document.querySelectorAll('.cycle-counter output span');
+const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
+const batchCountKey = key + ':batch-count';
+let batchesGenerated = 0n;
+try {
+  const savedCount = localStorage.getItem(batchCountKey);
+  if (savedCount && /^\d+$/.test(savedCount)) batchesGenerated = BigInt(savedCount);
+} catch {}
+
+function showLastDigits() {
+  batchCounter.scrollLeft = batchCounter.scrollWidth;
+}
+function showBatchCount() {
+  batchDigits.textContent = batchesGenerated.toString();
+  showLastDigits();
+
+  let position = batchesGenerated;
+  for (let i = cycleLimits.length - 1; i >= 0; i--) {
+    const range = cycleLimits[i] + 1n;
+    cycleFields[i].textContent = (position % range).toString();
+    position /= range;
+  }
+}
+showBatchCount();
+new ResizeObserver(showLastDigits).observe(batchCounter);
+
+generationButton.onclick = () => {
+  stopReading();
+  stories = Array.from({ length: 12 }, generate);
+  batchesGenerated += 1n;
+  try {
+    localStorage.setItem(batchCountKey, batchesGenerated.toString());
+  } catch {}
+  showBatchCount();
+  save();
+  render();
+};
+document.querySelector('#search').oninput=render;document.querySelector('#close').onclick=()=>dialog.close();render();
 readingState.restore();
-const generationButtons = [document.querySelector('#new'), document.querySelector('#one')];
-for (const button of generationButtons) button.disabled = true;
+generationButton.disabled = true;
 loadDictionary().finally(() => {
   if (!stories.length) {
     stories = Array.from({ length: 12 }, generate);
     save();
     render();
   }
-  for (const button of generationButtons) button.disabled = false;
+  generationButton.disabled = false;
 });
 
 </script></body></html>
