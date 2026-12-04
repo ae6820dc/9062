@@ -40,6 +40,60 @@
     footer a { color: #224e9a; }
     .actions { margin-top: 8px; }
     .back-to-top { display: grid; place-items: center; width: 44px; height: 44px; margin: 12px auto 0; border-radius: 10px; background: #152f58; color: white; text-decoration: none; font-size: 20px; }
+    .batch-counter {
+      flex: 0 0 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1px solid #aabbd1;
+      border-radius: 10px;
+      background: #152f58;
+      color: #fff;
+    }
+    .batch-counter-label {
+      color: #c4d1e6;
+      font-size: .85em;
+      font-weight: 700;
+    }
+    .batch-count {
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .batch-count::-webkit-scrollbar { display: none; }
+    .batch-count > span { display: block; min-width: 100%; width: max-content; }
+    
+    .cycle-counter {
+      flex: 0 0 100%;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .75fr);
+      gap: clamp(3px, 1vw, 9px);
+    }
+    .cycle-counter output {
+      padding: 9px 1px;
+      border: 1px solid #aabbd1;
+      border-radius: 10px;
+      background: #152f58;
+      color: #fff;
+      text-align: center;
+      font-size: clamp(9px, 3.125vw, 18px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .cycle-counter small {
+      display: block;
+      margin-top: 2px;
+      color: #c4d1e6;
+      font-size: max(9px, .75em);
+    }
   </style>
   <script defer src="../reading-state.js"></script>
   <script defer src="./news.js"></script>
@@ -53,7 +107,14 @@
     <div class="notice">🤣 כל הכתבות כאן הן סאטירה בדיונית שנוצרה ממילים אקראיות.</div>
     <div class="tools">
       <button id="new" disabled>🎲 יצירת 12 כתבות</button>
-      <button id="one" disabled>📰 עוד כתבה</button>
+      <div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">סך כל ההפקות</span><output id="batch-count" class="batch-count" dir="ltr" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div>
+      <div class="cycle-counter" dir="ltr" role="group" aria-label="מוני מחזורים">
+        <output for="new" aria-label="מונה מ־0 עד 536870911"><span>0</span><small>/ 536870911</small></output>
+        <output for="new" aria-label="מונה מ־0 עד 16777215"><span>0</span><small>/ 16777215</small></output>
+        <output for="new" aria-label="מונה מ־0 עד 524287"><span>0</span><small>/ 524287</small></output>
+        <output for="new" aria-label="מונה מ־0 עד 16383"><span>0</span><small>/ 16383</small></output>
+        <output for="new" aria-label="מונה מ־0 עד 511"><span>0</span><small>/ 511</small></output>
+      </div>
       <button id="install" type="button" hidden data-ios-help="בתפריט השיתוף של הדפדפן בחרו ״הוספה למסך הבית״ ואז ״הוסף״. אם מופיעה האפשרות ״פתיחה כיישום אינטרנט״, הפעילו אותה.">📲 התקנת היישום</button>
       <input id="search" type="search" placeholder="חיפוש בכתבות…" aria-label="חיפוש בכתבות">
     </div>
