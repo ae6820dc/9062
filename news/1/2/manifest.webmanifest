@@ -1,7 +1,7 @@
 {
   "name": "Világrengető Hírek",
   "short_name": "Világrengető Hírek",
-  "id": "./index.html",
+  "id": "/9062/news/1/2/index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
