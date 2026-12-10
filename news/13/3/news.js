@@ -1,0 +1,247 @@
+'use strict';
+
+const storageKey = '2D6421955C1E94D9';
+const dictionarySize = 196227;
+const batchSize = 12;
+const categories = ['מדע', 'חלל', 'תרבות', 'מזג אוויר', 'חדשות העולם', 'מבזק'];
+const symbols = ['☀️', '🌙', '🪐', '🚀', '🐔', '🌍', '👽', '🚌', '🥔', '🐧', '⏰', '☁️'];
+const endings = ['.', '!', '?'];
+const grid = document.querySelector('#grid');
+const detail = document.querySelector('#detail');
+const search = document.querySelector('#search');
+const status = document.querySelector('#status');
+const newButton = document.querySelector('#new');
+const batchCounter = document.querySelector('#batch-count');
+const batchDigits = batchCounter.firstElementChild;
+const cycleFields = document.querySelectorAll('.cycle-counter output span');
+const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
+const batchCountKey = 'D43762E54A6BA863';
+const pick = items => items[Math.floor(Math.random() * items.length)];
+
+let words = [];
+let stories = [];
+let batchesGenerated = 0n;
+try {
+  const savedCount = localStorage.getItem(batchCountKey);
+  if (savedCount && /^\d+$/.test(savedCount)) batchesGenerated = BigInt(savedCount);
+} catch {}
+const readingState = setupNewsReadingState({
+  storageKey: '6D6052AF51AC6680', dialog: detail, search, getStories: () => stories, openStory
+});
+
+const speakerStories = new WeakMap();
+const synthesizer = window.speechSynthesis;
+let playback = null;
+
+function updateSpeaker(button) {
+  const active = playback?.story === speakerStories.get(button);
+  const action = active ? 'עצירת ההקראה' : 'הקראת הכתבה';
+  button.textContent = active ? '⏹️' : '🔊';
+  button.title = action;
+  button.setAttribute('aria-label', action + ': ' + speakerStories.get(button).title);
+}
+function refreshSpeakers() {
+  document.querySelectorAll('.story-speaker').forEach(updateSpeaker);
+}
+function stopReading() {
+  if (!playback) return;
+  playback = null;
+  synthesizer.cancel();
+  refreshSpeakers();
+}
+function toggleReading(story) {
+  const wasPlaying = playback?.story === story;
+  stopReading();
+  if (wasPlaying) return;
+  const session = { story, utterance: null };
+  playback = session;
+  refreshSpeakers();
+  const voice = synthesizer.getVoices().find(v => /^(?:he|iw)(?:[-_]|$)/i.test(v.lang));
+  const parts = [story.title, ...(story.body.match(/[^.!?]+[.!?]*\s*/g) || [])];
+  let index = 0;
+  function next() {
+    if (playback !== session) return;
+    if (index === parts.length) {
+      playback = null;
+      refreshSpeakers();
+      return;
+    }
+    const speech = new SpeechSynthesisUtterance(parts[index++].trim());
+    session.utterance = speech;
+    speech.lang = voice?.lang || 'he-IL';
+    if (voice) speech.voice = voice;
+    speech.onend = next;
+    speech.onerror = () => {
+      if (playback !== session) return;
+      stopReading();
+      alert('לא ניתן להקריא את הכתבה. כדאי לבדוק את הגדרות הקול בעברית במכשיר.');
+    };
+    synthesizer.speak(speech);
+  }
+  next();
+}
+function speakerButton(story) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'story-speaker';
+  speakerStories.set(button, story);
+  updateSpeaker(button);
+  button.hidden = !synthesizer || !window.SpeechSynthesisUtterance;
+  button.onclick = () => toggleReading(story);
+  return button;
+}
+window.addEventListener('pagehide', stopReading);
+
+function restoreStories() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved) && saved.length && saved.length <= 24 &&
+        saved.every(story => story && typeof story.title === 'string' &&
+          typeof story.body === 'string' && categories.includes(story.category) && symbols.includes(story.symbol))) {
+      return saved.map(story => ({ ...story, body: story.body.replace(/\r?\n(?:\r?\n)+/g, ' ') }));
+    }
+  } catch {}
+  return [];
+}
+
+function saveStories() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(stories));
+  } catch {}
+}
+
+function randomText(min, range) {
+  const length = min + Math.floor(Math.random() * range);
+  return Array.from({ length }, () => pick(words)).join(' ') + pick(endings);
+}
+
+function generateStory() {
+  const sentences = Array.from({ length: 374 }, () => randomText(5, 14));
+  return {
+    title: randomText(68, 103),
+    body: sentences.join(' '),
+    category: pick(categories),
+    symbol: pick(symbols)
+  };
+}
+
+function generateBatch() {
+  stopReading();
+  stories = Array.from({ length: batchSize }, generateStory);
+  saveStories();
+  render();
+}
+
+function showLastDigits() {
+  batchCounter.scrollLeft = batchCounter.scrollWidth;
+}
+function showBatchCount() {
+  batchDigits.textContent = batchesGenerated.toString();
+  showLastDigits();
+
+  let position = batchesGenerated;
+  for (let i = cycleLimits.length - 1; i >= 0; i--) {
+    const range = cycleLimits[i] + 1n;
+    cycleFields[i].textContent = (position % range).toString();
+    position /= range;
+  }
+}
+showBatchCount();
+new ResizeObserver(showLastDigits).observe(batchCounter);
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+async function shareStory(story) {
+  const text = '🤣 חדשות סאטיריות בדיוניות\n\n' + story.title + '\n\n' + story.body + '\n\n' + location.href;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: story.title, text });
+      return;
+    }
+    await navigator.clipboard.writeText(text);
+    alert('הכתבה הועתקה.');
+  } catch (error) {
+    if (error.name !== 'AbortError') prompt('העתקת הכתבה', text);
+  }
+}
+
+function openStory(index) {
+  const story = stories[index];
+  document.querySelector('#detail-title').textContent = story.title;
+  document.querySelector('#detail-body').textContent = story.body;
+  detail.querySelector('.story-speaker')?.remove();
+  document.querySelector('#detail-body').before(speakerButton(story));
+  detail.showModal();
+  readingState.opened(index);
+}
+
+function render() {
+  const query = search.value.trim().toLocaleLowerCase('he');
+  grid.replaceChildren();
+  for (const [index, story] of stories.entries()) {
+    const text = [story.title, story.body, story.category].join(' ').toLocaleLowerCase('he');
+    if (!text.includes(query)) continue;
+
+    const art = element('div', story.symbol, 'art');
+    art.setAttribute('aria-hidden', 'true');
+    const read = element('button', 'קריאת הכתבה');
+    read.onclick = () => openStory(index);
+    const share = element('button', 'שיתוף');
+    share.onclick = () => shareStory(story);
+    const actions = element('div', '', 'actions');
+    actions.append(speakerButton(story), read, share);
+    const content = element('div', '', 'content');
+    content.append(
+      element('div', story.category + ' · סאטירה', 'tag'),
+      actions,
+      element('h2', story.title),
+      element('p', story.body)
+    );
+    const article = document.createElement('article');
+    article.append(art, content);
+    grid.append(article);
+  }
+}
+
+async function loadDictionary() {
+  try {
+    const files = await Promise.all(Array.from({ length: 10 }, async (_, index) => {
+      const suffix = String(index + 1).padStart(2, '0');
+      const response = await fetch('./hebrew-dictionary-' + suffix + '.txt');
+      if (!response.ok) throw new Error('Dictionary HTTP ' + response.status);
+      return response.text();
+    }));
+    const entries = files.flatMap(file => file.trim().split(/\r?\n/));
+    const unique = new Set(entries);
+    if (unique.size !== dictionarySize || entries.length !== dictionarySize ||
+        !entries.every(word => /^[א-ת]+$/u.test(word))) {
+      throw new Error('Invalid Hebrew dictionary');
+    }
+    words = entries;
+    newButton.disabled = false;
+    if (!stories.length) generateBatch();
+    status.hidden = true;
+  } catch (error) {
+    status.textContent = 'טעינת המילון נכשלה. אפשר לרענן את הדף ולנסות שוב.';
+    console.error(error);
+  }
+}
+
+newButton.onclick = () => {
+  generateBatch();
+  batchesGenerated += 1n;
+  try {
+    localStorage.setItem(batchCountKey, batchesGenerated.toString());
+  } catch {}
+  showBatchCount();
+};
+search.oninput = render;
+stories = restoreStories();
+render();
+readingState.restore();
+loadDictionary();
