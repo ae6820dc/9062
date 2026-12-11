@@ -43,7 +43,7 @@ const digits='0123456789'.split('');
 const whiteSquares=Array.from({length:8},(_,row)=>Array.from({length:8},(_,col)=>'abcdefgh'[col]+(8-row))).flat();
 
 const playerFolders=['Player0','Player1','Player2','Player3'];
-const pieceFolders=['White','Black'].flatMap(color=>['King','Queen','Rook1','Rook2','Bishop1','Bishop2','Knight1','Knight2',...Array.from({length:8},(_,i)=>'Pawn'+(i+1))].map(piece=>color+piece));
+const pieceFolders=['L','D'].flatMap(color=>['K','Q','R1','R2','B1','B2','N1','N2',...Array.from({length:8},(_,i)=>'P'+(i+1))].map(piece=>piece[0]+color+piece.slice(1)));
 const chessFolders=[...whiteSquares,...playerFolders,...pieceFolders];
 function folderSymbols(p=path){return p.length===0?['Game']:p.length<=18?digits:isResult(p.at(-1))?[]:p.length>=19?[...(p.length<MAX_DEPTH?chessFolders:[]),...RESULTS]:[];}
 let squareKey='';
