@@ -1,4 +1,4 @@
-const CACHE = 'nuntii-la-9-4-v1-exact-words';
+const CACHE = 'news-la-9-4-v2-resume-visual';
 const ASSETS = [
   './',
   './index.html',
