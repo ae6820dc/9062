@@ -1,4 +1,4 @@
-const CACHE = 'weltnachrichten-3-4-resume-visual-v2';
+const CACHE = 'weltnachrichten-3-4-v6-indexeddb-progress';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const response = await fetch(request);
+      const response = await fetch(request, {cache:'no-store'});
       if (response.ok) await cache.put(request, response.clone());
       return response;
     } catch (error) {
