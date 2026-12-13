@@ -59,7 +59,7 @@
   <output for="new" aria-label="Számláló 0-tól 524287-ig"><span>0</span><small>/ 524287</small></output>
   <output for="new" aria-label="Számláló 0-tól 16383-ig"><span>0</span><small>/ 16383</small></output>
   <output for="new" aria-label="Számláló 0-tól 511-ig"><span>0</span><small>/ 511</small></output>
-</div><input id="search" placeholder="🔎 Keresés a hírekben…" aria-label="Keresés"><button id="install">📲 Telepítés</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="Bezárás">✕</button><h2 id="settings-heading">Beállítások</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ Vizuális olvasás sebessége <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← Vissza</button><label for="visual-speed">Vizuális olvasás sebessége</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 szó/perc</small><small>1200 szó/perc</small></div><p><button id="speed-reset" type="button">Alapértelmezett (240)</button></p></section></dialog><footer>Világrengető Hírek • Random szatíra • Program ID: A7E4B92C01D86F35<a class="back-to-top" href="#page-top" aria-label="Az oldal tetejére" title="Az oldal tetejére">↑</a></footer><script src="./reading-state.js"></script><script>
+</div><input id="search" placeholder="🔎 Keresés a hírekben…" aria-label="Keresés"><button id="install">📲 Telepítés</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="Bezárás">✕</button><h2 id="settings-heading">Beállítások</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ Vizuális olvasás sebessége <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ Névjegy <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← Vissza</button><label for="visual-speed">Vizuális olvasás sebessége</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 szó/perc</small><small>1200 szó/perc</small></div><p><button id="speed-reset" type="button">Alapértelmezett (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← Vissza</button><h2>🌪️ Világrengető Hírek</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>Verzió</b></dt><dd>4.0</dd><dt><b>Program ID</b></dt><dd><code>A7E4B92C01D86F35</code></dd><dt><b>Nyelv</b></dt><dd>Magyar</dd><dt><b>Alkalmazás típusa</b></dt><dd>Telepíthető webalkalmazás (PWA)</dd><dt><b>Kiadás éve</b></dt><dd>2026</dd></dl><p>Véletlenszerű magyar szavakból generált, teljes egészében kitalált szatirikus hírek. Nem valódi hírszolgáltatás.</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/1/4/" target="_blank" rel="noopener noreferrer">Forráskód – GitHub</a></p></section></dialog><footer>Világrengető Hírek • Random szatíra<a class="back-to-top" href="#page-top" aria-label="Az oldal tetejére" title="Az oldal tetejére">↑</a></footer><script src="./reading-state.js"></script><script>
 const categories=['KOZMIKUS KÁOSZ','RENDKÍVÜLI','VILÁGHÍR','TUDOMÁNY?','POLITIKAI ABSZURD','IDŐJÁRÁSI DRÁMA'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const cap=s=>s.charAt(0).toLocaleUpperCase('hu')+s.slice(1);
@@ -169,14 +169,17 @@ function setVisualSpeed(n){visualSpeed=n;speedInput.value=n;speedOutput.textCont
 setVisualSpeed(visualSpeed);
 speedInput.oninput=()=>setVisualSpeed(Number(speedInput.value));
 document.querySelector('#speed-reset').onclick=()=>setVisualSpeed(240);
-function showSettingsPage(speedPage=false){
- document.querySelector('#settings-menu').hidden=speedPage;
- document.querySelector('#settings-speed-page').hidden=!speedPage;
- document.querySelector('#settings-heading').textContent=speedPage?'Vizuális olvasás':'Beállítások';
+function showSettingsPage(page='menu'){
+ document.querySelector('#settings-menu').hidden=page!=='menu';
+ document.querySelector('#settings-speed-page').hidden=page!=='speed';
+ document.querySelector('#settings-about-page').hidden=page!=='about';
+ document.querySelector('#settings-heading').textContent=page==='speed'?'Vizuális olvasás':page==='about'?'Névjegy':'Beállítások';
 }
-document.querySelector('#settings-speed-open').onclick=()=>showSettingsPage(true);
-document.querySelector('#settings-back').onclick=()=>showSettingsPage(false);
-document.querySelector('#settings-open').onclick=()=>{showSettingsPage(false);settingsDialog.showModal();};
+document.querySelector('#settings-about-open').onclick=()=>showSettingsPage('about');
+document.querySelector('#about-back').onclick=()=>showSettingsPage();
+document.querySelector('#settings-speed-open').onclick=()=>showSettingsPage('speed');
+document.querySelector('#settings-back').onclick=()=>showSettingsPage();
+document.querySelector('#settings-open').onclick=()=>{showSettingsPage();settingsDialog.showModal();};
 document.querySelector('#settings-close').onclick=()=>settingsDialog.close();
 let visualSession=null;
 function stopVisual(){
