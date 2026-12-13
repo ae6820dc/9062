@@ -1,4 +1,4 @@
-const CACHE = 'sekai-ja-8-4-v1-exact-words';
+const CACHE = 'sekai-ja-8-4-v2-resume-visual';
 const ASSETS = [
   './',
   './index.html',
