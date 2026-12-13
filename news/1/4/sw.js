@@ -1,4 +1,4 @@
-const CACHE = 'vilagrengeto-news-1-4-v1';
+const CACHE = 'vilagrengeto-news-1-4-v1-exact-words';
 const ASSETS = [
   './',
   './index.html',
