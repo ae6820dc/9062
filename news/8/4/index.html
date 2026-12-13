@@ -73,22 +73,17 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const randomEndings=["。","！","？"];
 const randomSeparators=["、","，","；"];
 function randomSentence(){
-  const n=5+Math.floor(Math.random()*14);
-  const arr=Array.from({length:n},()=>pick(wordForms));
-  const joiner='';
-  if(n>7&&Math.random()<0.65){const pos=2+Math.floor(Math.random()*(n-4));arr[pos-1]+=''+pick(randomSeparators);}
-  let s=arr.join(joiner).trim();
-  // Chinese, Japanese and Arabic scripts have no uppercase/lowercase distinction.
-  return s+pick(randomEndings);
+ const n=5+Math.floor(Math.random()*14);
+ const arr=Array.from({length:n},()=>pick(wordForms));
+ if(n>7&&Math.random()<0.65){const pos=2+Math.floor(Math.random()*(n-4));arr.splice(pos,0,pick(randomSeparators));}
+ arr.push(pick(randomEndings));return arr;
 }
 const sentenceSeparator='';
 function generate(){
-  const body=Array.from({length:374},()=>randomSentence()).join(sentenceSeparator);
-  const titleWords=Array.from({length:68+Math.floor(Math.random()*103)},()=>pick(wordForms));
-  let title=titleWords.join('');
-
-  title+=pick(randomEndings);
-  return {title,body,category:pick(categories),symbol:pick(['☀️','🌙','🪐','🚀','🐔','🌍','👽','🚌','🥔','🐧','⏰','☁️'])};
+ const bodyTokens=Array.from({length:374},()=>randomSentence()).flat();
+ const titleTokens=Array.from({length:68+Math.floor(Math.random()*103)},()=>pick(wordForms));
+ titleTokens.push(pick(randomEndings));
+ return {title:titleTokens.join(''),body:bodyTokens.join(''),titleLengths:titleTokens.map(w=>w.length).join(','),bodyLengths:bodyTokens.map(w=>w.length).join(','),category:pick(categories),symbol:pick(['☀️','🌙','🪐','🚀','🐔','🌍','👽','🚌','🥔','🐧','⏰','☁️'])};
 }
 function art(symbol){const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#14233c"/><stop offset="1" stop-color="#523f75"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><text x="400" y="225" font-size="150" text-anchor="middle" dominant-baseline="central">'+symbol+'</text></svg>';return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 const key = 'E8B4D06A2F917C35';let stories;try{stories=JSON.parse(localStorage.getItem(key));if(!Array.isArray(stories)||!stories.length)throw 0;
@@ -185,14 +180,18 @@ function stopVisual(){
  for(const [el,original] of s.originals)el.textContent=original;
  s.button.textContent='👁️';s.button.setAttribute('aria-pressed','false');
 }
-function visualButton(h,p){
+function visualButton(h,p,story){
  const b=document.createElement('button');b.type='button';b.className='visual-reader';b.textContent='👁️';b.title='視覚読書';b.setAttribute('aria-label','視覚読書');b.setAttribute('aria-pressed','false');
  b.onclick=()=>{
  const same=visualSession?.button===b;stopVisual();if(same)return;
  const originals=[h,p].map(el=>[el,el.textContent]);const words=[];
  for(const [el,original] of originals){
+ const encoded=el===h?story.titleLengths:story.bodyLengths;
+ let offset=0;const lengths=typeof encoded==='string'?encoded.split(',').map(Number):[];
+ const exact=lengths.length&&lengths.every(n=>Number.isInteger(n)&&n>0)&&lengths.reduce((a,b)=>a+b,0)===original.length;
+ const tokens=exact?lengths.map(n=>{const token=original.slice(offset,offset+n);offset+=n;return token;}):null;
  const frag=document.createDocumentFragment();
- for(const token of (typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter('ja',{granularity:'word'}).segment(original),x=>x.segment):Array.from(original))){
+ for(const token of (tokens??(typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter('ja',{granularity:'word'}).segment(original),x=>x.segment):Array.from(original)))){
  if(!token)continue;
  if(!/\p{L}/u.test(token)){frag.append(document.createTextNode(token));continue;}
  const span=document.createElement('span');span.textContent=token;frag.append(span);words.push(span);
@@ -211,8 +210,8 @@ dialog.addEventListener('close',stopVisual);
 window.addEventListener('pagehide',stopVisual);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVisual()});
 
-function openStory(i){stopVisual();let s=stories[i],el=document.querySelector('#detailbody');el.replaceChildren();let img=document.createElement('img');img.width=800;img.height=450;img.style.height='auto';img.src=art(s.symbol);img.alt='ユーモラスなイラスト： '+s.symbol;let tag=document.createElement('div');tag.className='tag';tag.textContent=s.category+' · 架空の風刺';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let note=document.createElement('small');note.textContent='この記事は自動生成された架空の風刺です。';el.append(img,tag,speakerButton(s),visualButton(h,p),h,p,note);dialog.showModal();readingState.opened(i)}
-function render(){stopVisual();let q=document.querySelector('#search').value.toLowerCase();grid.replaceChildren();stories.forEach((s,i)=>{if(!(s.title+' '+s.body+' '+s.category).toLocaleLowerCase('ja').includes(q))return;let article=document.createElement('article');article.className='article';let img=document.createElement('img');img.className='art';img.src=art(s.symbol);img.alt='イラスト： '+s.symbol;let content=document.createElement('div');content.className='content';let tag=document.createElement('span');tag.className='tag';tag.textContent=s.category+' · 風刺';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let foot=document.createElement('div');foot.className='foot';let read=document.createElement('button');read.textContent='全文を読む';read.onclick=()=>openStory(i);let share=document.createElement('button');share.textContent='共有';share.onclick=async()=>{let text='🤣 架空の風刺ニュース： '+s.title+'\n\n'+s.body+'\n\n'+location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:s.title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('ニュースをコピーしました！')}else prompt('コピー：',text)}catch(e){}};foot.append(speakerButton(s),visualButton(h,p),read,share);content.append(tag,foot,h,p);article.append(img,content);grid.append(article)})}
+function openStory(i){stopVisual();let s=stories[i],el=document.querySelector('#detailbody');el.replaceChildren();let img=document.createElement('img');img.width=800;img.height=450;img.style.height='auto';img.src=art(s.symbol);img.alt='ユーモラスなイラスト： '+s.symbol;let tag=document.createElement('div');tag.className='tag';tag.textContent=s.category+' · 架空の風刺';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let note=document.createElement('small');note.textContent='この記事は自動生成された架空の風刺です。';el.append(img,tag,speakerButton(s),visualButton(h,p,s),h,p,note);dialog.showModal();readingState.opened(i)}
+function render(){stopVisual();let q=document.querySelector('#search').value.toLowerCase();grid.replaceChildren();stories.forEach((s,i)=>{if(!(s.title+' '+s.body+' '+s.category).toLocaleLowerCase('ja').includes(q))return;let article=document.createElement('article');article.className='article';let img=document.createElement('img');img.className='art';img.src=art(s.symbol);img.alt='イラスト： '+s.symbol;let content=document.createElement('div');content.className='content';let tag=document.createElement('span');tag.className='tag';tag.textContent=s.category+' · 風刺';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let foot=document.createElement('div');foot.className='foot';let read=document.createElement('button');read.textContent='全文を読む';read.onclick=()=>openStory(i);let share=document.createElement('button');share.textContent='共有';share.onclick=async()=>{let text='🤣 架空の風刺ニュース： '+s.title+'\n\n'+s.body+'\n\n'+location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:s.title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('ニュースをコピーしました！')}else prompt('コピー：',text)}catch(e){}};foot.append(speakerButton(s),visualButton(h,p,s),read,share);content.append(tag,foot,h,p);article.append(img,content);grid.append(article)})}
 const generationButton = document.querySelector('#new');
 const batchCounter = document.querySelector('#batch-count');
 const batchDigits = batchCounter.firstElementChild;
