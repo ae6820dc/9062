@@ -16,4 +16,4 @@ configureNewsWorker([
   "polish-dictionary-06.txt",
   "polish-dictionary-07.txt",
   "polish-dictionary-08.txt"
-], undefined, '4-exact-words');
+], undefined, '4-resume-visual-v2');
