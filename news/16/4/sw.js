@@ -16,4 +16,4 @@ configureNewsWorker([
   "norwegian-dictionary-06.txt",
   "norwegian-dictionary-07.txt",
   "norwegian-dictionary-08.txt"
-], undefined, '4-resume-visual-v2');
+], undefined, '4-r6-indexeddb-progress');
