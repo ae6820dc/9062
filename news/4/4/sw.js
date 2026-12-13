@@ -1,4 +1,4 @@
-const CACHE = 'nouvelles-fr-4-4-v1';
+const CACHE = 'nouvelles-fr-4-4-v1-exact-words';
 const ASSETS = [
   './',
   './index.html',
