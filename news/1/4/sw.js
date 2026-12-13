@@ -1,4 +1,4 @@
-const CACHE = 'vilagrengeto-news-1-4-v5-indexeddb';
+const CACHE = 'vilagrengeto-news-1-4-v6-indexeddb-progress';
 const ASSETS = [
   './',
   './index.html',
