@@ -13,4 +13,4 @@ configureNewsWorker([
   "vietnamese-dictionary-03.txt",
   "vietnamese-dictionary-04.txt",
   "vietnamese-dictionary-05.txt"
-], undefined, '4-exact-words');
+], undefined, '4-resume-visual-v2');
