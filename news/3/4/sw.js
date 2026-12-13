@@ -1,4 +1,4 @@
-const CACHE = 'welterschuetternde-news-3-4-v1';
+const CACHE = 'welterschuetternde-news-3-4-v1-exact-words';
 const ASSETS = [
   './',
   './index.html',
