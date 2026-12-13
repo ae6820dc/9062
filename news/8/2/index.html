@@ -69,9 +69,6 @@ const count=s=>(s.match(/\S+/g)||[]).length;
 let wordForms=[];
 async function loadDictionary(){try{const response=await fetch('./japanese-dictionary.txt',{cache:'force-cache'});if(!response.ok)throw Error('HTTP '+response.status);const clean=(await response.text()).split(/\r?\n/).map(w=>w.trim()).filter(w=>/^[\u3040-\u30ff\u3400-\u9fff々〆ヶー]{2,20}$/.test(w));const dictionary=[...new Set(clean)];if(dictionary.length<10000)throw Error('日本語辞書の語数が不足しています');wordForms=dictionary;console.info('日本語辞書を読み込みました:',wordForms.length)}catch(err){throw err}}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const subjects=('政府 首相 市長 科学者 研究者 博士 教授 宇宙飛行士 気象予報士 編集長 市民 観光客 ロボット 人工知能 猫 ペンギン 宇宙人 忍者 侍 国会 委員会 研究所 大学 図書館 宇宙船').split(' ');
-const actions=['緊急会議を開いた','新しい理論を発表した','前代未聞の実験を始めた','正式に謝罪した','世界中に声明を出した','予想外の結果を確認した','調査の中止を決定した','極秘計画を公開した','まったく理解できないと認めた','記録を更新した','新しい法律を提案した','突然姿を消した','大規模な調査を開始した','専門家に説明を求めた','新たな発見に驚いた'];
-const links=['ところが','一方で','その後','さらに','しかし','同時に','これに対して','翌朝','数時間後','専門家によると'];
 // Fully random dictionary words: no grammatical or semantic sentence templates.
 const randomEndings=["。","！","？"];
 const randomSeparators=["、","，","；"];
