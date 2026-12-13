@@ -16,4 +16,4 @@ configureNewsWorker([
   "nepali-dictionary-06.txt",
   "nepali-dictionary-07.txt",
   "nepali-dictionary-08.txt"
-], undefined, '4-resume-visual-v2');
+], undefined, '4-r6-indexeddb-progress');
