@@ -1,4 +1,4 @@
-const CACHE = 'akhbar-ar-10-4-v1';
+const CACHE = 'akhbar-ar-10-4-v2-resume-visual';
 const ASSETS = [
   './',
   './index.html',
