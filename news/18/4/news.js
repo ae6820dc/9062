@@ -195,6 +195,13 @@ document.querySelector('#settings-speed-open').onclick=()=>showConfiguraçõesPa
 document.querySelector('#settings-back').onclick=()=>showConfiguraçõesPage();
 document.querySelector('#settings-open').onclick=()=>{showConfiguraçõesPage();settingsDialog.showModal();};
 document.querySelector('#settings-close').onclick=()=>settingsDialog.close();
+const visualProgressKey='B62E8F04D19C735A';
+let visualProgress={};
+try{const saved=JSON.parse(localStorage.getItem(visualProgressKey));if(saved&&typeof saved==='object'&&!Array.isArray(saved))visualProgress=saved;}catch{}
+function saveVisualProgress(){try{localStorage.setItem(visualProgressKey,JSON.stringify(visualProgress));}catch{}}
+function visualPosition(story){const entry=visualProgress[stories.indexOf(story)];return entry&&entry.title===story.title&&Number.isSafeInteger(entry.index)&&entry.index>=0?entry.index:0;}
+function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]={title:story.title,index};saveVisualProgress();}
+function clearVisual(story){delete visualProgress[stories.indexOf(story)];saveVisualProgress();}
 let visualSession=null;
 function stopVisual(){
  const s=visualSession;if(!s)return;visualSession=null;clearTimeout(s.timer);
@@ -219,9 +226,9 @@ function visualButton(h,p,story){
  const span=document.createElement('span');span.textContent=token;frag.append(span);words.push(span);
  }el.replaceChildren(frag);
  }
- const s={button:b,originals,timer:null};visualSession=s;b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=0,previous;
- function step(){if(visualSession!==s)return;if(!b.isConnected||i>=words.length){stopVisual();return;}
- previous?.classList.remove('visual-word-active');const w=words[i++];w.classList.add('visual-word-active');previous=w;
+ const s={button:b,originals,timer:null};visualSession=s;b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=Math.min(visualPosition(story),Math.max(0,words.length-1)),previous;
+ function step(){if(visualSession!==s)return;if(!b.isConnected){stopVisual();return;}if(i>=words.length){clearVisual(story);stopVisual();return;}
+ previous?.classList.remove('visual-word-active');const w=words[i];rememberVisual(story,i);i++;w.classList.add('visual-word-active');previous=w;
  const r=w.getBoundingClientRect(),d=detail.open?detail.getBoundingClientRect():{top:0,bottom:window.innerHeight};
  if(r.top<d.top+20||r.bottom>d.bottom-35)w.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
  s.timer=setTimeout(step,60000/visualSpeed);
@@ -300,6 +307,8 @@ async function loadDictionary() {
 }
 
 newButton.onclick = () => {
+  stopVisual();
+  visualProgress={};saveVisualProgress();
   generateBatch();
   batchesGenerated += 1n;
   try {
