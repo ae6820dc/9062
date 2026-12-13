@@ -1,4 +1,4 @@
-const CACHE = 'vilagrengeto-news-1-4-v3-resume-durable';
+const CACHE = 'vilagrengeto-news-1-4-v4-resume-verify';
 const ASSETS = [
   './',
   './index.html',
@@ -24,7 +24,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const response = await fetch(request);
+      const response = await fetch(request, {cache:'no-store'});
       if (response.ok) await cache.put(request, response.clone());
       return response;
     } catch (error) {

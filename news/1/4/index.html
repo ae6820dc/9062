@@ -59,7 +59,7 @@
   <output for="new" aria-label="Számláló 0-tól 524287-ig"><span>0</span><small>/ 524287</small></output>
   <output for="new" aria-label="Számláló 0-tól 16383-ig"><span>0</span><small>/ 16383</small></output>
   <output for="new" aria-label="Számláló 0-tól 511-ig"><span>0</span><small>/ 511</small></output>
-</div><input id="search" placeholder="🔎 Keresés a hírekben…" aria-label="Keresés"><button id="install">📲 Telepítés</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="Bezárás">✕</button><h2 id="settings-heading">Beállítások</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ Vizuális olvasás sebessége <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ Névjegy <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← Vissza</button><label for="visual-speed">Vizuális olvasás sebessége</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 szó/perc</small><small>1200 szó/perc</small></div><p><button id="speed-reset" type="button">Alapértelmezett (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← Vissza</button><h2>🌪️ Világrengető Hírek</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>Verzió</b></dt><dd>4.0</dd><dt><b>Program ID</b></dt><dd><code>A7E4B92C01D86F35</code></dd><dt><b>Nyelv</b></dt><dd>Magyar</dd><dt><b>Alkalmazás típusa</b></dt><dd>Telepíthető webalkalmazás (PWA)</dd><dt><b>Kiadás éve</b></dt><dd>2026</dd></dl><p>Véletlenszerű magyar szavakból generált, teljes egészében kitalált szatirikus hírek. Nem valódi hírszolgáltatás.</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/1/4/" target="_blank" rel="noopener noreferrer">Forráskód – GitHub</a></p></section></dialog><footer>Világrengető Hírek • Random szatíra<a class="back-to-top" href="#page-top" aria-label="Az oldal tetejére" title="Az oldal tetejére">↑</a></footer><script src="./reading-state.js"></script><script>
+</div><input id="search" placeholder="🔎 Keresés a hírekben…" aria-label="Keresés"><button id="install">📲 Telepítés</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="Bezárás">✕</button><h2 id="settings-heading">Beállítások</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ Vizuális olvasás sebessége <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ Névjegy <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← Vissza</button><label for="visual-speed">Vizuális olvasás sebessége</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 szó/perc</small><small>1200 szó/perc</small></div><p><button id="speed-reset" type="button">Alapértelmezett (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← Vissza</button><h2>🌪️ Világrengető Hírek</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>Verzió</b></dt><dd>4.0 · R4</dd><dt><b>Program ID</b></dt><dd><code>A7E4B92C01D86F35</code></dd><dt><b>Nyelv</b></dt><dd>Magyar</dd><dt><b>Alkalmazás típusa</b></dt><dd>Telepíthető webalkalmazás (PWA)</dd><dt><b>Kiadás éve</b></dt><dd>2026</dd></dl><p>Véletlenszerű magyar szavakból generált, teljes egészében kitalált szatirikus hírek. Nem valódi hírszolgáltatás.</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/1/4/" target="_blank" rel="noopener noreferrer">Forráskód – GitHub</a></p></section></dialog><footer>Világrengető Hírek • Random szatíra<a class="back-to-top" href="#page-top" aria-label="Az oldal tetejére" title="Az oldal tetejére">↑</a></footer><script src="./reading-state.js"></script><script>
 const categories=['KOZMIKUS KÁOSZ','RENDKÍVÜLI','VILÁGHÍR','TUDOMÁNY?','POLITIKAI ABSZURD','IDŐJÁRÁSI DRÁMA'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const cap=s=>s.charAt(0).toLocaleUpperCase('hu')+s.slice(1);
@@ -184,9 +184,15 @@ let visualProgress={};
 try{const saved=JSON.parse(localStorage.getItem(visualProgressKey));if(saved&&typeof saved==='object'&&!Array.isArray(saved))visualProgress=saved;}catch{}
 function saveVisualProgress(){try{localStorage.setItem(visualProgressKey,JSON.stringify(visualProgress));}catch{}}
 function visualPosition(story){
- const entry=visualProgress[stories.indexOf(story)];
- if(Number.isSafeInteger(story.visualWordIndex)&&story.visualWordIndex>=0)return story.visualWordIndex;
- return entry&&entry.title===story.title&&Number.isSafeInteger(entry.index)&&entry.index>=0?entry.index:0;
+ const slot=stories.indexOf(story);
+ try{
+ const persisted=JSON.parse(localStorage.getItem(visualProgressKey));
+ const entry=persisted?.[slot];
+ if(entry?.title===story.title&&Number.isSafeInteger(entry.index)&&entry.index>=0)return entry.index;
+ }catch{}
+ const entry=visualProgress[slot];
+ if(entry?.title===story.title&&Number.isSafeInteger(entry.index)&&entry.index>=0)return entry.index;
+ return Number.isSafeInteger(story.visualWordIndex)&&story.visualWordIndex>=0?story.visualWordIndex:0;
 }
 function rememberVisual(story,index){
  const slot=stories.indexOf(story);if(slot<0)return;
@@ -202,7 +208,7 @@ function stopVisual(){
  const s=visualSession;if(!s)return;visualSession=null;clearTimeout(s.timer);
  if(s.lastIndex!==null)rememberVisual(s.story,s.lastIndex);
  for(const [el,original] of s.originals)el.textContent=original;
- s.button.textContent='👁️';s.button.setAttribute('aria-pressed','false');
+ s.button.textContent='👁️';s.button.title='Mentett szópozíció: '+(visualPosition(s.story)+1);s.button.setAttribute('aria-pressed','false');
 }
 function visualButton(h,p,story){
  const b=document.createElement('button');b.type='button';b.className='visual-reader';b.textContent='👁️';b.title=visualPosition(story)>0?'Vizuális olvasás folytatása':'Vizuális olvasás';b.setAttribute('aria-label','Vizuális olvasás');b.setAttribute('aria-pressed','false');
@@ -222,8 +228,9 @@ function visualButton(h,p,story){
  }el.replaceChildren(frag);
  }
  const s={button:b,originals,timer:null,story,lastIndex:null};visualSession=s;b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=Math.min(visualPosition(story),Math.max(0,words.length-1)),previous;
+ b.title='Olvasási pozíció: '+(i+1)+' / '+words.length;
  function step(){if(visualSession!==s)return;if(!b.isConnected){stopVisual();return;}if(i>=words.length){s.lastIndex=null;clearVisual(story);stopVisual();return;}
- previous?.classList.remove('visual-word-active');const w=words[i];s.lastIndex=i;rememberVisual(story,i);i++;w.classList.add('visual-word-active');previous=w;
+ previous?.classList.remove('visual-word-active');const w=words[i];s.lastIndex=i;rememberVisual(story,i);b.title='Olvasási pozíció: '+(i+1)+' / '+words.length;i++;w.classList.add('visual-word-active');previous=w;
  const r=w.getBoundingClientRect(),d=dialog.open?dialog.getBoundingClientRect():{top:0,bottom:window.innerHeight};
  if(r.top<d.top+20||r.bottom>d.bottom-35)w.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
  s.timer=setTimeout(step,60000/visualSpeed);
