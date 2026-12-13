@@ -53,13 +53,13 @@
   color: #c4d1e6;
   font-size: max(9px, .75em);
 }
-.visual-word-active{background:#ffd54f;color:#111;border-radius:3px;box-shadow:0 0 0 2px #ffd54f} .visual-reader[aria-pressed=true]{background:#8b6500;color:white}</style></head><body><header id="page-top" tabindex="-1"><h1>🌪️ VILÁGRENGETŐ HÍREK</h1><small>Teljesen véletlen magyar szógenerátor • 100% kitalált szatíra</small></header><div class="ticker">🔴 RENDKÍVÜLI: A valóság ma ismét nem vállal felelősséget a hírekért!</div><main class="wrap"><div class="notice"><b>🤣 SZATÍRA:</b> Minden hír véletlenszerűen összeállított, kitalált történet. Nem valódi hírszolgáltatás.</div><div class="tools"><button id="new">🎲 12 új őrült hír</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">Generálások száma</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="Ciklusszámlálók">
+.visual-word-active{background:#ffd54f;color:#111;border-radius:3px;box-shadow:0 0 0 2px #ffd54f} .visual-reader[aria-pressed=true]{background:#8b6500;color:white}header{position:relative;padding-right:max(64px,calc((100vw - 1120px)/2))}#settings-open{position:absolute;right:max(12px,calc((100vw - 1120px)/2));top:12px;font-size:26px;line-height:1;padding:8px 13px}#settings-dialog input[type=range]{width:100%;min-width:0;padding:0;accent-color:#b8860b}#settings-dialog label{display:block;margin:20px 0 10px}#settings-dialog output{font-weight:bold;font-variant-numeric:tabular-nums}</style></head><body><header id="page-top" tabindex="-1"><button id="settings-open" type="button" aria-label="Beállítások" title="Beállítások">⋮</button><h1>🌪️ VILÁGRENGETŐ HÍREK</h1><small>Teljesen véletlen magyar szógenerátor • 100% kitalált szatíra</small></header><div class="ticker">🔴 RENDKÍVÜLI: A valóság ma ismét nem vállal felelősséget a hírekért!</div><main class="wrap"><div class="notice"><b>🤣 SZATÍRA:</b> Minden hír véletlenszerűen összeállított, kitalált történet. Nem valódi hírszolgáltatás.</div><div class="tools"><button id="new">🎲 12 új őrült hír</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">Generálások száma</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="Ciklusszámlálók">
   <output for="new" aria-label="Számláló 0-tól 536870911-ig"><span>0</span><small>/ 536870911</small></output>
   <output for="new" aria-label="Számláló 0-tól 16777215-ig"><span>0</span><small>/ 16777215</small></output>
   <output for="new" aria-label="Számláló 0-tól 524287-ig"><span>0</span><small>/ 524287</small></output>
   <output for="new" aria-label="Számláló 0-tól 16383-ig"><span>0</span><small>/ 16383</small></output>
   <output for="new" aria-label="Számláló 0-tól 511-ig"><span>0</span><small>/ 511</small></output>
-</div><input id="search" placeholder="🔎 Keresés a hírekben…" aria-label="Keresés"><button id="install">📲 Telepítés</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><footer>Világrengető Hírek • Random szatíra • Program ID: A7E4B92C01D86F35<a class="back-to-top" href="#page-top" aria-label="Az oldal tetejére" title="Az oldal tetejére">↑</a></footer><script src="./reading-state.js"></script><script>
+</div><input id="search" placeholder="🔎 Keresés a hírekben…" aria-label="Keresés"><button id="install">📲 Telepítés</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="Bezárás">✕</button><h2>Beállítások</h2><label for="visual-speed">Vizuális olvasás sebessége</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 szó/perc</small><small>1200 szó/perc</small></div><p><button id="speed-reset" type="button">Alapértelmezett (240)</button></p></dialog><footer>Világrengető Hírek • Random szatíra • Program ID: A7E4B92C01D86F35<a class="back-to-top" href="#page-top" aria-label="Az oldal tetejére" title="Az oldal tetejére">↑</a></footer><script src="./reading-state.js"></script><script>
 const categories=['KOZMIKUS KÁOSZ','RENDKÍVÜLI','VILÁGHÍR','TUDOMÁNY?','POLITIKAI ABSZURD','IDŐJÁRÁSI DRÁMA'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const cap=s=>s.charAt(0).toLocaleUpperCase('hu')+s.slice(1);
@@ -161,6 +161,16 @@ function speakerButton(story) {
 }
 window.addEventListener('pagehide', stopReading);
 
+const visualSpeedKey='8D4F1C7A90B2E653';
+let visualSpeed=240;
+try{const n=Number(localStorage.getItem(visualSpeedKey));if(n>=60&&n<=1200)visualSpeed=Math.round(n/10)*10;}catch{}
+const settingsDialog=document.querySelector('#settings-dialog'),speedInput=document.querySelector('#visual-speed'),speedOutput=document.querySelector('#visual-speed-value');
+function setVisualSpeed(n){visualSpeed=n;speedInput.value=n;speedOutput.textContent=n+' szó/perc · '+Math.round(60000/n)+' ms/szó';try{localStorage.setItem(visualSpeedKey,String(n))}catch{}}
+setVisualSpeed(visualSpeed);
+speedInput.oninput=()=>setVisualSpeed(Number(speedInput.value));
+document.querySelector('#speed-reset').onclick=()=>setVisualSpeed(240);
+document.querySelector('#settings-open').onclick=()=>settingsDialog.showModal();
+document.querySelector('#settings-close').onclick=()=>settingsDialog.close();
 let visualSession=null;
 function stopVisual(){
  const s=visualSession;if(!s)return;visualSession=null;clearTimeout(s.timer);
@@ -185,7 +195,7 @@ function visualButton(h,p){
  previous?.classList.remove('visual-word-active');const w=words[i++];w.classList.add('visual-word-active');previous=w;
  const r=w.getBoundingClientRect(),d=dialog.open?dialog.getBoundingClientRect():{top:0,bottom:window.innerHeight};
  if(r.top<d.top+20||r.bottom>d.bottom-35)w.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
- s.timer=setTimeout(step,250);
+ s.timer=setTimeout(step,60000/visualSpeed);
  }step();
  };return b;
 }
