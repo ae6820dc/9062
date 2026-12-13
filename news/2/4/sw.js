@@ -1,4 +1,4 @@
-const CACHE = 'world-shaking-news-2-4-v5-indexeddb';
+const CACHE = 'world-shaking-news-2-4-v6-indexeddb-progress';
 const ASSETS = [
   './',
   './index.html',
