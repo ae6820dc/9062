@@ -16,4 +16,4 @@ configureNewsWorker([
   "polish-dictionary-06.txt",
   "polish-dictionary-07.txt",
   "polish-dictionary-08.txt"
-], undefined, '4-resume-visual-v2');
+], undefined, '4-r6-indexeddb-progress');
