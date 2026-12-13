@@ -1,4 +1,4 @@
-const CACHE = 'noticias-es-5-4-v1-exact-words';
+const CACHE = 'noticias-es-5-4-v2-resume-visual';
 const ASSETS = [
   './',
   './index.html',
