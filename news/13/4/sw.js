@@ -18,4 +18,4 @@ configureNewsWorker([
   'hebrew-dictionary-09.txt',
   'hebrew-dictionary-10.txt',
   'news.js'
-], undefined, '4-resume-visual-v2');
+], undefined, '4-r6-indexeddb-progress');
