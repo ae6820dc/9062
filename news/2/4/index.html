@@ -59,7 +59,7 @@
   <output for="new" aria-label="Counter from 0 to 524287"><span>0</span><small>/ 524287</small></output>
   <output for="new" aria-label="Counter from 0 to 16383"><span>0</span><small>/ 16383</small></output>
   <output for="new" aria-label="Counter from 0 to 511"><span>0</span><small>/ 511</small></output>
-</div><input id="search" placeholder="🔎 Search stories…" aria-label="Search"><button id="install">📲 Install</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="Close">✕</button><h2 id="settings-heading">Settings</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ Visual reading speed <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ About <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← Back</button><label for="visual-speed">Visual reading speed</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 words/min</small><small>1200 words/min</small></div><p><button id="speed-reset" type="button">Default (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← Back</button><h2>🌪️ World-Shaking News</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>Version</b></dt><dd>4.0</dd><dt><b>Program ID</b></dt><dd><code>E9C271A6B40F853D</code></dd><dt><b>Language</b></dt><dd>English</dd><dt><b>Application type</b></dt><dd>Installable web app (PWA)</dd><dt><b>Release year</b></dt><dd>2026</dd></dl><p>Randomly generated English words forming entirely fictional satire. Not a real news service.</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/2/4/" target="_blank" rel="noopener noreferrer">Source code – GitHub</a></p></section></dialog><footer>World-Shaking News • Random satire<a class="back-to-top" href="#page-top" aria-label="Back to top" title="Back to top">↑</a></footer><script src="./reading-state.js"></script><script>
+</div><input id="search" placeholder="🔎 Search stories…" aria-label="Search"><button id="install">📲 Install</button></div><p id="storage-status" role="alert" hidden></p><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="Close">✕</button><h2 id="settings-heading">Settings</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ Visual reading speed <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ About <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← Back</button><label for="visual-speed">Visual reading speed</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 words/min</small><small>1200 words/min</small></div><p><button id="speed-reset" type="button">Default (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← Back</button><h2>🌪️ World-Shaking News</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>Version</b></dt><dd>4.0 · R5</dd><dt><b>Program ID</b></dt><dd><code>E9C271A6B40F853D</code></dd><dt><b>Language</b></dt><dd>English</dd><dt><b>Application type</b></dt><dd>Installable web app (PWA)</dd><dt><b>Release year</b></dt><dd>2026</dd></dl><p>Randomly generated English words forming entirely fictional satire. Not a real news service.</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/2/4/" target="_blank" rel="noopener noreferrer">Source code – GitHub</a></p></section></dialog><footer>World-Shaking News • Random satire<a class="back-to-top" href="#page-top" aria-label="Back to top" title="Back to top">↑</a></footer><script src="./reading-state.js"></script><script>
 const categories=['COSMIC CHAOS','BREAKING NEWS','WORLD REPORT','SCIENCE?','POLITICAL ABSURDITY','WEATHER DRAMA'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -89,11 +89,32 @@ function generate(){
  return {title:titleTokens.join(''),body:bodyTokens.join(''),titleLengths:titleTokens.map(w=>w.length).join(','),bodyLengths:bodyTokens.map(w=>w.length).join(','),category:pick(categories),symbol:pick(['☀️','🌙','🪐','🚀','🐔','🌍','👽','🚌','🥔','🐧','⏰','☁️'])};
 }
 function art(symbol){const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#14233c"/><stop offset="1" stop-color="#523f75"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><text x="400" y="225" font-size="150" text-anchor="middle" dominant-baseline="central">'+symbol+'</text></svg>';return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-const key = 'D6B0E83A5C917F24';let stories;try{stories=JSON.parse(localStorage.getItem(key));if(!Array.isArray(stories)||!stories.length)throw 0;
-  for(const story of stories){
-    if(typeof story?.body==='string')story.body=story.body.replace(/\r?\n(?:\r?\n)+/g,sentenceSeparator);
-  }
-}catch(e){stories=[]}function save(){try{localStorage.setItem(key,JSON.stringify(stories))}catch(e){}}
+const key='D6B0E83A5C917F24';
+const databaseKey='8F1D4B70C6A329E5';
+let stories=[],dbPromise;
+function openNewsDB(){
+ return dbPromise??=new Promise((resolve,reject)=>{
+ const req=indexedDB.open(databaseKey,1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('B6C91F04E8A273D5');
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function readBatch(){
+ const db=await openNewsDB();
+ return new Promise((resolve,reject)=>{
+ const req=db.transaction('B6C91F04E8A273D5').objectStore('B6C91F04E8A273D5').get(key);
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function save(){
+ const db=await openNewsDB();
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction('B6C91F04E8A273D5','readwrite');
+ tx.objectStore('B6C91F04E8A273D5').put(stories,key);
+ tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });
+}
+function storageError(err){console.error(err);const el=document.querySelector('#storage-status');el.textContent='News could not be saved or restored. Do not close this page!';el.hidden=false;}
 const grid=document.querySelector('#grid'),dialog=document.querySelector('#detail');const readingState = setupNewsReadingState({ storageKey: 'A4F8C2D690E17B35', dialog, search: document.querySelector('#search'), getStories: () => stories, openStory });
 const speakerStories = new WeakMap();
 const synthesizer = window.speechSynthesis;
@@ -181,14 +202,32 @@ const visualProgressKey='E7B40C9A162D85F3';
 let visualProgress={};
 try{const saved=JSON.parse(localStorage.getItem(visualProgressKey));if(saved&&typeof saved==='object'&&!Array.isArray(saved))visualProgress=saved;}catch{}
 function saveVisualProgress(){try{localStorage.setItem(visualProgressKey,JSON.stringify(visualProgress));}catch{}}
-function visualPosition(story){const entry=visualProgress[stories.indexOf(story)];return entry&&entry.title===story.title&&Number.isSafeInteger(entry.index)&&entry.index>=0?entry.index:0;}
-function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]={title:story.title,index};saveVisualProgress();}
-function clearVisual(story){delete visualProgress[stories.indexOf(story)];saveVisualProgress();}
+function visualPosition(story){
+ const slot=stories.indexOf(story);
+ try{
+ const persisted=JSON.parse(localStorage.getItem(visualProgressKey));
+ const entry=persisted?.[slot];
+ if(entry?.title===story.title&&Number.isSafeInteger(entry.index)&&entry.index>=0)return entry.index;
+ }catch{}
+ const entry=visualProgress[slot];
+ if(entry?.title===story.title&&Number.isSafeInteger(entry.index)&&entry.index>=0)return entry.index;
+ return Number.isSafeInteger(story.visualWordIndex)&&story.visualWordIndex>=0?story.visualWordIndex:0;
+}
+function rememberVisual(story,index){
+ const slot=stories.indexOf(story);if(slot<0)return;
+ story.visualWordIndex=index;
+ visualProgress[slot]={title:story.title,index};saveVisualProgress();
+}
+function clearVisual(story){
+ delete story.visualWordIndex;
+ delete visualProgress[stories.indexOf(story)];saveVisualProgress();
+}
 let visualSession=null;
 function stopVisual(){
  const s=visualSession;if(!s)return;visualSession=null;clearTimeout(s.timer);
+ if(s.lastIndex!==null)rememberVisual(s.story,s.lastIndex);
  for(const [el,original] of s.originals)el.textContent=original;
- s.button.textContent='👁️';s.button.setAttribute('aria-pressed','false');
+ s.button.textContent='👁️';s.button.title='Saved word position: '+(visualPosition(s.story)+1);s.button.setAttribute('aria-pressed','false');
 }
 function visualButton(h,p,story){
  const b=document.createElement('button');b.type='button';b.className='visual-reader';b.textContent='👁️';b.title=visualPosition(story)>0?'Resume visual reading':'Visual reading';b.setAttribute('aria-label','Visual reading');b.setAttribute('aria-pressed','false');
@@ -207,9 +246,10 @@ function visualButton(h,p,story){
  const span=document.createElement('span');span.textContent=token;frag.append(span);words.push(span);
  }el.replaceChildren(frag);
  }
- const s={button:b,originals,timer:null};visualSession=s;b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=Math.min(visualPosition(story),Math.max(0,words.length-1)),previous;
- function step(){if(visualSession!==s)return;if(!b.isConnected){stopVisual();return;}if(i>=words.length){clearVisual(story);stopVisual();return;}
- previous?.classList.remove('visual-word-active');const w=words[i];rememberVisual(story,i);i++;w.classList.add('visual-word-active');previous=w;
+ const s={button:b,originals,timer:null,story,lastIndex:null};visualSession=s;b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=Math.min(visualPosition(story),Math.max(0,words.length-1)),previous;
+ b.title='Reading position: '+(i+1)+' / '+words.length;
+ function step(){if(visualSession!==s)return;if(!b.isConnected){stopVisual();return;}if(i>=words.length){s.lastIndex=null;clearVisual(story);stopVisual();return;}
+ previous?.classList.remove('visual-word-active');const w=words[i];s.lastIndex=i;rememberVisual(story,i);b.title='Reading position: '+(i+1)+' / '+words.length;i++;w.classList.add('visual-word-active');previous=w;
  const r=w.getBoundingClientRect(),d=dialog.open?dialog.getBoundingClientRect():{top:0,bottom:window.innerHeight};
  if(r.top<d.top+20||r.bottom>d.bottom-35)w.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
  s.timer=setTimeout(step,60000/visualSpeed);
@@ -252,7 +292,9 @@ function showBatchCount() {
 showBatchCount();
 new ResizeObserver(showLastDigits).observe(batchCounter);
 
-generationButton.onclick = () => {
+generationButton.onclick = async () => {
+ generationButton.disabled=true;
+ try {
   stopVisual();
   visualProgress={};saveVisualProgress();
   stopReading();
@@ -262,26 +304,25 @@ generationButton.onclick = () => {
     localStorage.setItem(batchCountKey, batchesGenerated.toString());
   } catch {}
   showBatchCount();
-  save();
+  await save();
   render();
+ }catch(err){storageError(err);}finally{generationButton.disabled=false;}
 };
 document.querySelector('#search').oninput=render;document.querySelector('#close').onclick=()=>dialog.close();render();
-readingState.restore();
-generationButton.disabled = true;
-loadDictionary().then(() => {
-  if (!stories.length) {
-    stories = Array.from({ length: 12 }, generate);
-    save();
-    render();
-  }
-  generationButton.disabled = false;
-}).catch(err => {
-  console.error('Dictionary could not be loaded:', err);
-  generationButton.disabled = true;
-  const notice = document.createElement('p');
-  notice.setAttribute('role', 'alert');
-  notice.textContent = 'The dictionary could not be loaded. Please refresh the page.';
-  document.querySelector('#grid').before(notice);
-});
+generationButton.disabled=true;
+(async()=>{
+ try{
+ const stored=await readBatch();
+ if(Array.isArray(stored)&&stored.length)stories=stored;
+ else{
+ try{const old=JSON.parse(localStorage.getItem(key));if(Array.isArray(old)&&old.length)stories=old;}catch{}
+ if(!stories.length){await loadDictionary();stories=Array.from({length:12},generate);}
+ await save();
+ }
+ render();readingState.restore();
+ if(!wordForms.length)await loadDictionary();
+ generationButton.disabled=false;
+ }catch(err){storageError(err);}
+})();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.querySelector('#install').style.display='block'});document.querySelector('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
 </script></body></html>
