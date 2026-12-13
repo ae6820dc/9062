@@ -1,4 +1,4 @@
-const CACHE = 'world-shaking-news-2-4-v1';
+const CACHE = 'world-shaking-news-2-4-v1-exact-words';
 const ASSETS = [
   './',
   './index.html',
