@@ -106,12 +106,31 @@ function restoreStories() {
   return [];
 }
 
-function saveStories() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(stories));
-  } catch {}
+const databaseKey='C7E5E2D7804A9132';
+let dbPromise;
+function openNewsDB(){
+ return dbPromise??=new Promise((resolve,reject)=>{
+ const req=indexedDB.open(databaseKey,1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('657F58C1ACDA7C16');
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
 }
-
+async function readBatch(){
+ const db=await openNewsDB();
+ return new Promise((resolve,reject)=>{
+ const req=db.transaction('657F58C1ACDA7C16').objectStore('657F58C1ACDA7C16').get(storageKey);
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function save(){
+ const db=await openNewsDB();
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction('657F58C1ACDA7C16','readwrite');
+ tx.objectStore('657F58C1ACDA7C16').put(stories,storageKey);
+ tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });
+}
+function storageError(err){console.error(err);const el=document.querySelector('#storage-status');el.textContent='Não foi possível salvar ou restaurar as notícias. Não feche esta página!';el.hidden=false;}
 function randomText(length, addPunctuation=false){
  const selected=Array.from({length},()=>pick(words));
  selected[0]=selected[0][0].toLocaleUpperCase('pt-BR')+selected[0].slice(1);
@@ -126,10 +145,11 @@ function generateStory(){
  return {title:titleTokens.join(''),body:bodyTokens.join(''),titleLengths:titleTokens.map(w=>w.length).join(','),bodyLengths:bodyTokens.map(w=>w.length).join(','),category:pick(categories),symbol:pick(symbols)};
 }
 
-function generateBatch() {
+async function generateBatch() {
   stopReading();
   stories = Array.from({ length: batchSize }, generateStory);
-  saveStories();
+  await save();
+  saveVisualProgress();
   render();
 }
 
@@ -197,10 +217,26 @@ document.querySelector('#settings-open').onclick=()=>{showConfiguraçõesPage();
 document.querySelector('#settings-close').onclick=()=>settingsDialog.close();
 const visualProgressKey='B62E8F04D19C735A';
 let visualProgress={};
-try{const saved=JSON.parse(localStorage.getItem(visualProgressKey));if(saved&&typeof saved==='object'&&!Array.isArray(saved))visualProgress=saved;}catch{}
-function saveVisualProgress(){try{localStorage.setItem(visualProgressKey,JSON.stringify(visualProgress));}catch{}}
-function visualPosition(story){const entry=visualProgress[stories.indexOf(story)];return entry&&entry.title===story.title&&Number.isSafeInteger(entry.index)&&entry.index>=0?entry.index:0;}
-function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]={title:story.title,index};saveVisualProgress();}
+function batchSignature(){return stories.map(s=>s.title).join('\u0000');}
+async function restoreVisualProgress(){
+ const db=await openNewsDB();
+ const saved=await new Promise((resolve,reject)=>{
+ const req=db.transaction('657F58C1ACDA7C16').objectStore('657F58C1ACDA7C16').get(visualProgressKey);
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+ if(saved?.signature===batchSignature())visualProgress=saved.positions||{};
+ else {try{const old=JSON.parse(localStorage.getItem(visualProgressKey));for(const [slot,entry] of Object.entries(old||{}))if(stories[slot]?.title===entry.title&&Number.isSafeInteger(entry.index))visualProgress[slot]=entry.index;}catch{}}
+}
+function saveVisualProgress(){
+ const snapshot={signature:batchSignature(),positions:{...visualProgress}};
+ openNewsDB().then(db=>new Promise((resolve,reject)=>{
+ const tx=db.transaction('657F58C1ACDA7C16','readwrite');
+ tx.objectStore('657F58C1ACDA7C16').put(snapshot,visualProgressKey);
+ tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ })).catch(storageError);
+}
+function visualPosition(story){const index=visualProgress[stories.indexOf(story)];return Number.isSafeInteger(index)&&index>=0?index:0;}
+function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]=index;saveVisualProgress();}
 function clearVisual(story){delete visualProgress[stories.indexOf(story)];saveVisualProgress();}
 let visualSession=null;
 function stopVisual(){
@@ -298,26 +334,38 @@ async function loadDictionary() {
     words = entries;
     status.textContent = '';
     status.hidden = true;
+    if (!stories.length) await generateBatch();
     newButton.disabled = false;
-    if (!stories.length) generateBatch();
   } catch (error) {
     status.textContent = 'Não foi possível carregar o dicionário. Atualize a página.';
     console.error(error);
   }
 }
 
-newButton.onclick = () => {
-  stopVisual();
-  visualProgress={};saveVisualProgress();
-  generateBatch();
-  batchesGenerated += 1n;
+newButton.onclick = async () => {
+  newButton.disabled = true;
   try {
-    localStorage.setItem(batchCountKey, batchesGenerated.toString());
-  } catch {}
-  showBatchCount();
+    stopVisual();
+    visualProgress={};
+    await generateBatch();
+    batchesGenerated += 1n;
+    try { localStorage.setItem(batchCountKey, batchesGenerated.toString()); } catch {}
+    showBatchCount();
+  } catch(error) { storageError(error); }
+  finally { newButton.disabled = false; }
 };
 search.oninput = render;
-stories = restoreStories();
-render();
-readingState.restore();
-loadDictionary();
+newButton.disabled = true;
+(async()=>{
+ try {
+   const stored=await readBatch();
+   stories=Array.isArray(stored)&&stored.length?stored:restoreStories();
+   if(stories.length){
+     await save();
+     await restoreVisualProgress();
+     render();
+     readingState.restore();
+   }
+   await loadDictionary();
+ } catch(error){storageError(error);}
+})();
