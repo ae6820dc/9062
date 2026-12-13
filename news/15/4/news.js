@@ -106,12 +106,31 @@ function restoreStories() {
   return [];
 }
 
-function saveStories() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(stories));
-  } catch {}
+const databaseKey='B0F8A31D6C927E45';
+let dbPromise;
+function openNewsDB(){
+ return dbPromise??=new Promise((resolve,reject)=>{
+ const req=indexedDB.open(databaseKey,1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('7C4E19B2F086A3D5');
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
 }
-
+async function readBatch(){
+ const db=await openNewsDB();
+ return new Promise((resolve,reject)=>{
+ const req=db.transaction('7C4E19B2F086A3D5').objectStore('7C4E19B2F086A3D5').get(storageKey);
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function save(){
+ const db=await openNewsDB();
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction('7C4E19B2F086A3D5','readwrite');
+ tx.objectStore('7C4E19B2F086A3D5').put(stories,storageKey);
+ tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });
+}
+function storageError(err){console.error(err);const el=document.querySelector('#storage-status');el.textContent='Không thể lưu hoặc khôi phục tin tức. Đừng đóng trang này!';el.hidden=false;}
 function randomText(min, range) {
  const length=min+Math.floor(Math.random()*range);
  const tokens=Array.from({length},()=>pick(words)).flatMap((w,i)=>i?[' ',w]:[w]);
@@ -123,10 +142,11 @@ function generateStory(){
  return {title:titleTokens.join(''),body:bodyTokens.join(''),titleLengths:titleTokens.map(w=>w.length).join(','),bodyLengths:bodyTokens.map(w=>w.length).join(','),category:pick(categories),symbol:pick(symbols)};
 }
 
-function generateBatch() {
+async function generateBatch() {
   stopReading();
   stories = Array.from({ length: batchSize }, generateStory);
-  saveStories();
+  await save();
+  saveVisualProgress();
   render();
 }
 
@@ -194,10 +214,26 @@ document.querySelector('#settings-open').onclick=()=>{showCài đặtPage();sett
 document.querySelector('#settings-close').onclick=()=>settingsDialog.close();
 const visualProgressKey='A9C70E2D6B418F35';
 let visualProgress={};
-try{const saved=JSON.parse(localStorage.getItem(visualProgressKey));if(saved&&typeof saved==='object'&&!Array.isArray(saved))visualProgress=saved;}catch{}
-function saveVisualProgress(){try{localStorage.setItem(visualProgressKey,JSON.stringify(visualProgress));}catch{}}
-function visualPosition(story){const entry=visualProgress[stories.indexOf(story)];return entry&&entry.title===story.title&&Number.isSafeInteger(entry.index)&&entry.index>=0?entry.index:0;}
-function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]={title:story.title,index};saveVisualProgress();}
+function batchSignature(){return stories.map(s=>s.title).join('\u0000');}
+async function restoreVisualProgress(){
+ const db=await openNewsDB();
+ const saved=await new Promise((resolve,reject)=>{
+ const req=db.transaction('7C4E19B2F086A3D5').objectStore('7C4E19B2F086A3D5').get(visualProgressKey);
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+ if(saved?.signature===batchSignature())visualProgress=saved.positions||{};
+ else {try{const old=JSON.parse(localStorage.getItem(visualProgressKey));for(const [slot,entry] of Object.entries(old||{}))if(stories[slot]?.title===entry.title&&Number.isSafeInteger(entry.index))visualProgress[slot]=entry.index;}catch{}}
+}
+function saveVisualProgress(){
+ const snapshot={signature:batchSignature(),positions:{...visualProgress}};
+ openNewsDB().then(db=>new Promise((resolve,reject)=>{
+ const tx=db.transaction('7C4E19B2F086A3D5','readwrite');
+ tx.objectStore('7C4E19B2F086A3D5').put(snapshot,visualProgressKey);
+ tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ })).catch(storageError);
+}
+function visualPosition(story){const index=visualProgress[stories.indexOf(story)];return Number.isSafeInteger(index)&&index>=0?index:0;}
+function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]=index;saveVisualProgress();}
 function clearVisual(story){delete visualProgress[stories.indexOf(story)];saveVisualProgress();}
 let visualSession=null;
 function stopVisual(){
@@ -292,8 +328,8 @@ async function loadDictionary() {
       throw new Error('Invalid Vietnamese dictionary');
     }
     words = entries;
+    if (!stories.length) await generateBatch();
     newButton.disabled = false;
-    if (!stories.length) generateBatch();
     status.hidden = true;
   } catch (error) {
     status.textContent = 'Không tải được danh sách từ. Hãy tải lại trang.';
@@ -301,18 +337,30 @@ async function loadDictionary() {
   }
 }
 
-newButton.onclick = () => {
-  stopVisual();
-  visualProgress={};saveVisualProgress();
-  generateBatch();
-  batchesGenerated += 1n;
+newButton.onclick = async () => {
+  newButton.disabled = true;
   try {
-    localStorage.setItem(batchCountKey, batchesGenerated.toString());
-  } catch {}
-  showBatchCount();
+    stopVisual();
+    visualProgress={};
+    await generateBatch();
+    batchesGenerated += 1n;
+    try { localStorage.setItem(batchCountKey, batchesGenerated.toString()); } catch {}
+    showBatchCount();
+  } catch(error) { storageError(error); }
+  finally { newButton.disabled = false; }
 };
 search.oninput = render;
-stories = restoreStories();
-render();
-readingState.restore();
-loadDictionary();
+newButton.disabled = true;
+(async()=>{
+ try {
+   const stored=await readBatch();
+   stories=Array.isArray(stored)&&stored.length?stored:restoreStories();
+   if(stories.length){
+     await save();
+     await restoreVisualProgress();
+     render();
+     readingState.restore();
+   }
+   await loadDictionary();
+ } catch(error){storageError(error);}
+})();
