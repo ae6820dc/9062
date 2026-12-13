@@ -16,4 +16,4 @@ configureNewsWorker([
   "persian-dictionary-06.txt",
   "persian-dictionary-07.txt",
   "persian-dictionary-08.txt"
-], undefined, '4-exact-words');
+], undefined, '4-resume-visual-v2');
