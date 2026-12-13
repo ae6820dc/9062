@@ -59,7 +59,7 @@
   <output for="new" aria-label="Contatore da 0 a 524287"><span>0</span><small>/ 524287</small></output>
   <output for="new" aria-label="Contatore da 0 a 16383"><span>0</span><small>/ 16383</small></output>
   <output for="new" aria-label="Contatore da 0 a 511"><span>0</span><small>/ 511</small></output>
-</div><input id="search" placeholder="🔎 Cerca notizie…" aria-label="Cerca"><button id="install">📲 Installa</button></div><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="Chiudi">✕</button><h2 id="settings-heading">Impostazioni</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ Velocità di lettura visiva <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ Informazioni <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← Indietro</button><label for="visual-speed">Velocità di lettura visiva</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 parole/min</small><small>1200 parole/min</small></div><p><button id="speed-reset" type="button">Predefinito (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← Indietro</button><h2>🌪️ Notizie che scuotono il mondo</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>Versione</b></dt><dd>4.0</dd><dt><b>Program ID</b></dt><dd><code>4E8B19C7A20F63D5</code></dd><dt><b>Lingua</b></dt><dd>Italiano</dd><dt><b>Tipo di applicazione</b></dt><dd>Applicazione web installabile (PWA)</dd><dt><b>Anno di pubblicazione</b></dt><dd>2026</dd></dl><p>Parole italiane scelte a caso per creare una satira interamente inventata. Non è un vero servizio di informazione.</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/6/4/" target="_blank" rel="noopener noreferrer">Codice sorgente – GitHub</a></p></section></dialog><footer>Notizie che scuotono il mondo • Satira casuale<a class="back-to-top" href="#page-top" aria-label="Torna in cima" title="Torna in cima">↑</a></footer><script src="./reading-state.js"></script><script>
+</div><input id="search" placeholder="🔎 Cerca notizie…" aria-label="Cerca"><button id="install">📲 Installa</button></div><p id="storage-status" role="alert" hidden></p><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="Chiudi">✕</button><h2 id="settings-heading">Impostazioni</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ Velocità di lettura visiva <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ Informazioni <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← Indietro</button><label for="visual-speed">Velocità di lettura visiva</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 parole/min</small><small>1200 parole/min</small></div><p><button id="speed-reset" type="button">Predefinito (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← Indietro</button><h2>🌪️ Notizie che scuotono il mondo</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>Versione</b></dt><dd>4.0 · R6</dd><dt><b>Program ID</b></dt><dd><code>4E8B19C7A20F63D5</code></dd><dt><b>Lingua</b></dt><dd>Italiano</dd><dt><b>Tipo di applicazione</b></dt><dd>Applicazione web installabile (PWA)</dd><dt><b>Anno di pubblicazione</b></dt><dd>2026</dd></dl><p>Parole italiane scelte a caso per creare una satira interamente inventata. Non è un vero servizio di informazione.</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/6/4/" target="_blank" rel="noopener noreferrer">Codice sorgente – GitHub</a></p></section></dialog><footer>Notizie che scuotono il mondo • Satira casuale<a class="back-to-top" href="#page-top" aria-label="Torna in cima" title="Torna in cima">↑</a></footer><script src="./reading-state.js"></script><script>
 const categories=['CAOS COSMICO',"ULTIM'ORA",'NOTIZIE DAL MONDO','SCIENZA?','ASSURDITÀ POLITICA','DRAMMA METEO'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -89,11 +89,32 @@ function generate(){
  return {title:titleTokens.join(''),body:bodyTokens.join(''),titleLengths:titleTokens.map(w=>w.length).join(','),bodyLengths:bodyTokens.map(w=>w.length).join(','),category:pick(categories),symbol:pick(['☀️','🌙','🪐','🚀','🐔','🌍','👽','🚌','🥔','🐧','⏰','☁️'])};
 }
 function art(symbol){const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#14233c"/><stop offset="1" stop-color="#523f75"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><text x="400" y="225" font-size="150" text-anchor="middle" dominant-baseline="central">'+symbol+'</text></svg>';return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-const key = 'B5F8C03D7A21E964';let stories;try{stories=JSON.parse(localStorage.getItem(key));if(!Array.isArray(stories)||!stories.length)throw 0;
-  for(const story of stories){
-    if(typeof story?.body==='string')story.body=story.body.replace(/\r?\n(?:\r?\n)+/g,sentenceSeparator);
-  }
-}catch(e){stories=[]}function save(){try{localStorage.setItem(key,JSON.stringify(stories))}catch(e){}}
+const key='B5F8C03D7A21E964';
+const databaseKey='7D2F0C9B41E8A653';
+let stories=[],dbPromise;
+function openNewsDB(){
+ return dbPromise??=new Promise((resolve,reject)=>{
+ const req=indexedDB.open(databaseKey,1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('B4E97C20A6D135F8');
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function readBatch(){
+ const db=await openNewsDB();
+ return new Promise((resolve,reject)=>{
+ const req=db.transaction('B4E97C20A6D135F8').objectStore('B4E97C20A6D135F8').get(key);
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function save(){
+ const db=await openNewsDB();
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction('B4E97C20A6D135F8','readwrite');
+ tx.objectStore('B4E97C20A6D135F8').put(stories,key);
+ tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });
+}
+function storageError(err){console.error(err);const el=document.querySelector('#storage-status');el.textContent='Impossibile salvare o ripristinare le notizie. Non chiudere questa pagina!';el.hidden=false;}
 const grid=document.querySelector('#grid'),dialog=document.querySelector('#detail');const readingState = setupNewsReadingState({ storageKey: '9D2A6E71F4C803B5', dialog, search: document.querySelector('#search'), getStories: () => stories, openStory });
 const speakerStories = new WeakMap();
 const synthesizer = window.speechSynthesis;
@@ -179,10 +200,26 @@ document.querySelector('#settings-open').onclick=()=>{showImpostazioniPage();set
 document.querySelector('#settings-close').onclick=()=>settingsDialog.close();
 const visualProgressKey='C6E29A7F04B8D153';
 let visualProgress={};
-try{const saved=JSON.parse(localStorage.getItem(visualProgressKey));if(saved&&typeof saved==='object'&&!Array.isArray(saved))visualProgress=saved;}catch{}
-function saveVisualProgress(){try{localStorage.setItem(visualProgressKey,JSON.stringify(visualProgress));}catch{}}
-function visualPosition(story){const entry=visualProgress[stories.indexOf(story)];return entry&&entry.title===story.title&&Number.isSafeInteger(entry.index)&&entry.index>=0?entry.index:0;}
-function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]={title:story.title,index};saveVisualProgress();}
+function batchSignature(){return stories.map(s=>s.title).join('\u0000');}
+async function restoreVisualProgress(){
+ const db=await openNewsDB();
+ const saved=await new Promise((resolve,reject)=>{
+ const req=db.transaction('B4E97C20A6D135F8').objectStore('B4E97C20A6D135F8').get(visualProgressKey);
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+ if(saved?.signature===batchSignature())visualProgress=saved.positions||{};
+ else {try{const old=JSON.parse(localStorage.getItem(visualProgressKey));for(const [slot,entry] of Object.entries(old||{}))if(stories[slot]?.title===entry.title&&Number.isSafeInteger(entry.index))visualProgress[slot]=entry.index;}catch{}}
+}
+function saveVisualProgress(){
+ const snapshot={signature:batchSignature(),positions:{...visualProgress}};
+ openNewsDB().then(db=>new Promise((resolve,reject)=>{
+ const tx=db.transaction('B4E97C20A6D135F8','readwrite');
+ tx.objectStore('B4E97C20A6D135F8').put(snapshot,visualProgressKey);
+ tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ })).catch(storageError);
+}
+function visualPosition(story){const index=visualProgress[stories.indexOf(story)];return Number.isSafeInteger(index)&&index>=0?index:0;}
+function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]=index;saveVisualProgress();}
 function clearVisual(story){delete visualProgress[stories.indexOf(story)];saveVisualProgress();}
 let visualSession=null;
 function stopVisual(){
@@ -251,9 +288,11 @@ function showBatchCount() {
 showBatchCount();
 new ResizeObserver(showLastDigits).observe(batchCounter);
 
-generationButton.onclick = () => {
+generationButton.onclick = async () => {
+ generationButton.disabled=true;
+ try {
   stopVisual();
-  visualProgress={};saveVisualProgress();
+  visualProgress={};
   stopReading();
   stories = Array.from({ length: 12 }, generate);
   batchesGenerated += 1n;
@@ -261,26 +300,27 @@ generationButton.onclick = () => {
     localStorage.setItem(batchCountKey, batchesGenerated.toString());
   } catch {}
   showBatchCount();
-  save();
+  await save();
+  saveVisualProgress();
   render();
+ }catch(err){storageError(err);}finally{generationButton.disabled=false;}
 };
 document.querySelector('#search').oninput=render;document.querySelector('#close').onclick=()=>dialog.close();render();
-readingState.restore();
-generationButton.disabled = true;
-loadDictionary().then(() => {
-  if (!stories.length) {
-    stories = Array.from({ length: 12 }, generate);
-    save();
-    render();
-  }
-  generationButton.disabled = false;
-}).catch(err => {
-  console.error('Impossibile caricare il dizionario:', err);
-  generationButton.disabled = true;
-  const notice = document.createElement('p');
-  notice.setAttribute('role', 'alert');
-  notice.textContent = 'Impossibile caricare il dizionario. Ricarica la pagina.';
-  document.querySelector('#grid').before(notice);
-});
+generationButton.disabled=true;
+(async()=>{
+ try{
+ const stored=await readBatch();
+ if(Array.isArray(stored)&&stored.length)stories=stored;
+ else{
+ try{const old=JSON.parse(localStorage.getItem(key));if(Array.isArray(old)&&old.length)stories=old;}catch{}
+ if(!stories.length){await loadDictionary();stories=Array.from({length:12},generate);}
+ await save();
+ }
+ await restoreVisualProgress();
+ render();readingState.restore();
+ if(!wordForms.length)await loadDictionary();
+ generationButton.disabled=false;
+ }catch(err){storageError(err);}
+})();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.querySelector('#install').style.display='block'});document.querySelector('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
 </script></body></html>

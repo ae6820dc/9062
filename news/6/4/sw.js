@@ -1,4 +1,4 @@
-const CACHE = 'notizie-it-6-4-v2-resume-visual';
+const CACHE = 'notizie-it-6-4-v2-resume-visual-r6-indexeddb';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const response = await fetch(request);
+      const response = await fetch(request, {cache:'no-store'});
       if (response.ok) await cache.put(request, response.clone());
       return response;
     } catch (error) {
