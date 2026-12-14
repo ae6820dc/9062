@@ -1,4 +1,4 @@
-const CACHE = 'news-ru-7-4-v2-resume-visual-r6-indexeddb';
+const CACHE = 'news-ru-7-4-v2-resume-visual-r6-indexeddb-r7-floating-reader';
 const ASSETS = [
   './',
   './index.html',
