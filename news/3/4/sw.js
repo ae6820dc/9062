@@ -1,4 +1,4 @@
-const CACHE = 'weltnachrichten-3-4-v6-indexeddb-progress';
+const CACHE = 'weltnachrichten-3-4-v7-floating-reader';
 const ASSETS = [
   './',
   './index.html',
