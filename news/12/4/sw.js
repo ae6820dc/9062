@@ -20,4 +20,4 @@ configureNewsWorker([
   'korean-dictionary-11.txt',
   'korean-dictionary-12.txt',
   'korean-dictionary-13.txt'
-], undefined, '4-r6-indexeddb-progress');
+], undefined, '4-r7-floating-reader');
