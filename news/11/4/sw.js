@@ -8,4 +8,4 @@ configureNewsWorker([
   'icon-512.png',
   'apple-touch-icon.png',
   'chinese-dictionary.txt'
-], undefined, '4-r6-indexeddb-progress');
+], undefined, '4-r7-floating-reader');
