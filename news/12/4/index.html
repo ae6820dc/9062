@@ -53,7 +53,7 @@
   color: #c4d1e6;
   font-size: max(9px, .75em);
 }
-.visual-word-active{background:#ffd54f;color:#111;border-radius:3px;box-shadow:0 0 0 2px #ffd54f} .visual-reader[aria-pressed=true]{background:#8b6500;color:white}header{position:relative;padding-right:max(64px,calc((100vw - 1120px)/2))}#settings-open{position:absolute;right:max(12px,calc((100vw - 1120px)/2));top:12px;font-size:26px;line-height:1;padding:8px 13px}#settings-dialog input[type=range]{width:100%;min-width:0;padding:0;accent-color:#b8860b}#settings-dialog label{display:block;margin:20px 0 10px}#settings-dialog output{font-weight:bold;font-variant-numeric:tabular-nums}</style><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2">
+.visual-word-active{background:#ffd54f;color:#111;border-radius:3px;box-shadow:0 0 0 2px #ffd54f} .visual-reader[aria-pressed=true]{background:#8b6500;color:white}header{position:relative;padding-right:max(64px,calc((100vw - 1120px)/2))}#settings-open{position:absolute;right:max(12px,calc((100vw - 1120px)/2));top:12px;font-size:26px;line-height:1;padding:8px 13px}#settings-dialog input[type=range]{width:100%;min-width:0;padding:0;accent-color:#b8860b}#settings-dialog label{display:block;margin:20px 0 10px}#settings-dialog output{font-weight:bold;font-variant-numeric:tabular-nums} .floating-reader{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:1000;width:52px;height:52px;padding:0;border-radius:50%;font-size:23px;box-shadow:0 4px 16px #0005}.floating-reader[hidden]{display:none}.floating-reader[aria-pressed=true]{background:#8b6500}</style><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2">
 <script defer src="./pwa-install.js"></script>
 </head><body><header id="page-top" tabindex="-1"><button id="settings-open" type="button" aria-label="설정" title="설정">⋮</button><h1>🌪️ 세상을 뒤흔드는 뉴스</h1><small>한국어 무작위 풍자 뉴스 생성기 · 모든 내용은 허구입니다</small></header><div class="ticker">🔴 속보: 현실이 또다시 헤드라인에 대한 책임을 거부했습니다!</div><main class="wrap"><div class="notice"><b>🤣 풍자:</b> 모든 뉴스는 무작위로 생성된 허구의 풍자이며 실제 뉴스가 아닙니다.</div><div class="tools"><button id="new">🎲 황당한 뉴스 12개 생성</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">총 생성 횟수</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="순환 카운터">
   <output for="new" aria-label="0부터 536870911까지 세는 카운터"><span>0</span><small>/ 536870911</small></output>
@@ -61,7 +61,7 @@
   <output for="new" aria-label="0부터 524287까지 세는 카운터"><span>0</span><small>/ 524287</small></output>
   <output for="new" aria-label="0부터 16383까지 세는 카운터"><span>0</span><small>/ 16383</small></output>
   <output for="new" aria-label="0부터 511까지 세는 카운터"><span>0</span><small>/ 511</small></output>
-</div><input id="search" placeholder="🔎 뉴스 검색…" aria-label="검색"><button id="install" type="button" hidden data-ios-help="브라우저의 공유 메뉴에서 ‘홈 화면에 추가’를 선택한 뒤 ‘추가’를 누르세요. ‘웹 앱으로 열기’가 보이면 켜세요.">📲 앱 설치</button></div><p id="storage-status" role="alert" hidden></p><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="닫기">✕</button><h2 id="settings-heading">설정</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ 시각 읽기 속도 <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ 앱 정보 <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← 뒤로</button><label for="visual-speed">시각 읽기 속도</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 단어/분</small><small>1200 단어/분</small></div><p><button id="speed-reset" type="button">기본값 (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← 뒤로</button><h2>🌪️ 세상을 뒤흔드는 뉴스</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>버전</b></dt><dd>4.0 · R6</dd><dt><b>Program ID</b></dt><dd><code>C7F39A0E62B84D15</code></dd><dt><b>언어</b></dt><dd>한국어</dd><dt><b>앱 유형</b></dt><dd>설치형 웹 앱 (PWA)</dd><dt><b>출시 연도</b></dt><dd>2026</dd></dl><p>무작위 한국어 단어로 생성된 허구의 풍자 뉴스입니다. 실제 뉴스가 아닙니다.</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/12/4/" target="_blank" rel="noopener noreferrer">소스 코드 – GitHub</a></p></section></dialog><footer>세상을 뒤흔드는 뉴스 • 무작위 풍자<div id="dictstatus">사전 로딩 중…</div><small><a href="https://github.com/acidsound/korean_wordlist">한국어 사전 출처</a></small><a class="back-to-top" href="#page-top" aria-label="맨 위로" title="맨 위로">↑</a></footer><script src="./reading-state.js"></script><script>
+</div><input id="search" placeholder="🔎 뉴스 검색…" aria-label="검색"><button id="install" type="button" hidden data-ios-help="브라우저의 공유 메뉴에서 ‘홈 화면에 추가’를 선택한 뒤 ‘추가’를 누르세요. ‘웹 앱으로 열기’가 보이면 켜세요.">📲 앱 설치</button></div><p id="storage-status" role="alert" hidden></p><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="닫기">✕</button><h2 id="settings-heading">설정</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ 시각 읽기 속도 <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ 앱 정보 <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← 뒤로</button><label for="visual-speed">시각 읽기 속도</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 단어/분</small><small>1200 단어/분</small></div><p><button id="speed-reset" type="button">기본값 (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← 뒤로</button><h2>🌪️ 세상을 뒤흔드는 뉴스</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>버전</b></dt><dd>4.0 · R7</dd><dt><b>Program ID</b></dt><dd><code>C7F39A0E62B84D15</code></dd><dt><b>언어</b></dt><dd>한국어</dd><dt><b>앱 유형</b></dt><dd>설치형 웹 앱 (PWA)</dd><dt><b>출시 연도</b></dt><dd>2026</dd></dl><p>무작위 한국어 단어로 생성된 허구의 풍자 뉴스입니다. 실제 뉴스가 아닙니다.</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/12/4/" target="_blank" rel="noopener noreferrer">소스 코드 – GitHub</a></p></section></dialog><footer>세상을 뒤흔드는 뉴스 • 무작위 풍자<div id="dictstatus">사전 로딩 중…</div><small><a href="https://github.com/acidsound/korean_wordlist">한국어 사전 출처</a></small><a class="back-to-top" href="#page-top" aria-label="맨 위로" title="맨 위로">↑</a></footer><script src="./reading-state.js"></script><script>
 const categories=['우주 혼란',"속보",'세계 뉴스','과학 기담','황당한 정치','기상 이변'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -220,15 +220,44 @@ function visualPosition(story){const index=visualProgress[stories.indexOf(story)
 function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]=index;saveVisualProgress();}
 function clearVisual(story){delete visualProgress[stories.indexOf(story)];saveVisualProgress();}
 let visualSession=null;
+let lastVisualButton=null;
+const floatingReader=document.createElement('button');
+floatingReader.type='button';floatingReader.className='floating-reader';floatingReader.hidden=true;
+const dialogReader=floatingReader.cloneNode();
+document.body.append(floatingReader);dialog.append(dialogReader);
+function visibleReader(){
+ const buttons=[...(dialog.open?dialog:grid).querySelectorAll('.visual-reader')];
+ if(visualSession?.button?.isConnected&&buttons.includes(visualSession.button))return visualSession.button;
+ if(dialog.open)return buttons[0];
+ const y=window.innerHeight/2;
+ return buttons.find(b=>{const r=b.closest('.article').getBoundingClientRect();return r.top<=y&&r.bottom>=y;})|| (buttons.includes(lastVisualButton)?lastVisualButton:buttons.find(b=>{const r=b.closest('.article').getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;}));
+}
+function refreshFloating(){
+ const b=visibleReader(),active=!!visualSession&&visualSession.button===b;
+ for(const f of [floatingReader,dialogReader]){
+ f.hidden=!b||(f===dialogReader)!==dialog.open;
+ f.textContent=active?'⏸':'▶';f.title=active?'읽기 일시 정지':'읽기 계속';f.setAttribute('aria-label',f.title);f.setAttribute('aria-pressed',String(active));
+ }
+}
+for(const f of [floatingReader,dialogReader])f.onclick=()=>{const b=visibleReader();if(b)b.click();refreshFloating();};
+window.addEventListener('scroll',refreshFloating,{passive:true});
+window.addEventListener('resize',refreshFloating);
+window.addEventListener('pageshow',refreshFloating);
+document.addEventListener('visibilitychange',refreshFloating);
+dialog.addEventListener('close',refreshFloating);
+new MutationObserver(refreshFloating).observe(grid,{childList:true});
+new MutationObserver(refreshFloating).observe(dialog,{attributes:true,attributeFilter:['open']});
+
+
 function stopVisual(){
  const s=visualSession;if(!s)return;visualSession=null;clearTimeout(s.timer);
  for(const [el,original] of s.originals)el.textContent=original;
- s.button.textContent='👁️';s.button.setAttribute('aria-pressed','false');
+ s.button.textContent='👁️';s.button.setAttribute('aria-pressed','false');refreshFloating();
 }
 function visualButton(h,p,story){
  const b=document.createElement('button');b.type='button';b.className='visual-reader';b.textContent='👁️';b.title=visualPosition(story)>0?'시각 읽기 계속':'시각 읽기';b.setAttribute('aria-label','시각 읽기');b.setAttribute('aria-pressed','false');
  b.onclick=()=>{
- const same=visualSession?.button===b;stopVisual();if(same)return;
+ const same=visualSession?.button===b;stopVisual();if(same)return;lastVisualButton=b;
  const originals=[h,p].map(el=>[el,el.textContent]);const words=[];
  for(const [el,original] of originals){
  const frag=document.createDocumentFragment();
@@ -243,12 +272,12 @@ function visualButton(h,p,story){
  const span=document.createElement('span');span.textContent=token;frag.append(span);words.push(span);
  }el.replaceChildren(frag);
  }
- const s={button:b,originals,timer:null};visualSession=s;b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=Math.min(visualPosition(story),Math.max(0,words.length-1)),previous;
+ const s={button:b,originals,timer:null};visualSession=s;refreshFloating();b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=Math.min(visualPosition(story),Math.max(0,words.length-1)),previous;
  function step(){if(visualSession!==s)return;if(!b.isConnected){stopVisual();return;}if(i>=words.length){clearVisual(story);stopVisual();return;}
  previous?.classList.remove('visual-word-active');const w=words[i];rememberVisual(story,i);i++;w.classList.add('visual-word-active');previous=w;
  const r=w.getBoundingClientRect(),d=dialog.open?dialog.getBoundingClientRect():{top:0,bottom:window.innerHeight};
- if(r.top<d.top+20||r.bottom>d.bottom-35)w.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
- s.timer=setTimeout(step,60000/visualSpeed);
+ if(!s.started||r.top<d.top+20||r.bottom>d.bottom-35)w.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ s.started=true;s.timer=setTimeout(step,60000/visualSpeed);
  }step();
  };return b;
 }
