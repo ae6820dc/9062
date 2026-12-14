@@ -13,4 +13,4 @@ configureNewsWorker([
   "vietnamese-dictionary-03.txt",
   "vietnamese-dictionary-04.txt",
   "vietnamese-dictionary-05.txt"
-], undefined, '4-r8-floating-fix');
+], undefined, '4-r7-floating-fix-02');
