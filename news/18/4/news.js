@@ -243,18 +243,18 @@ let lastVisualButton=null;
 const floatingReader=document.createElement('button');
 floatingReader.type='button';floatingReader.className='floating-reader';floatingReader.hidden=true;
 const dialogReader=floatingReader.cloneNode();
-document.body.append(floatingReader);dialog.append(dialogReader);
+document.body.append(floatingReader);detail.append(dialogReader);
 function visibleReader(){
- const buttons=[...(dialog.open?dialog:grid).querySelectorAll('.visual-reader')];
+ const buttons=[...(detail.open?detail:grid).querySelectorAll('.visual-reader')];
  if(visualSession?.button?.isConnected&&buttons.includes(visualSession.button))return visualSession.button;
- if(dialog.open)return buttons[0];
+ if(detail.open)return buttons[0];
  const y=window.innerHeight/2;
- return buttons.find(b=>{const r=b.closest('.article').getBoundingClientRect();return r.top<=y&&r.bottom>=y;})|| (buttons.includes(lastVisualButton)?lastVisualButton:buttons.find(b=>{const r=b.closest('.article').getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;}));
+ return buttons.find(b=>{const r=b.closest('article').getBoundingClientRect();return r.top<=y&&r.bottom>=y;})|| (buttons.includes(lastVisualButton)?lastVisualButton:buttons.find(b=>{const r=b.closest('article').getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;}));
 }
 function refreshFloating(){
  const b=visibleReader(),active=!!visualSession&&visualSession.button===b;
  for(const f of [floatingReader,dialogReader]){
- f.hidden=!b||(f===dialogReader)!==dialog.open;
+ f.hidden=!b||(f===dialogReader)!==detail.open;
  f.textContent=active?'⏸':'▶';f.title=active?'Pausar leitura':'Continuar leitura';f.setAttribute('aria-label',f.title);f.setAttribute('aria-pressed',String(active));
  }
 }
@@ -263,9 +263,9 @@ window.addEventListener('scroll',refreshFloating,{passive:true});
 window.addEventListener('resize',refreshFloating);
 window.addEventListener('pageshow',refreshFloating);
 document.addEventListener('visibilitychange',refreshFloating);
-dialog.addEventListener('close',refreshFloating);
+detail.addEventListener('close',refreshFloating);
 new MutationObserver(refreshFloating).observe(grid,{childList:true});
-new MutationObserver(refreshFloating).observe(dialog,{attributes:true,attributeFilter:['open']});
+new MutationObserver(refreshFloating).observe(detail,{attributes:true,attributeFilter:['open']});
 
 
 function stopVisual(){
