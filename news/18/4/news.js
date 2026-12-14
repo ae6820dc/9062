@@ -239,15 +239,44 @@ function visualPosition(story){const index=visualProgress[stories.indexOf(story)
 function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]=index;saveVisualProgress();}
 function clearVisual(story){delete visualProgress[stories.indexOf(story)];saveVisualProgress();}
 let visualSession=null;
+let lastVisualButton=null;
+const floatingReader=document.createElement('button');
+floatingReader.type='button';floatingReader.className='floating-reader';floatingReader.hidden=true;
+const dialogReader=floatingReader.cloneNode();
+document.body.append(floatingReader);dialog.append(dialogReader);
+function visibleReader(){
+ const buttons=[...(dialog.open?dialog:grid).querySelectorAll('.visual-reader')];
+ if(visualSession?.button?.isConnected&&buttons.includes(visualSession.button))return visualSession.button;
+ if(dialog.open)return buttons[0];
+ const y=window.innerHeight/2;
+ return buttons.find(b=>{const r=b.closest('.article').getBoundingClientRect();return r.top<=y&&r.bottom>=y;})|| (buttons.includes(lastVisualButton)?lastVisualButton:buttons.find(b=>{const r=b.closest('.article').getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;}));
+}
+function refreshFloating(){
+ const b=visibleReader(),active=!!visualSession&&visualSession.button===b;
+ for(const f of [floatingReader,dialogReader]){
+ f.hidden=!b||(f===dialogReader)!==dialog.open;
+ f.textContent=active?'⏸':'▶';f.title=active?'Pausar leitura':'Continuar leitura';f.setAttribute('aria-label',f.title);f.setAttribute('aria-pressed',String(active));
+ }
+}
+for(const f of [floatingReader,dialogReader])f.onclick=()=>{const b=visibleReader();if(b)b.click();refreshFloating();};
+window.addEventListener('scroll',refreshFloating,{passive:true});
+window.addEventListener('resize',refreshFloating);
+window.addEventListener('pageshow',refreshFloating);
+document.addEventListener('visibilitychange',refreshFloating);
+dialog.addEventListener('close',refreshFloating);
+new MutationObserver(refreshFloating).observe(grid,{childList:true});
+new MutationObserver(refreshFloating).observe(dialog,{attributes:true,attributeFilter:['open']});
+
+
 function stopVisual(){
  const s=visualSession;if(!s)return;visualSession=null;clearTimeout(s.timer);
  for(const [el,original] of s.originals)el.textContent=original;
- s.button.textContent='👁️';s.button.setAttribute('aria-pressed','false');
+ s.button.textContent='👁️';s.button.setAttribute('aria-pressed','false');refreshFloating();
 }
 function visualButton(h,p,story){
  const b=document.createElement('button');b.type='button';b.className='visual-reader';b.textContent='👁️';b.title='Leitura visual';b.setAttribute('aria-label','Leitura visual');b.setAttribute('aria-pressed','false');
  b.onclick=()=>{
- const same=visualSession?.button===b;stopVisual();if(same)return;
+ const same=visualSession?.button===b;stopVisual();if(same)return;lastVisualButton=b;
  const originals=[h,p].map(el=>[el,el.textContent]);const words=[];
  for(const [el,original] of originals){
  const frag=document.createDocumentFragment();
@@ -262,12 +291,12 @@ function visualButton(h,p,story){
  const span=document.createElement('span');span.textContent=token;frag.append(span);words.push(span);
  }el.replaceChildren(frag);
  }
- const s={button:b,originals,timer:null};visualSession=s;b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=Math.min(visualPosition(story),Math.max(0,words.length-1)),previous;
+ const s={button:b,originals,timer:null};visualSession=s;refreshFloating();b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=Math.min(visualPosition(story),Math.max(0,words.length-1)),previous;
  function step(){if(visualSession!==s)return;if(!b.isConnected){stopVisual();return;}if(i>=words.length){clearVisual(story);stopVisual();return;}
  previous?.classList.remove('visual-word-active');const w=words[i];rememberVisual(story,i);i++;w.classList.add('visual-word-active');previous=w;
  const r=w.getBoundingClientRect(),d=detail.open?detail.getBoundingClientRect():{top:0,bottom:window.innerHeight};
- if(r.top<d.top+20||r.bottom>d.bottom-35)w.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
- s.timer=setTimeout(step,60000/visualSpeed);
+ if(!s.started||r.top<d.top+20||r.bottom>d.bottom-35)w.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ s.started=true;s.timer=setTimeout(step,60000/visualSpeed);
  }step();
  };return b;
 }
