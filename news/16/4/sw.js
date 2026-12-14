@@ -16,4 +16,4 @@ configureNewsWorker([
   "norwegian-dictionary-06.txt",
   "norwegian-dictionary-07.txt",
   "norwegian-dictionary-08.txt"
-], undefined, '4-r7-floating-reader');
+], undefined, '4-r8-floating-fix');
