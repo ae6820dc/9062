@@ -8,7 +8,7 @@ let installPrompt;
 
 function updateInstallButton() {
   const installed = standalone.matches || navigator.standalone === true;
-  installButton.hidden = installed || (!installPrompt && !isAppleMobile);
+  installButton.hidden = installed || (!installPrompt && !(isAppleMobile && installButton.dataset.iosHelp));
 }
 
 window.addEventListener('beforeinstallprompt', event => {

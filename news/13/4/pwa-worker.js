@@ -36,18 +36,8 @@ function configureNewsWorker(files, legacyCache, revision = '3') {
     event.respondWith((async () => {
       const cache = await caches.open(cacheName);
       const key = page ? index : canonical;
-      try {
-        const response = await fetch(request);
-        if (response.ok) {
-          try {
-            await cache.put(key, response.clone());
-          } catch {}
-          return response;
-        }
-        return await cache.match(key) || response;
-      } catch {
-        return await cache.match(key) || Response.error();
-      }
+      // Keep HTML, configuration and scripts on the same installed revision.
+      return await cache.match(key) || fetch(request);
     })());
   });
 }

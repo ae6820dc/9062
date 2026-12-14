@@ -1,35 +1,18 @@
-const CACHE = 'weltnachrichten-3-4-v7-floating-reader';
-const ASSETS = [
-  './',
-  './index.html',
-  './reading-state.js',
-  './manifest-de.webmanifest',
-  './icon.svg',
-  './german-dictionary.txt',
-];
-
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim());
-});
-
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
-
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    try {
-      const response = await fetch(request, {cache:'no-store'});
-      if (response.ok) await cache.put(request, response.clone());
-      return response;
-    } catch (error) {
-      const cachedResponse = await cache.match(request);
-      if (cachedResponse) return cachedResponse;
-      throw error;
-    }
-  })());
-});
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "config.js",
+    "german-dictionary.txt",
+    "icon.svg",
+    "manifest-de.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+  ],
+  "weltnachrichten-3-4-v7-floating-reader",
+  "core-20261214-2",
+);

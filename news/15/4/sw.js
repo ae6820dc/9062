@@ -1,16 +1,25 @@
-importScripts('./pwa-worker.js');
-
-configureNewsWorker([
-  "./reading-state.js",
-  "./pwa-install.js",
-  "manifest-vi.webmanifest",
-  "icon-192.png",
-  "icon-512.png",
-  "apple-touch-icon.png",
-  "news.js",
-  "vietnamese-dictionary-01.txt",
-  "vietnamese-dictionary-02.txt",
-  "vietnamese-dictionary-03.txt",
-  "vietnamese-dictionary-04.txt",
-  "vietnamese-dictionary-05.txt"
-], undefined, '4-r7-floating-fix-02');
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "apple-touch-icon.png",
+    "config.js",
+    "dictionary-source.txt",
+    "icon-192.png",
+    "icon-512.png",
+    "manifest-vi.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+    "vietnamese-dictionary-01.txt",
+    "vietnamese-dictionary-02.txt",
+    "vietnamese-dictionary-03.txt",
+    "vietnamese-dictionary-04.txt",
+    "vietnamese-dictionary-05.txt",
+  ],
+  null,
+  "core-20261214-2",
+);

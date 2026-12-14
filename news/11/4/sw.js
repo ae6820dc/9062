@@ -1,11 +1,20 @@
-importScripts('./pwa-worker.js');
-
-configureNewsWorker([
-  "./reading-state.js",
-  './pwa-install.js',
-  'manifest-zh.webmanifest',
-  'icon-192.png',
-  'icon-512.png',
-  'apple-touch-icon.png',
-  'chinese-dictionary.txt'
-], undefined, '4-r7-floating-reader');
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "apple-touch-icon.png",
+    "chinese-dictionary.txt",
+    "config.js",
+    "icon-192.png",
+    "icon-512.png",
+    "manifest-zh.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+  ],
+  null,
+  "core-20261214-2",
+);

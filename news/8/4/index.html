@@ -1,352 +1,106 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="世界を揺るがすニュース"><link rel="manifest" href="./manifest-ja.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>世界を揺るがすニュース</title><style>*{box-sizing:border-box}body{margin:0;background:#eef1f6;color:#152033;font-family:system-ui,-apple-system,Segoe UI,sans-serif}header{background:#101827;color:white;padding:18px max(16px,calc((100vw - 1120px)/2))}h1{font-size:clamp(27px,5vw,43px);margin:0}header small{color:#c4d1e6}.ticker{background:#d3213a;color:white;padding:12px 18px;font-weight:800}.wrap{max-width:1120px;margin:auto;padding:20px 15px}.notice{background:#fff3d8;border-left:5px solid #e5a41d;padding:12px 16px;border-radius:7px;margin-bottom:17px}.tools{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}button,input{font:inherit;border-radius:10px;padding:11px 14px;border:1px solid #cbd3df}button{background:#14233b;color:white;cursor:pointer}button:hover{background:#314d73}input{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}.article{background:white;border-radius:16px;overflow:hidden;box-shadow:0 5px 22px #15203312;display:flex;flex-direction:column}.art{width:100%;aspect-ratio:16/9;object-fit:cover;background:#c4d8ef}.content{padding:18px;flex:1}.tag{color:#c3213b;font-size:11px;font-weight:900;letter-spacing:1px}.content h2{font-size:18px;line-height:1.3;margin:10px 0}.content p{font-size:20px;line-height:1.75;color:#465368;white-space:pre-line}.foot{display:flex;gap:8px;flex-wrap:wrap}footer{text-align:center;padding:26px;color:#66758a}dialog{border:0;border-radius:17px;max-width:690px;width:calc(100% - 24px);padding:23px;max-height:90vh;overflow:auto}dialog::backdrop{background:#0c1424b9}dialog img{width:100%;border-radius:12px}dialog p{font-size:22px;line-height:1.8;white-space:pre-line}#install{display:none}.back-to-top{display:grid;place-items:center;width:44px;height:44px;margin:12px auto 0;border-radius:10px;background:#14233b;color:#fff;text-decoration:none;font-size:20px}.content>.foot{margin-top:8px}
-.batch-counter {
-  flex: 0 0 100%;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
-  border: 1px solid #cbd3df;
-  border-radius: 10px;
-  background: #14233b;
-  color: #fff;
-}
-.batch-counter-label {
-  color: #c4d1e6;
-  font-size: .85em;
-  font-weight: 700;
-}
-.batch-count {
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-.batch-count::-webkit-scrollbar { display: none; }
-.batch-count > span { display: block; min-width: 100%; width: max-content; }
-
-.cycle-counter {
-  flex: 0 0 100%;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .75fr);
-  gap: clamp(3px, 1vw, 9px);
-}
-.cycle-counter output {
-  padding: 9px 1px;
-  border: 1px solid #cbd3df;
-  border-radius: 10px;
-  background: #14233b;
-  color: #fff;
-  text-align: center;
-  font-size: clamp(9px, 3.125vw, 18px);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.cycle-counter small {
-  display: block;
-  margin-top: 2px;
-  color: #c4d1e6;
-  font-size: max(9px, .75em);
-}
-.visual-word-active{background:#ffd54f;color:#111;border-radius:3px;box-shadow:0 0 0 2px #ffd54f} .visual-reader[aria-pressed=true]{background:#8b6500;color:white}header{position:relative;padding-right:max(64px,calc((100vw - 1120px)/2))}#settings-open{position:absolute;right:max(12px,calc((100vw - 1120px)/2));top:12px;font-size:26px;line-height:1;padding:8px 13px}#settings-dialog input[type=range]{width:100%;min-width:0;padding:0;accent-color:#b8860b}#settings-dialog label{display:block;margin:20px 0 10px}#settings-dialog output{font-weight:bold;font-variant-numeric:tabular-nums} .floating-reader{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:1000;width:52px;height:52px;padding:0;border-radius:50%;font-size:23px;box-shadow:0 4px 16px #0005}.floating-reader[hidden]{display:none}.floating-reader[aria-pressed=true]{background:#8b6500}</style></head><body><header id="page-top" tabindex="-1"><button id="settings-open" type="button" aria-label="設定" title="設定">⋮</button><h1>🌪️ 世界を揺るがすニュース</h1><small>日本語の単語を使ったランダムニュース生成器・100％架空の風刺</small></header><div class="ticker">🔴 速報：現実が見出しへの責任を全面的に否定しました！</div><main class="wrap"><div class="notice"><b>🤣 風刺:</b> この記事はすべて自動生成された架空の風刺です。実際のニュースではありません。</div><div class="tools"><button id="new">🎲 新しい珍ニュースを12件生成</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">生成回数</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="周期カウンター">
-  <output for="new" aria-label="0から536870911までのカウンター"><span>0</span><small>/ 536870911</small></output>
-  <output for="new" aria-label="0から16777215までのカウンター"><span>0</span><small>/ 16777215</small></output>
-  <output for="new" aria-label="0から524287までのカウンター"><span>0</span><small>/ 524287</small></output>
-  <output for="new" aria-label="0から16383までのカウンター"><span>0</span><small>/ 16383</small></output>
-  <output for="new" aria-label="0から511までのカウンター"><span>0</span><small>/ 511</small></output>
-</div><input id="search" placeholder="🔎 ニュースを検索…" aria-label="検索"><button id="install">📲 インストール</button></div><p id="storage-status" role="alert" hidden></p><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="閉じる">✕</button><h2 id="settings-heading">設定</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ 視覚読書の速度 <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ アプリについて <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← 戻る</button><label for="visual-speed">視覚読書の速度</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 語/分</small><small>1200 語/分</small></div><p><button id="speed-reset" type="button">初期設定 (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← 戻る</button><h2>🌪️ 世界を揺るがすニュース</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>バージョン</b></dt><dd>4.0 · R7</dd><dt><b>Program ID</b></dt><dd><code>F7C2A91E40B68D35</code></dd><dt><b>言語</b></dt><dd>日本語</dd><dt><b>アプリの種類</b></dt><dd>インストール可能なウェブアプリ (PWA)</dd><dt><b>公開年</b></dt><dd>2026</dd></dl><p>日本語の単語をランダムに組み合わせた架空の風刺です。実際のニュースではありません。</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/8/4/" target="_blank" rel="noopener noreferrer">ソースコード – GitHub</a></p></section></dialog><footer>世界を揺るがすニュース • ランダム風刺<a class="back-to-top" href="#page-top" aria-label="ページの先頭へ" title="ページの先頭へ">↑</a></footer><script src="./reading-state.js"></script><script>
-const categories=['宇宙の大混乱',"緊急速報",'世界のニュース','科学の謎','政治の珍事件','気象の大事件'];
-const rand=a=>a[Math.floor(Math.random()*a.length)];
-const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const low=s=>s.charAt(0).toLocaleLowerCase('ja')+s.slice(1);
-const count=s=>(s.match(/\S+/g)||[]).length;
-
-let wordForms=[];
-async function loadDictionary(){try{const response=await fetch('./japanese-dictionary.txt',{cache:'force-cache'});if(!response.ok)throw Error('HTTP '+response.status);const clean=(await response.text()).split(/\r?\n/).map(w=>w.trim()).filter(w=>/^[\u3040-\u30ff\u3400-\u9fff々〆ヶー]{2,20}$/.test(w));const dictionary=[...new Set(clean)];if(dictionary.length<10000)throw Error('日本語辞書の語数が不足しています');wordForms=dictionary;console.info('日本語辞書を読み込みました:',wordForms.length)}catch(err){throw err}}
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-// Fully random dictionary words: no grammatical or semantic sentence templates.
-const randomEndings=["。","！","？"];
-const randomSeparators=["、","，","；"];
-function randomSentence(){
- const n=5+Math.floor(Math.random()*14);
- const arr=Array.from({length:n},()=>pick(wordForms));
- if(n>7&&Math.random()<0.65){const pos=2+Math.floor(Math.random()*(n-4));arr.splice(pos,0,pick(randomSeparators));}
- arr.push(pick(randomEndings));return arr;
-}
-const sentenceSeparator='';
-function generate(){
- const bodyTokens=Array.from({length:374},()=>randomSentence()).flat();
- const titleTokens=Array.from({length:68+Math.floor(Math.random()*103)},()=>pick(wordForms));
- titleTokens.push(pick(randomEndings));
- return {title:titleTokens.join(''),body:bodyTokens.join(''),titleLengths:titleTokens.map(w=>w.length).join(','),bodyLengths:bodyTokens.map(w=>w.length).join(','),category:pick(categories),symbol:pick(['☀️','🌙','🪐','🚀','🐔','🌍','👽','🚌','🥔','🐧','⏰','☁️'])};
-}
-function art(symbol){const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#14233c"/><stop offset="1" stop-color="#523f75"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><text x="400" y="225" font-size="150" text-anchor="middle" dominant-baseline="central">'+symbol+'</text></svg>';return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-const key='E8B4D06A2F917C35';
-const databaseKey='8A3F9C21D7B604E5';
-let stories=[],dbPromise;
-function openNewsDB(){
- return dbPromise??=new Promise((resolve,reject)=>{
- const req=indexedDB.open(databaseKey,1);
- req.onupgradeneeded=()=>req.result.createObjectStore('F7D02B9E4A816C35');
- req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
- });
-}
-async function readBatch(){
- const db=await openNewsDB();
- return new Promise((resolve,reject)=>{
- const req=db.transaction('F7D02B9E4A816C35').objectStore('F7D02B9E4A816C35').get(key);
- req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
- });
-}
-async function save(){
- const db=await openNewsDB();
- return new Promise((resolve,reject)=>{
- const tx=db.transaction('F7D02B9E4A816C35','readwrite');
- tx.objectStore('F7D02B9E4A816C35').put(stories,key);
- tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
- });
-}
-function storageError(err){console.error(err);const el=document.querySelector('#storage-status');el.textContent='ニュースを保存または復元できませんでした。このページを閉じないでください。';el.hidden=false;}
-const grid=document.querySelector('#grid'),dialog=document.querySelector('#detail');const readingState = setupNewsReadingState({ storageKey: 'B3F9C71A60D825E4', dialog, search: document.querySelector('#search'), getStories: () => stories, openStory });
-const speakerStories = new WeakMap();
-const synthesizer = window.speechSynthesis;
-let playback = null;
-
-function updateSpeaker(button) {
-  const active = playback?.story === speakerStories.get(button);
-  const action = active ? '読み上げを停止' : '読み上げる';
-  button.textContent = active ? '⏹️' : '🔊';
-  button.title = action;
-  button.setAttribute('aria-label', action + ': ' + speakerStories.get(button).title);
-}
-function refreshSpeakers() {
-  document.querySelectorAll('.story-speaker').forEach(updateSpeaker);
-}
-function stopReading() {
-  if (!playback) return;
-  playback = null;
-  synthesizer.cancel();
-  refreshSpeakers();
-}
-function toggleReading(story) {
-  const wasPlaying = playback?.story === story;
-  stopReading();
-  if (wasPlaying) return;
-  const session = { story, utterance: null };
-  playback = session;
-  refreshSpeakers();
-  const voice = synthesizer.getVoices().find(v => /^ja(?:[-_]|$)/i.test(v.lang));
-  const parts = [story.title, ...(story.body.match(/[^。！？.!?]+[。！？.!?]*\s*/g) || [])];
-  let index = 0;
-  function next() {
-    if (playback !== session) return;
-    if (index === parts.length) {
-      playback = null;
-      refreshSpeakers();
-      return;
-    }
-    const speech = new SpeechSynthesisUtterance(parts[index++].trim());
-    session.utterance = speech;
-    speech.lang = voice?.lang || 'ja-JP';
-    if (voice) speech.voice = voice;
-    speech.onend = next;
-    speech.onerror = () => {
-      if (playback !== session) return;
-      stopReading();
-      alert('記事を読み上げられませんでした。端末の日本語音声の設定を確認してください。');
-    };
-    synthesizer.speak(speech);
-  }
-  next();
-}
-function speakerButton(story) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'story-speaker';
-  speakerStories.set(button, story);
-  updateSpeaker(button);
-  button.hidden = !synthesizer || !window.SpeechSynthesisUtterance;
-  button.onclick = () => toggleReading(story);
-  return button;
-}
-window.addEventListener('pagehide', stopReading);
-const visualSpeedKey='A6D8F30C19E742B5';
-let visualSpeed=240;
-try{const n=Number(localStorage.getItem(visualSpeedKey));if(n>=60&&n<=1200)visualSpeed=Math.round(n/10)*10;}catch{}
-const settingsDialog=document.querySelector('#settings-dialog'),speedInput=document.querySelector('#visual-speed'),speedOutput=document.querySelector('#visual-speed-value');
-function setVisualSpeed(n){visualSpeed=n;speedInput.value=n;speedOutput.textContent=n+' 語/分 · '+Math.round(60000/n)+' ミリ秒/語';try{localStorage.setItem(visualSpeedKey,String(n))}catch{}}
-setVisualSpeed(visualSpeed);
-speedInput.oninput=()=>setVisualSpeed(Number(speedInput.value));
-document.querySelector('#speed-reset').onclick=()=>setVisualSpeed(240);
-function show設定Page(page='menu'){
- document.querySelector('#settings-menu').hidden=page!=='menu';
- document.querySelector('#settings-speed-page').hidden=page!=='speed';
- document.querySelector('#settings-about-page').hidden=page!=='about';
- document.querySelector('#settings-heading').textContent=page==='speed'?'視覚読書':page==='about'?'アプリについて':'設定';
-}
-document.querySelector('#settings-about-open').onclick=()=>show設定Page('about');
-document.querySelector('#about-back').onclick=()=>show設定Page();
-document.querySelector('#settings-speed-open').onclick=()=>show設定Page('speed');
-document.querySelector('#settings-back').onclick=()=>show設定Page();
-document.querySelector('#settings-open').onclick=()=>{show設定Page();settingsDialog.showModal();};
-document.querySelector('#settings-close').onclick=()=>settingsDialog.close();
-const visualProgressKey='9F4C82E1B607DA35';
-let visualProgress={};
-function batchSignature(){return stories.map(s=>s.title).join('\u0000');}
-async function restoreVisualProgress(){
- const db=await openNewsDB();
- const saved=await new Promise((resolve,reject)=>{
- const req=db.transaction('F7D02B9E4A816C35').objectStore('F7D02B9E4A816C35').get(visualProgressKey);
- req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
- });
- if(saved?.signature===batchSignature())visualProgress=saved.positions||{};
- else {try{const old=JSON.parse(localStorage.getItem(visualProgressKey));for(const [slot,entry] of Object.entries(old||{}))if(stories[slot]?.title===entry.title&&Number.isSafeInteger(entry.index))visualProgress[slot]=entry.index;}catch{}}
-}
-function saveVisualProgress(){
- const snapshot={signature:batchSignature(),positions:{...visualProgress}};
- openNewsDB().then(db=>new Promise((resolve,reject)=>{
- const tx=db.transaction('F7D02B9E4A816C35','readwrite');
- tx.objectStore('F7D02B9E4A816C35').put(snapshot,visualProgressKey);
- tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
- })).catch(storageError);
-}
-function visualPosition(story){const index=visualProgress[stories.indexOf(story)];return Number.isSafeInteger(index)&&index>=0?index:0;}
-function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]=index;saveVisualProgress();}
-function clearVisual(story){delete visualProgress[stories.indexOf(story)];saveVisualProgress();}
-let visualSession=null;
-let lastVisualButton=null;
-const floatingReader=document.createElement('button');
-floatingReader.type='button';floatingReader.className='floating-reader';floatingReader.hidden=true;
-const dialogReader=floatingReader.cloneNode();
-document.body.append(floatingReader);dialog.append(dialogReader);
-function visibleReader(){
- const buttons=[...(dialog.open?dialog:grid).querySelectorAll('.visual-reader')];
- if(visualSession?.button?.isConnected&&buttons.includes(visualSession.button))return visualSession.button;
- if(dialog.open)return buttons[0];
- const y=window.innerHeight/2;
- return buttons.find(b=>{const r=b.closest('.article').getBoundingClientRect();return r.top<=y&&r.bottom>=y;})|| (buttons.includes(lastVisualButton)?lastVisualButton:buttons.find(b=>{const r=b.closest('.article').getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;}));
-}
-function refreshFloating(){
- const b=visibleReader(),active=!!visualSession&&visualSession.button===b;
- for(const f of [floatingReader,dialogReader]){
- f.hidden=!b||(f===dialogReader)!==dialog.open;
- f.textContent=active?'⏸':'▶';f.title=active?'読書を一時停止':'読書を再開';f.setAttribute('aria-label',f.title);f.setAttribute('aria-pressed',String(active));
- }
-}
-for(const f of [floatingReader,dialogReader])f.onclick=()=>{const b=visibleReader();if(b)b.click();refreshFloating();};
-window.addEventListener('scroll',refreshFloating,{passive:true});
-window.addEventListener('resize',refreshFloating);
-window.addEventListener('pageshow',refreshFloating);
-document.addEventListener('visibilitychange',refreshFloating);
-dialog.addEventListener('close',refreshFloating);
-new MutationObserver(refreshFloating).observe(grid,{childList:true});
-new MutationObserver(refreshFloating).observe(dialog,{attributes:true,attributeFilter:['open']});
-
-
-function stopVisual(){
- const s=visualSession;if(!s)return;visualSession=null;clearTimeout(s.timer);
- for(const [el,original] of s.originals)el.textContent=original;
- s.button.textContent='👁️';s.button.setAttribute('aria-pressed','false');refreshFloating();
-}
-function visualButton(h,p,story){
- const b=document.createElement('button');b.type='button';b.className='visual-reader';b.textContent='👁️';b.title=visualPosition(story)>0?'視覚読書を再開':'視覚読書';b.setAttribute('aria-label','視覚読書');b.setAttribute('aria-pressed','false');
- b.onclick=()=>{
- const same=visualSession?.button===b;stopVisual();if(same)return;lastVisualButton=b;
- const originals=[h,p].map(el=>[el,el.textContent]);const words=[];
- for(const [el,original] of originals){
- const encoded=el===h?story.titleLengths:story.bodyLengths;
- let offset=0;const lengths=typeof encoded==='string'?encoded.split(',').map(Number):[];
- const exact=lengths.length&&lengths.every(n=>Number.isInteger(n)&&n>0)&&lengths.reduce((a,b)=>a+b,0)===original.length;
- const tokens=exact?lengths.map(n=>{const token=original.slice(offset,offset+n);offset+=n;return token;}):null;
- const frag=document.createDocumentFragment();
- for(const token of (tokens??(typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter('ja',{granularity:'word'}).segment(original),x=>x.segment):Array.from(original)))){
- if(!token)continue;
- if(!/\p{L}/u.test(token)){frag.append(document.createTextNode(token));continue;}
- const span=document.createElement('span');span.textContent=token;frag.append(span);words.push(span);
- }el.replaceChildren(frag);
- }
- const s={button:b,originals,timer:null};visualSession=s;refreshFloating();b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=Math.min(visualPosition(story),Math.max(0,words.length-1)),previous;
- function step(){if(visualSession!==s)return;if(!b.isConnected){stopVisual();return;}if(i>=words.length){clearVisual(story);stopVisual();return;}
- previous?.classList.remove('visual-word-active');const w=words[i];rememberVisual(story,i);i++;w.classList.add('visual-word-active');previous=w;
- const r=w.getBoundingClientRect(),d=dialog.open?dialog.getBoundingClientRect():{top:0,bottom:window.innerHeight};
- if(!s.started||r.top<d.top+20||r.bottom>d.bottom-35)w.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
- s.started=true;s.timer=setTimeout(step,60000/visualSpeed);
- }step();
- };return b;
-}
-dialog.addEventListener('close',stopVisual);
-window.addEventListener('pagehide',stopVisual);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVisual()});
-
-function openStory(i){stopVisual();let s=stories[i],el=document.querySelector('#detailbody');el.replaceChildren();let img=document.createElement('img');img.width=800;img.height=450;img.style.height='auto';img.src=art(s.symbol);img.alt='ユーモラスなイラスト： '+s.symbol;let tag=document.createElement('div');tag.className='tag';tag.textContent=s.category+' · 架空の風刺';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let note=document.createElement('small');note.textContent='この記事は自動生成された架空の風刺です。';el.append(img,tag,speakerButton(s),visualButton(h,p,s),h,p,note);dialog.showModal();readingState.opened(i)}
-function render(){stopVisual();let q=document.querySelector('#search').value.toLowerCase();grid.replaceChildren();stories.forEach((s,i)=>{if(!(s.title+' '+s.body+' '+s.category).toLocaleLowerCase('ja').includes(q))return;let article=document.createElement('article');article.className='article';let img=document.createElement('img');img.className='art';img.src=art(s.symbol);img.alt='イラスト： '+s.symbol;let content=document.createElement('div');content.className='content';let tag=document.createElement('span');tag.className='tag';tag.textContent=s.category+' · 風刺';let h=document.createElement('h2');h.textContent=s.title;let p=document.createElement('p');p.textContent=s.body;let foot=document.createElement('div');foot.className='foot';let read=document.createElement('button');read.textContent='全文を読む';read.onclick=()=>openStory(i);let share=document.createElement('button');share.textContent='共有';share.onclick=async()=>{let text='🤣 架空の風刺ニュース： '+s.title+'\n\n'+s.body+'\n\n'+location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:s.title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('ニュースをコピーしました！')}else prompt('コピー：',text)}catch(e){}};foot.append(speakerButton(s),visualButton(h,p,s),read,share);content.append(tag,foot,h,p);article.append(img,content);grid.append(article)})}
-const generationButton = document.querySelector('#new');
-const batchCounter = document.querySelector('#batch-count');
-const batchDigits = batchCounter.firstElementChild;
-const cycleFields = document.querySelectorAll('.cycle-counter output span');
-const cycleLimits = [536870911n, 16777215n, 524287n, 16383n, 511n];
-const batchCountKey = '9C6E2A8D41F703B5';
-let batchesGenerated = 0n;
-try {
-  const savedCount = localStorage.getItem(batchCountKey);
-  if (savedCount && /^\d+$/.test(savedCount)) batchesGenerated = BigInt(savedCount);
-} catch {}
-
-function showLastDigits() {
-  batchCounter.scrollLeft = batchCounter.scrollWidth;
-}
-function showBatchCount() {
-  batchDigits.textContent = batchesGenerated.toString();
-  showLastDigits();
-
-  let position = batchesGenerated;
-  for (let i = cycleLimits.length - 1; i >= 0; i--) {
-    const range = cycleLimits[i] + 1n;
-    cycleFields[i].textContent = (position % range).toString();
-    position /= range;
-  }
-}
-showBatchCount();
-new ResizeObserver(showLastDigits).observe(batchCounter);
-
-generationButton.onclick = async () => {
- generationButton.disabled=true;
- try {
-  stopVisual();
-  visualProgress={};
-  stopReading();
-  stories = Array.from({ length: 12 }, generate);
-  batchesGenerated += 1n;
-  try {
-    localStorage.setItem(batchCountKey, batchesGenerated.toString());
-  } catch {}
-  showBatchCount();
-  await save();
-  saveVisualProgress();
-  render();
- }catch(err){storageError(err);}finally{generationButton.disabled=false;}
-};
-document.querySelector('#search').oninput=render;document.querySelector('#close').onclick=()=>dialog.close();render();
-generationButton.disabled=true;
-(async()=>{
- try{
- const stored=await readBatch();
- if(Array.isArray(stored)&&stored.length)stories=stored;
- else{
- try{const old=JSON.parse(localStorage.getItem(key));if(Array.isArray(old)&&old.length)stories=old;}catch{}
- if(!stories.length){await loadDictionary();stories=Array.from({length:12},generate);}
- await save();
- }
- await restoreVisualProgress();
- render();readingState.restore();
- if(!wordForms.length)await loadDictionary();
- generationButton.disabled=false;
- }catch(err){storageError(err);}
-})();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.querySelector('#install').style.display='block'});document.querySelector('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
-</script></body></html>
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-theme="classic">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101827" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="世界を揺るがすニュース" />
+    <link rel="manifest" href="./manifest-ja.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>世界を揺るがすニュース</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script defer="" src="./config.js?core=2"></script>
+    <script defer="" src="./reading-state.js?core=2"></script>
+    <script defer="" src="./news.js?core=2"></script>
+    <script defer="" src="./pwa-install.js?core=2"></script>
+  </head>
+  <body>
+    <header id="page-top" tabindex="-1">
+      <button id="settings-open" type="button" title="" data-accessible="settings">⋮</button>
+      <h1 data-label="headline"></h1>
+      <small data-label="subtitle"></small>
+    </header>
+    <div class="ticker" data-label="ticker"></div>
+    <main class="wrap">
+      <div class="notice"><b data-label="warning"></b><span data-label="notice"></span></div>
+      <div class="tools">
+        <button id="new" data-label="generate" disabled=""></button>
+        <div class="batch-counter">
+          <span class="batch-counter-label" id="batch-count-label" data-label="counter"></span
+          ><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"
+            ><span>0</span></output
+          >
+        </div>
+        <div class="cycle-counter" role="group" data-accessible="cycles">
+          <output for="new" data-accessible="cycle0"><span>0</span><small>/ 536870911</small></output>
+          <output for="new" data-accessible="cycle1"><span>0</span><small>/ 16777215</small></output>
+          <output for="new" data-accessible="cycle2"><span>0</span><small>/ 524287</small></output>
+          <output for="new" data-accessible="cycle3"><span>0</span><small>/ 16383</small></output>
+          <output for="new" data-accessible="cycle4"><span>0</span><small>/ 511</small></output>
+        </div>
+        <input id="search" data-accessible="search" /><button
+          id="install"
+          hidden=""
+          data-label="install"
+        ></button>
+      </div>
+      <p id="storage-status" role="alert" hidden=""></p>
+      <div id="status" role="status" hidden=""></div>
+      <section id="grid" class="grid"></section>
+    </main>
+    <dialog id="detail" aria-labelledby="detail-title">
+      <button id="close" data-label="close"></button>
+      <h2 id="detail-title"></h2>
+      <p id="detail-body"></p>
+    </dialog>
+    <dialog id="settings-dialog">
+      <button id="settings-close" type="button" data-accessible="closeSettings">✕</button>
+      <h2 id="settings-heading" data-label="settings"></h2>
+      <div id="settings-menu">
+        <button id="settings-speed-open" type="button">
+          <span data-label="speedMenu"></span><span class="arrow">›</span></button
+        ><button id="settings-about-open" type="button">
+          <span data-label="aboutMenu"></span><span class="arrow">›</span>
+        </button>
+      </div>
+      <section id="settings-speed-page" hidden="">
+        <button id="settings-back" type="button" data-label="back"></button
+        ><label for="visual-speed" data-label="label"></label
+        ><output id="visual-speed-value" for="visual-speed"></output
+        ><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240" />
+        <div><small data-label="minimum"></small><small data-label="maximum"></small></div>
+        <p><button id="speed-reset" type="button" data-label="reset"></button></p>
+      </section>
+      <section id="settings-about-page" hidden="">
+        <button id="about-back" type="button" data-label="aboutBack"></button>
+        <h2 data-label="appName"></h2>
+        <dl>
+          <dt><b data-label="versionLabel"></b></dt>
+          <dd>4.0 · R7</dd>
+          <dt><b data-label="identifierLabel"></b></dt>
+          <dd><code></code></dd>
+          <dt><b data-label="languageLabel"></b></dt>
+          <dd data-label="language"></dd>
+          <dt><b data-label="typeLabel"></b></dt>
+          <dd data-label="appType"></dd>
+          <dt><b data-label="yearLabel"></b></dt>
+          <dd>2026</dd>
+        </dl>
+        <p data-label="description"></p>
+        <p>
+          <a
+            href="https://github.com/ae6820dc/9062/tree/main/news/8/4/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-label="repository"
+          ></a>
+        </p>
+      </section>
+    </dialog>
+    <footer>
+      <span data-label="footer"></span
+      ><a class="back-to-top" href="#page-top" title="" data-accessible="top">↑</a>
+    </footer>
+  </body>
+</html>

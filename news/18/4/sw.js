@@ -1,19 +1,28 @@
-importScripts('./pwa-worker.js');
-
-configureNewsWorker([
-  "./reading-state.js",
-  "./pwa-install.js",
-  "manifest-pt-br.webmanifest",
-  "icon-192.png",
-  "icon-512.png",
-  "apple-touch-icon.png",
-  "news.js",
-  "portuguese-br-dictionary-01.txt",
-  "portuguese-br-dictionary-02.txt",
-  "portuguese-br-dictionary-03.txt",
-  "portuguese-br-dictionary-04.txt",
-  "portuguese-br-dictionary-05.txt",
-  "portuguese-br-dictionary-06.txt",
-  "portuguese-br-dictionary-07.txt",
-  "portuguese-br-dictionary-08.txt"
-], undefined, '4-r7-floating-fix-02');
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "apple-touch-icon.png",
+    "config.js",
+    "dictionary-source.txt",
+    "icon-192.png",
+    "icon-512.png",
+    "manifest-pt-br.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "portuguese-br-dictionary-01.txt",
+    "portuguese-br-dictionary-02.txt",
+    "portuguese-br-dictionary-03.txt",
+    "portuguese-br-dictionary-04.txt",
+    "portuguese-br-dictionary-05.txt",
+    "portuguese-br-dictionary-06.txt",
+    "portuguese-br-dictionary-07.txt",
+    "portuguese-br-dictionary-08.txt",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+  ],
+  null,
+  "core-20261214-2",
+);

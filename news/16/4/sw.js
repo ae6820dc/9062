@@ -1,19 +1,28 @@
-importScripts('./pwa-worker.js');
-
-configureNewsWorker([
-  "./reading-state.js",
-  "./pwa-install.js",
-  "manifest-nb.webmanifest",
-  "icon-192.png",
-  "icon-512.png",
-  "apple-touch-icon.png",
-  "news.js",
-  "norwegian-dictionary-01.txt",
-  "norwegian-dictionary-02.txt",
-  "norwegian-dictionary-03.txt",
-  "norwegian-dictionary-04.txt",
-  "norwegian-dictionary-05.txt",
-  "norwegian-dictionary-06.txt",
-  "norwegian-dictionary-07.txt",
-  "norwegian-dictionary-08.txt"
-], undefined, '4-r7-floating-fix-02');
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "apple-touch-icon.png",
+    "config.js",
+    "dictionary-source.txt",
+    "icon-192.png",
+    "icon-512.png",
+    "manifest-nb.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "norwegian-dictionary-01.txt",
+    "norwegian-dictionary-02.txt",
+    "norwegian-dictionary-03.txt",
+    "norwegian-dictionary-04.txt",
+    "norwegian-dictionary-05.txt",
+    "norwegian-dictionary-06.txt",
+    "norwegian-dictionary-07.txt",
+    "norwegian-dictionary-08.txt",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+  ],
+  null,
+  "core-20261214-2",
+);
