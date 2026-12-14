@@ -18,4 +18,4 @@ configureNewsWorker([
   'hebrew-dictionary-09.txt',
   'hebrew-dictionary-10.txt',
   'news.js'
-], undefined, '4-r7-floating-reader');
+], undefined, '4-r8-floating-fix');
