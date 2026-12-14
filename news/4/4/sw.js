@@ -1,4 +1,4 @@
-const CACHE = 'nouvelles-fr-4-4-v6-indexeddb-progress';
+const CACHE = 'nouvelles-fr-4-4-v7-floating-reader';
 const ASSETS = [
   './',
   './index.html',
