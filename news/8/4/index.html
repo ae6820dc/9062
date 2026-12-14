@@ -53,13 +53,13 @@
   color: #c4d1e6;
   font-size: max(9px, .75em);
 }
-.visual-word-active{background:#ffd54f;color:#111;border-radius:3px;box-shadow:0 0 0 2px #ffd54f} .visual-reader[aria-pressed=true]{background:#8b6500;color:white}header{position:relative;padding-right:max(64px,calc((100vw - 1120px)/2))}#settings-open{position:absolute;right:max(12px,calc((100vw - 1120px)/2));top:12px;font-size:26px;line-height:1;padding:8px 13px}#settings-dialog input[type=range]{width:100%;min-width:0;padding:0;accent-color:#b8860b}#settings-dialog label{display:block;margin:20px 0 10px}#settings-dialog output{font-weight:bold;font-variant-numeric:tabular-nums}</style></head><body><header id="page-top" tabindex="-1"><button id="settings-open" type="button" aria-label="設定" title="設定">⋮</button><h1>🌪️ 世界を揺るがすニュース</h1><small>日本語の単語を使ったランダムニュース生成器・100％架空の風刺</small></header><div class="ticker">🔴 速報：現実が見出しへの責任を全面的に否定しました！</div><main class="wrap"><div class="notice"><b>🤣 風刺:</b> この記事はすべて自動生成された架空の風刺です。実際のニュースではありません。</div><div class="tools"><button id="new">🎲 新しい珍ニュースを12件生成</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">生成回数</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="周期カウンター">
+.visual-word-active{background:#ffd54f;color:#111;border-radius:3px;box-shadow:0 0 0 2px #ffd54f} .visual-reader[aria-pressed=true]{background:#8b6500;color:white}header{position:relative;padding-right:max(64px,calc((100vw - 1120px)/2))}#settings-open{position:absolute;right:max(12px,calc((100vw - 1120px)/2));top:12px;font-size:26px;line-height:1;padding:8px 13px}#settings-dialog input[type=range]{width:100%;min-width:0;padding:0;accent-color:#b8860b}#settings-dialog label{display:block;margin:20px 0 10px}#settings-dialog output{font-weight:bold;font-variant-numeric:tabular-nums} .floating-reader{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:1000;width:52px;height:52px;padding:0;border-radius:50%;font-size:23px;box-shadow:0 4px 16px #0005}.floating-reader[hidden]{display:none}.floating-reader[aria-pressed=true]{background:#8b6500}</style></head><body><header id="page-top" tabindex="-1"><button id="settings-open" type="button" aria-label="設定" title="設定">⋮</button><h1>🌪️ 世界を揺るがすニュース</h1><small>日本語の単語を使ったランダムニュース生成器・100％架空の風刺</small></header><div class="ticker">🔴 速報：現実が見出しへの責任を全面的に否定しました！</div><main class="wrap"><div class="notice"><b>🤣 風刺:</b> この記事はすべて自動生成された架空の風刺です。実際のニュースではありません。</div><div class="tools"><button id="new">🎲 新しい珍ニュースを12件生成</button><div class="batch-counter"><span class="batch-counter-label" id="batch-count-label">生成回数</span><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"><span>0</span></output></div><div class="cycle-counter" role="group" aria-label="周期カウンター">
   <output for="new" aria-label="0から536870911までのカウンター"><span>0</span><small>/ 536870911</small></output>
   <output for="new" aria-label="0から16777215までのカウンター"><span>0</span><small>/ 16777215</small></output>
   <output for="new" aria-label="0から524287までのカウンター"><span>0</span><small>/ 524287</small></output>
   <output for="new" aria-label="0から16383までのカウンター"><span>0</span><small>/ 16383</small></output>
   <output for="new" aria-label="0から511までのカウンター"><span>0</span><small>/ 511</small></output>
-</div><input id="search" placeholder="🔎 ニュースを検索…" aria-label="検索"><button id="install">📲 インストール</button></div><p id="storage-status" role="alert" hidden></p><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="閉じる">✕</button><h2 id="settings-heading">設定</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ 視覚読書の速度 <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ アプリについて <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← 戻る</button><label for="visual-speed">視覚読書の速度</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 語/分</small><small>1200 語/分</small></div><p><button id="speed-reset" type="button">初期設定 (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← 戻る</button><h2>🌪️ 世界を揺るがすニュース</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>バージョン</b></dt><dd>4.0 · R6</dd><dt><b>Program ID</b></dt><dd><code>F7C2A91E40B68D35</code></dd><dt><b>言語</b></dt><dd>日本語</dd><dt><b>アプリの種類</b></dt><dd>インストール可能なウェブアプリ (PWA)</dd><dt><b>公開年</b></dt><dd>2026</dd></dl><p>日本語の単語をランダムに組み合わせた架空の風刺です。実際のニュースではありません。</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/8/4/" target="_blank" rel="noopener noreferrer">ソースコード – GitHub</a></p></section></dialog><footer>世界を揺るがすニュース • ランダム風刺<a class="back-to-top" href="#page-top" aria-label="ページの先頭へ" title="ページの先頭へ">↑</a></footer><script src="./reading-state.js"></script><script>
+</div><input id="search" placeholder="🔎 ニュースを検索…" aria-label="検索"><button id="install">📲 インストール</button></div><p id="storage-status" role="alert" hidden></p><section id="grid" class="grid"></section></main><dialog id="detail"><button id="close" style="float:right">✕</button><div id="detailbody"></div></dialog><dialog id="settings-dialog"><button id="settings-close" type="button" style="float:right" aria-label="閉じる">✕</button><h2 id="settings-heading">設定</h2><div id="settings-menu"><button id="settings-speed-open" type="button" style="width:100%;text-align:left">👁️ 視覚読書の速度 <span style="float:right">›</span></button><button id="settings-about-open" type="button" style="width:100%;text-align:left;margin-top:8px">ⓘ アプリについて <span style="float:right">›</span></button></div><section id="settings-speed-page" hidden><button id="settings-back" type="button">← 戻る</button><label for="visual-speed">視覚読書の速度</label><output id="visual-speed-value" for="visual-speed"></output><input id="visual-speed" type="range" min="60" max="1200" step="10" value="240"><div style="display:flex;justify-content:space-between"><small>60 語/分</small><small>1200 語/分</small></div><p><button id="speed-reset" type="button">初期設定 (240)</button></p></section><section id="settings-about-page" hidden><button id="about-back" type="button">← 戻る</button><h2>🌪️ 世界を揺るがすニュース</h2><dl style="line-height:1.7;overflow-wrap:anywhere"><dt><b>バージョン</b></dt><dd>4.0 · R7</dd><dt><b>Program ID</b></dt><dd><code>F7C2A91E40B68D35</code></dd><dt><b>言語</b></dt><dd>日本語</dd><dt><b>アプリの種類</b></dt><dd>インストール可能なウェブアプリ (PWA)</dd><dt><b>公開年</b></dt><dd>2026</dd></dl><p>日本語の単語をランダムに組み合わせた架空の風刺です。実際のニュースではありません。</p><p><a href="https://github.com/ae6820dc/9062/tree/main/news/8/4/" target="_blank" rel="noopener noreferrer">ソースコード – GitHub</a></p></section></dialog><footer>世界を揺るがすニュース • ランダム風刺<a class="back-to-top" href="#page-top" aria-label="ページの先頭へ" title="ページの先頭へ">↑</a></footer><script src="./reading-state.js"></script><script>
 const categories=['宇宙の大混乱',"緊急速報",'世界のニュース','科学の謎','政治の珍事件','気象の大事件'];
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -219,15 +219,44 @@ function visualPosition(story){const index=visualProgress[stories.indexOf(story)
 function rememberVisual(story,index){const slot=stories.indexOf(story);if(slot<0)return;visualProgress[slot]=index;saveVisualProgress();}
 function clearVisual(story){delete visualProgress[stories.indexOf(story)];saveVisualProgress();}
 let visualSession=null;
+let lastVisualButton=null;
+const floatingReader=document.createElement('button');
+floatingReader.type='button';floatingReader.className='floating-reader';floatingReader.hidden=true;
+const dialogReader=floatingReader.cloneNode();
+document.body.append(floatingReader);dialog.append(dialogReader);
+function visibleReader(){
+ const buttons=[...(dialog.open?dialog:grid).querySelectorAll('.visual-reader')];
+ if(visualSession?.button?.isConnected&&buttons.includes(visualSession.button))return visualSession.button;
+ if(dialog.open)return buttons[0];
+ const y=window.innerHeight/2;
+ return buttons.find(b=>{const r=b.closest('.article').getBoundingClientRect();return r.top<=y&&r.bottom>=y;})|| (buttons.includes(lastVisualButton)?lastVisualButton:buttons.find(b=>{const r=b.closest('.article').getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;}));
+}
+function refreshFloating(){
+ const b=visibleReader(),active=!!visualSession&&visualSession.button===b;
+ for(const f of [floatingReader,dialogReader]){
+ f.hidden=!b||(f===dialogReader)!==dialog.open;
+ f.textContent=active?'⏸':'▶';f.title=active?'読書を一時停止':'読書を再開';f.setAttribute('aria-label',f.title);f.setAttribute('aria-pressed',String(active));
+ }
+}
+for(const f of [floatingReader,dialogReader])f.onclick=()=>{const b=visibleReader();if(b)b.click();refreshFloating();};
+window.addEventListener('scroll',refreshFloating,{passive:true});
+window.addEventListener('resize',refreshFloating);
+window.addEventListener('pageshow',refreshFloating);
+document.addEventListener('visibilitychange',refreshFloating);
+dialog.addEventListener('close',refreshFloating);
+new MutationObserver(refreshFloating).observe(grid,{childList:true});
+new MutationObserver(refreshFloating).observe(dialog,{attributes:true,attributeFilter:['open']});
+
+
 function stopVisual(){
  const s=visualSession;if(!s)return;visualSession=null;clearTimeout(s.timer);
  for(const [el,original] of s.originals)el.textContent=original;
- s.button.textContent='👁️';s.button.setAttribute('aria-pressed','false');
+ s.button.textContent='👁️';s.button.setAttribute('aria-pressed','false');refreshFloating();
 }
 function visualButton(h,p,story){
  const b=document.createElement('button');b.type='button';b.className='visual-reader';b.textContent='👁️';b.title=visualPosition(story)>0?'視覚読書を再開':'視覚読書';b.setAttribute('aria-label','視覚読書');b.setAttribute('aria-pressed','false');
  b.onclick=()=>{
- const same=visualSession?.button===b;stopVisual();if(same)return;
+ const same=visualSession?.button===b;stopVisual();if(same)return;lastVisualButton=b;
  const originals=[h,p].map(el=>[el,el.textContent]);const words=[];
  for(const [el,original] of originals){
  const encoded=el===h?story.titleLengths:story.bodyLengths;
@@ -241,12 +270,12 @@ function visualButton(h,p,story){
  const span=document.createElement('span');span.textContent=token;frag.append(span);words.push(span);
  }el.replaceChildren(frag);
  }
- const s={button:b,originals,timer:null};visualSession=s;b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=Math.min(visualPosition(story),Math.max(0,words.length-1)),previous;
+ const s={button:b,originals,timer:null};visualSession=s;refreshFloating();b.textContent='⏹️';b.setAttribute('aria-pressed','true');let i=Math.min(visualPosition(story),Math.max(0,words.length-1)),previous;
  function step(){if(visualSession!==s)return;if(!b.isConnected){stopVisual();return;}if(i>=words.length){clearVisual(story);stopVisual();return;}
  previous?.classList.remove('visual-word-active');const w=words[i];rememberVisual(story,i);i++;w.classList.add('visual-word-active');previous=w;
  const r=w.getBoundingClientRect(),d=dialog.open?dialog.getBoundingClientRect():{top:0,bottom:window.innerHeight};
- if(r.top<d.top+20||r.bottom>d.bottom-35)w.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
- s.timer=setTimeout(step,60000/visualSpeed);
+ if(!s.started||r.top<d.top+20||r.bottom>d.bottom-35)w.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ s.started=true;s.timer=setTimeout(step,60000/visualSpeed);
  }step();
  };return b;
 }
