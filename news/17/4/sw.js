@@ -16,4 +16,4 @@ configureNewsWorker([
   "polish-dictionary-06.txt",
   "polish-dictionary-07.txt",
   "polish-dictionary-08.txt"
-], undefined, '4-r7-floating-reader');
+], undefined, '4-r8-floating-fix');
