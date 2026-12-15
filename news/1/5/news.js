@@ -536,7 +536,8 @@ function visualButton(h, p, story) {
         const before = previous.getClientRects();
         const after = w.getClientRects();
         if (before.length && after.length) {
-          const delta = after[0].top - before[before.length - 1].top;
+          // Track the last visible fragment of each word, including hyphenated lines.
+          const delta = after[after.length - 1].top - before[before.length - 1].top;
           if (delta > 1) {
             const scroller = detail.open && detail.contains(w) ? detail : window;
             scroller.scrollBy({ top: delta, left: 0, behavior: "instant" });
