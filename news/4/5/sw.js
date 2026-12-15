@@ -1,0 +1,18 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "config.js",
+    "french-dictionary.txt",
+    "icon.svg",
+    "manifest-fr.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+  ],
+  "nouvelles-fr-4-5-v8-floating-reader",
+  "core-20261215-5-r8-fix1",
+);

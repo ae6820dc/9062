@@ -1,0 +1,25 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "apple-touch-icon.png",
+    "config.js",
+    "dictionary-source.txt",
+    "icon-192.png",
+    "icon-512.png",
+    "manifest-vi.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+    "vietnamese-dictionary-01.txt",
+    "vietnamese-dictionary-02.txt",
+    "vietnamese-dictionary-03.txt",
+    "vietnamese-dictionary-04.txt",
+    "vietnamese-dictionary-05.txt",
+  ],
+  null,
+  "core-20261215-5-r8-fix1",
+);

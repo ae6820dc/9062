@@ -1,0 +1,18 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "config.js",
+    "icon.svg",
+    "manifest-es.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "spanish-dictionary.txt",
+    "style.css",
+  ],
+  "noticias-es-5-4-v2-resume-visual-r6-indexeddb-r7-floating-reader",
+  "core-20261215-5-r8-fix1",
+);

@@ -1,0 +1,20 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "apple-touch-icon.png",
+    "chinese-dictionary.txt",
+    "config.js",
+    "icon-192.png",
+    "icon-512.png",
+    "manifest-zh.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+  ],
+  null,
+  "core-20261215-5-r8-fix1",
+);

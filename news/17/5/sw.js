@@ -1,0 +1,28 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "apple-touch-icon.png",
+    "config.js",
+    "dictionary-source.txt",
+    "icon-192.png",
+    "icon-512.png",
+    "manifest-pl.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "polish-dictionary-01.txt",
+    "polish-dictionary-02.txt",
+    "polish-dictionary-03.txt",
+    "polish-dictionary-04.txt",
+    "polish-dictionary-05.txt",
+    "polish-dictionary-06.txt",
+    "polish-dictionary-07.txt",
+    "polish-dictionary-08.txt",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+  ],
+  null,
+  "core-20261215-5-r8-fix1",
+);

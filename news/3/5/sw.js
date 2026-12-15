@@ -1,0 +1,18 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "config.js",
+    "german-dictionary.txt",
+    "icon.svg",
+    "manifest-de.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+  ],
+  "weltnachrichten-3-5-v8-floating-reader",
+  "core-20261215-5-r8-fix1",
+);

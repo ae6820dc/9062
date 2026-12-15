@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-theme="classic">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101827" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="세상을 뒤흔드는 뉴스" />
+    <link rel="manifest" href="./manifest-ko.webmanifest" />
+    <link rel="icon" href="./icon-192.png?v=2" type="image/png" />
+    <title>세상을 뒤흔드는 뉴스</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
+
+    <script defer="" src="./config.js?core=8"></script>
+    <script defer="" src="./reading-state.js?core=8"></script>
+    <script defer="" src="./news.js?core=8"></script>
+    <script defer="" src="./pwa-install.js?core=8"></script>
+  </head>
+  <body>
+    <header id="page-top" tabindex="-1">
+      <button id="settings-open" type="button" title="" data-accessible="settings">⋮</button>
+      <h1 data-label="headline"></h1>
+      <small data-label="subtitle"></small>
+    </header>
+    <div class="ticker" data-label="ticker"></div>
+    <main class="wrap">
+      <div class="notice"><b data-label="warning"></b><span data-label="notice"></span></div>
+      <div class="tools">
+        <button id="new" data-label="generate" disabled=""></button>
+        <div class="batch-counter">
+          <span class="batch-counter-label" id="batch-count-label" data-label="counter"></span
+          ><output id="batch-count" class="batch-count" for="new" aria-labelledby="batch-count-label"
+            ><span>0</span></output
+          >
+        </div>
+        <div class="cycle-counter" role="group" data-accessible="cycles">
+          <output for="new" data-accessible="cycle0"><span>0</span><small>/ 536870911</small></output>
+          <output for="new" data-accessible="cycle1"><span>0</span><small>/ 16777215</small></output>
+          <output for="new" data-accessible="cycle2"><span>0</span><small>/ 524287</small></output>
+          <output for="new" data-accessible="cycle3"><span>0</span><small>/ 16383</small></output>
+          <output for="new" data-accessible="cycle4"><span>0</span><small>/ 511</small></output>
+        </div>
+        <input id="search" data-accessible="search" /><button
+          id="install"
+          type="button"
+          hidden=""
+          data-label="install"
+        ></button>
+      </div>
+      <p id="storage-status" role="alert" hidden=""></p>
+      <section id="grid" class="grid"></section>
+    </main>
+    <dialog id="detail" aria-labelledby="detail-title">
+      <button id="close" data-label="close"></button>
+      <h2 id="detail-title"></h2>
+      <p id="detail-body"></p>
+    </dialog>
+    <dialog id="settings-dialog">
+      <button id="settings-close" type="button" data-accessible="closeSettings">✕</button>
+      <h2 id="settings-heading" data-label="settings"></h2>
+      <div id="settings-menu">
+        <button id="settings-speed-open" type="button">
+          <span data-label="speedMenu"></span><span class="arrow">›</span></button
+        ><button id="settings-scroll-open" type="button"><span data-label="autoScrollMenu"></span><span class="arrow">›</span></button><button id="settings-about-open" type="button">
+          <span data-label="aboutMenu"></span><span class="arrow">›</span>
+        </button>
+      </div>
+      <section id="settings-speed-page" hidden="">
+        <button id="settings-back" type="button" data-label="back"></button
+        ><label for="visual-speed" data-label="label"></label
+        ><output id="visual-speed-value" for="visual-speed"></output
+        ><input id="visual-speed" type="range" min="10" max="1200" step="10" value="120" />
+        <div><small data-label="minimum"></small><small data-label="maximum"></small></div>
+        <p><button id="speed-reset" type="button" data-label="reset"></button></p>
+      </section>
+      <section id="settings-scroll-page" hidden=""><button id="scroll-back" type="button" data-label="back"></button><label><input id="auto-scroll" type="checkbox" checked /> <span data-label="autoScrollLabel"></span></label></section>
+      <section id="settings-about-page" hidden="">
+        <button id="about-back" type="button" data-label="aboutBack"></button>
+        <h2 data-label="appName"></h2>
+        <dl>
+          <dt><b data-label="versionLabel"></b></dt>
+          <dd>5.0 · R8</dd>
+          <dt><b data-label="identifierLabel"></b></dt>
+          <dd><code></code></dd>
+          <dt><b data-label="languageLabel"></b></dt>
+          <dd data-label="language"></dd>
+          <dt><b data-label="typeLabel"></b></dt>
+          <dd data-label="appType"></dd>
+          <dt><b data-label="yearLabel"></b></dt>
+          <dd>2026</dd>
+        </dl>
+        <p data-label="description"></p>
+        <p>
+          <a
+            href="https://github.com/ae6820dc/9062/tree/main/news/12/5/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-label="repository"
+          ></a>
+        </p>
+      </section>
+    </dialog>
+    <footer>
+      <span data-label="footer"></span>
+      <div id="status" data-label="loading" role="status"></div>
+      <small><a href="https://github.com/acidsound/korean_wordlist" data-label="source"></a></small
+      ><a class="back-to-top" href="#page-top" title="" data-accessible="top">↑</a>
+    </footer>
+  </body>
+</html>

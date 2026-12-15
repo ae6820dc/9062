@@ -1,0 +1,18 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "config.js",
+    "icon.svg",
+    "latin-dictionary.txt",
+    "manifest-la.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+  ],
+  "news-la-9-4-v2-resume-visual-r6-indexeddb-r7-floating-reader",
+  "core-20261215-5-r8-fix1",
+);
