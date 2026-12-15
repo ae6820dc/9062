@@ -14,5 +14,5 @@ configureNewsWorker(
     "style.css",
   ],
   "vilagrengeto-news-1-5-v8-floating-reader",
-  "core-20261215-5-r8",
+  "core-20261215-5-r8-fix1",
 );
