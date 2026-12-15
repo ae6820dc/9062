@@ -1,0 +1,19 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "config.js",
+    "bn-dictionary.txt",
+    "icon.svg",
+    "manifest-bn.webmanifest",
+    "manifest-v2.webmanifest",
+    "manifest.webmanifest",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+  ],
+  "vilagrengeto-news-36-4-v7-floating-reader",
+  "core-20261215-4",
+);
