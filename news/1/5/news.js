@@ -559,8 +559,14 @@ function visualButton(h, p, story) {
       if (!part) { i++; offset = 0; s.timer = setTimeout(step, 0); return; }
       previousWord?.classList.remove("visual-word-active");
       if (autoScroll && previous) {
-        const a = previous.getClientRects()[0];
-        const z = part.range.getClientRects()[0];
+        // Use the same character geometry as fragment detection.
+        // A range at a hyphenation boundary may include the preceding line.
+        function lineRect(range) {
+          const rects = Array.from(range.getClientRects()).filter(r => r.width > 0 && r.height > 0);
+          return rects[rects.length - 1];
+        }
+        const a = lineRect(previous);
+        const z = lineRect(part.range);
         if (a && z && z.top - a.top > 1) {
           const scroller = detail.open && detail.contains(w) ? detail : window;
           scroller.scrollBy({ top: z.top - a.top, left: 0, behavior: "instant" });
