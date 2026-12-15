@@ -294,7 +294,7 @@ async function shareStory(story) {
 let visualSpeed = 240;
 try {
   const n = Number(localStorage.getItem(visualSpeedKey));
-  if (n >= 60 && n <= 1200) visualSpeed = Math.round(n / 10) * 10;
+  if (n >= 10 && n <= 1200) visualSpeed = Math.round(n / 10) * 10;
 } catch {}
 const settingsDialog = document.querySelector("#settings-dialog"),
   speedInput = document.querySelector("#visual-speed"),
