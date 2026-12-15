@@ -14,5 +14,5 @@ configureNewsWorker(
     "style.css",
   ],
   "weltnachrichten-3-4-v7-floating-reader",
-  "core-20261215-1",
+  "core-20261215-2",
 );
