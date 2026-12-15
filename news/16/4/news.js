@@ -291,10 +291,10 @@ async function shareStory(story) {
   }
 }
 
-let visualSpeed = 240;
+let visualSpeed = 120;
 try {
   const n = Number(localStorage.getItem(visualSpeedKey));
-  if (n >= 60 && n <= 1200) visualSpeed = Math.round(n / 10) * 10;
+  if (n >= 10 && n <= 1200) visualSpeed = Math.round(n / 10) * 10;
 } catch {}
 const settingsDialog = document.querySelector("#settings-dialog"),
   speedInput = document.querySelector("#visual-speed"),
@@ -309,7 +309,7 @@ function setVisualSpeed(n) {
 }
 setVisualSpeed(visualSpeed);
 speedInput.oninput = () => setVisualSpeed(Number(speedInput.value));
-document.querySelector("#speed-reset").onclick = () => setVisualSpeed(240);
+document.querySelector("#speed-reset").onclick = () => setVisualSpeed(120);
 function showSettingsPage(page = "menu") {
   document.querySelector("#settings-menu").hidden = page !== "menu";
   document.querySelector("#settings-speed-page").hidden = page !== "speed";

@@ -21,5 +21,5 @@ configureNewsWorker(
     "vietnamese-dictionary-05.txt",
   ],
   null,
-  "core-20261214-2",
+  "core-20261215-4",
 );

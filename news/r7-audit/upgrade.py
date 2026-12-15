@@ -84,8 +84,18 @@ def exercise(page, context, site, edition, origin):
     assert "4.0 · R7" in page.inner_text("#settings-about-page")
     page.click("#about-back")
     page.click("#settings-speed-open")
+    assert page.evaluate("""speedInput.min === '10' && speedInput.max === '1200' &&
+        speedInput.step === '10' && speedInput.defaultValue === '120' &&
+        ui.minimum.startsWith('10 ') && ui.maximum.startsWith('1200 ') &&
+        ui.reset.includes('(120)')""")
+    for speed in (10, 20, 1200):
+        page.locator("#visual-speed").fill(str(speed))
+        assert page.evaluate("""n => visualSpeed === n &&
+            localStorage.getItem(visualSpeedKey) === String(n) &&
+            speedOutput.textContent === n + ui.rate + Math.round(60000 / n) + ui.ms""", speed)
     page.click("#speed-reset")
-    assert page.evaluate("visualSpeed === 240")
+    assert page.evaluate("""visualSpeed === 120 && speedInput.value === '120' &&
+        localStorage.getItem(visualSpeedKey) === '120'""")
     page.click("#settings-close")
     page.fill("#search", "ZZZZZZZZZZZZZZZ")
     assert not page.locator("article").count()
