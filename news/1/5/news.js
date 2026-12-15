@@ -529,7 +529,11 @@ function visualButton(h, p, story) {
         const range = document.createRange();
         range.setStart(node, pos);
         range.setEnd(node, pos + unit.length);
-        const rect = range.getClientRects()[0];
+        // At an automatic hyphenation boundary a character range can
+        // include a rectangle on the preceding line. Use its last
+        // non-empty rectangle to identify the actual character line.
+        const rects = Array.from(range.getClientRects()).filter(r => r.width > 0 && r.height > 0);
+        const rect = rects[rects.length - 1];
         const last = groups[groups.length - 1];
         if (rect && last && Math.abs(rect.top - last.top) <= 1) {
           last.end = pos + unit.length;
