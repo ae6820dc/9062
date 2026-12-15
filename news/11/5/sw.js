@@ -16,5 +16,5 @@ configureNewsWorker(
     "style.css",
   ],
   null,
-  "core-20261215-5-r8-fix1",
+  "core-20261215-5-r8-fix4",
 );

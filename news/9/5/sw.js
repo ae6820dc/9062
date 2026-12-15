@@ -14,5 +14,5 @@ configureNewsWorker(
     "style.css",
   ],
   "news-la-9-4-v2-resume-visual-r6-indexeddb-r7-floating-reader",
-  "core-20261215-5-r8-fix1",
+  "core-20261215-5-r8-fix4",
 );

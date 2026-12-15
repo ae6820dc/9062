@@ -14,5 +14,5 @@ configureNewsWorker(
     "style.css",
   ],
   "sekai-ja-8-4-v2-resume-visual-r6-indexeddb-r7-floating-reader",
-  "core-20261215-4",
+  "core-20261215-4-fragment-fix",
 );

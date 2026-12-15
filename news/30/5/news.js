@@ -449,6 +449,7 @@ function stopVisual() {
   if (!s) return;
   visualSession = null;
   clearTimeout(s.timer);
+  CSS.highlights?.delete('news-reading-fragment');
   for (const [el, original] of s.originals) el.textContent = original;
   s.button.textContent = "👁️";
   s.button.setAttribute("aria-pressed", "false");
@@ -513,38 +514,73 @@ function visualButton(h, p, story) {
     refreshFloating();
     b.textContent = "⏹️";
     b.setAttribute("aria-pressed", "true");
-    let i = Math.min(visualPosition(story), Math.max(0, words.length - 1)),
-      previous;
+    let i = Math.min(visualPosition(story), Math.max(0, words.length - 1));
+    let offset = 0, previous = null, previousWord = null, completed = 0;
+    const customHighlight = typeof Highlight === "function" && !!CSS.highlights;
+    function fragments(word) {
+      const node = word.firstChild;
+      const text = node.textContent;
+      const groups = [];
+      let pos = 0;
+      const units = typeof Intl.Segmenter === "function"
+        ? Array.from(new Intl.Segmenter(lang, { granularity: "grapheme" }).segment(text), x => x.segment)
+        : Array.from(text);
+      for (const unit of units) {
+        const range = document.createRange();
+        range.setStart(node, pos);
+        range.setEnd(node, pos + unit.length);
+        // At an automatic hyphenation boundary a character range can
+        // include a rectangle on the preceding line. Use its last
+        // non-empty rectangle to identify the actual character line.
+        const rects = Array.from(range.getClientRects()).filter(r => r.width > 0 && r.height > 0);
+        const rect = rects[rects.length - 1];
+        const last = groups[groups.length - 1];
+        if (rect && last && Math.abs(rect.top - last.top) <= 1) {
+          last.end = pos + unit.length;
+        } else if (rect) {
+          groups.push({ start: pos, end: pos + unit.length, top: rect.top });
+        }
+        pos += unit.length;
+      }
+      return groups.map(g => {
+        const range = document.createRange();
+        range.setStart(node, g.start);
+        range.setEnd(node, g.end);
+        return { ...g, range };
+      });
+    }
     function step() {
       if (visualSession !== s) return;
-      if (!b.isConnected) {
-        stopVisual();
-        return;
-      }
-      if (i >= words.length) {
-        clearVisual(story);
-        stopVisual();
-        return;
-      }
-      previous?.classList.remove("visual-word-active");
+      if (!b.isConnected) { stopVisual(); return; }
+      if (i >= words.length) { clearVisual(story); stopVisual(); return; }
       const w = words[i];
-      rememberVisual(story, i);
-      if (ui.position) b.title = ui.position + (i + 1) + " / " + words.length;
-      i++;
-      w.classList.add("visual-word-active");
+      const parts = fragments(w);
+      const part = parts.find(g => g.end > offset) || parts[0];
+      if (!part) { i++; offset = 0; s.timer = setTimeout(step, 0); return; }
+      previousWord?.classList.remove("visual-word-active");
       if (autoScroll && previous) {
-        const before = previous.getClientRects();
-        const after = w.getClientRects();
-        if (before.length && after.length) {
-          // Track the last visible fragment of each word, including hyphenated lines.
-          const delta = after[after.length - 1].top - before[before.length - 1].top;
-          if (delta > 1) {
-            const scroller = detail.open && detail.contains(w) ? detail : window;
-            scroller.scrollBy({ top: delta, left: 0, behavior: "instant" });
-          }
+        // Use the same character geometry as fragment detection.
+        // A range at a hyphenation boundary may include the preceding line.
+        function lineRect(range) {
+          const rects = Array.from(range.getClientRects()).filter(r => r.width > 0 && r.height > 0);
+          return rects[rects.length - 1];
+        }
+        const a = lineRect(previous);
+        const z = lineRect(part.range);
+        if (a && z && z.top - a.top > 1) {
+          const scroller = detail.open && detail.contains(w) ? detail : window;
+          scroller.scrollBy({ top: z.top - a.top, left: 0, behavior: "instant" });
         }
       }
-      previous = w;
+      if (customHighlight) CSS.highlights.set("news-reading-fragment", new Highlight(part.range));
+      else w.classList.add("visual-word-active");
+      rememberVisual(story, i);
+      completed++;
+      if (ui.position) b.title = ui.position + (i + 1) + " / " + words.length + " · " + completed;
+      previous = part.range;
+      previousWord = w;
+      offset = part.end;
+      if (offset >= w.textContent.length || part === parts[parts.length - 1]) { i++; offset = 0; }
       s.timer = setTimeout(step, 60000 / visualSpeed);
     }
     step();

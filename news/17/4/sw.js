@@ -24,5 +24,5 @@ configureNewsWorker(
     "style.css",
   ],
   null,
-  "core-20261215-4",
+  "core-20261215-4-fragment-fix",
 );

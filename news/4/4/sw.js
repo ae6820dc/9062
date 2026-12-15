@@ -14,5 +14,5 @@ configureNewsWorker(
     "style.css",
   ],
   "nouvelles-fr-4-4-v7-floating-reader",
-  "core-20261215-4",
+  "core-20261215-4-fragment-fix",
 );

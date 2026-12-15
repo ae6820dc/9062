@@ -504,3 +504,5 @@ dialog p {
 .notice b + span {
   margin-inline-start: 0.25em;
 }
+
+::highlight(news-reading-fragment) { background-color: #ffd54f; color: #111; }
