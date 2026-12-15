@@ -437,6 +437,7 @@ function stopVisual() {
   if (!s) return;
   visualSession = null;
   clearTimeout(s.timer);
+  CSS.highlights?.delete('news-reading-fragment');
   for (const [el, original] of s.originals) el.textContent = original;
   s.button.textContent = "👁️";
   s.button.setAttribute("aria-pressed", "false");
@@ -501,37 +502,66 @@ function visualButton(h, p, story) {
     refreshFloating();
     b.textContent = "⏹️";
     b.setAttribute("aria-pressed", "true");
-    let i = Math.min(visualPosition(story), Math.max(0, words.length - 1)),
-      previous;
+    let i = Math.min(visualPosition(story), Math.max(0, words.length - 1));
+    let offset = 0, previousWord = null, completed = 0;
+    const customHighlight = typeof Highlight === "function" && !!CSS.highlights;
+    function fragments(word) {
+      const node = word.firstChild;
+      const text = node.textContent;
+      const groups = [];
+      let pos = 0;
+      const units = typeof Intl.Segmenter === "function"
+        ? Array.from(new Intl.Segmenter(lang, { granularity: "grapheme" }).segment(text), x => x.segment)
+        : Array.from(text);
+      for (const unit of units) {
+        const range = document.createRange();
+        range.setStart(node, pos);
+        range.setEnd(node, pos + unit.length);
+        // At an automatic hyphenation boundary a character range can
+        // include a rectangle on the preceding line. Use its last
+        // non-empty rectangle to identify the actual character line.
+        const rects = Array.from(range.getClientRects()).filter(r => r.width > 0 && r.height > 0);
+        const rect = rects[rects.length - 1];
+        const last = groups[groups.length - 1];
+        if (rect && last && Math.abs(rect.top - last.top) <= 1) {
+          last.end = pos + unit.length;
+        } else if (rect) {
+          groups.push({ start: pos, end: pos + unit.length, top: rect.top });
+        }
+        pos += unit.length;
+      }
+      return groups.map(g => {
+        const range = document.createRange();
+        range.setStart(node, g.start);
+        range.setEnd(node, g.end);
+        return { ...g, range };
+      });
+    }
     function step() {
       if (visualSession !== s) return;
-      if (!b.isConnected) {
-        stopVisual();
-        return;
-      }
-      if (i >= words.length) {
-        clearVisual(story);
-        stopVisual();
-        return;
-      }
-      previous?.classList.remove("visual-word-active");
+      if (!b.isConnected) { stopVisual(); return; }
+      if (i >= words.length) { clearVisual(story); stopVisual(); return; }
       const w = words[i];
-      rememberVisual(story, i);
-      if (ui.position) b.title = ui.position + (i + 1) + " / " + words.length;
-      i++;
-      w.classList.add("visual-word-active");
-      previous = w;
-      const r = w.getBoundingClientRect(),
-        d = detail.open
-          ? detail.getBoundingClientRect()
-          : { top: 0, bottom: window.innerHeight };
-      if (!s.started || r.top < d.top + 20 || r.bottom > d.bottom - 35)
-        w.scrollIntoView({
-          block: "center",
-          inline: "nearest",
-          behavior: "instant",
-        });
+      const parts = fragments(w);
+      const part = parts.find(g => g.end > offset) || parts[0];
+      if (!part) { i++; offset = 0; s.timer = setTimeout(step, 0); return; }
+      previousWord?.classList.remove("visual-word-active");
+      const rects = Array.from(part.range.getClientRects()).filter(r => r.width > 0 && r.height > 0);
+      const r = rects[rects.length - 1];
+      const d = detail.open ? detail.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+      if (r && (!s.started || r.top < d.top + 20 || r.bottom > d.bottom - 35)) {
+        const scroller = detail.open && detail.contains(w) ? detail : window;
+        scroller.scrollBy({ top: (r.top + r.bottom - d.top - d.bottom) / 2, left: 0, behavior: "instant" });
+      }
       s.started = true;
+      if (customHighlight) CSS.highlights.set("news-reading-fragment", new Highlight(part.range));
+      else w.classList.add("visual-word-active");
+      rememberVisual(story, i);
+      completed++;
+      if (ui.position) b.title = ui.position + (i + 1) + " / " + words.length + " · " + completed;
+      previousWord = w;
+      offset = part.end;
+      if (offset >= w.textContent.length || part === parts[parts.length - 1]) { i++; offset = 0; }
       s.timer = setTimeout(step, 60000 / visualSpeed);
     }
     step();
