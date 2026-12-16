@@ -31,11 +31,11 @@ const DATABASE_NAME='0a6fd76bb2227496', STATE_KEY='d18b394f8788e55b';
 const $=id=>document.getElementById(id), defaults=Array.from({length:17},(_,i)=>2**i);
 let db,state={game:null, digits:'',dim:0,bits:'',route:'',custom:[],list:false},history=[],page=0,busy=false;
 const validDim=n=>Number.isInteger(n)&&n>=1&&n<=65536;
-const key=()=>'/Game/'+state.digits.split('').join('/')+'/'+state.dim+'D/'+state.bits;
+const key=()=>'/Game/'+state.digits.split('').join('/')+'/'+state.dim+'D/'+state.route.split('').join('/');
 function tx(store,mode,fn){return new Promise((resolve,reject)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>resolve(r?.result);t.onabort=()=>reject(t.error);t.onerror=()=>{};});}
 function save(){return tx('settings','readwrite',s=>s.put(state,STATE_KEY));}
 function status(s){$('status').textContent=s;}
-async function act(fn){if(busy)return;busy=true;try{await fn();await render();}catch(e){status('Error: '+e.message);}finally{busy=false;}}
+async function act(fn){if(busy)return;busy=true;try{status('');await fn();await render();}catch(e){status('Error: '+e.message);}finally{busy=false;}}
 function snapshot(){return {game:state.game,digits:state.digits,dim:state.dim,bits:state.bits,route:state.route};}
 async function move(p){history.push(snapshot());Object.assign(state,p);page=0;await save();}
 async function enter(n){if(!validDim(n))throw Error('Invalid dimension');if(!defaults.includes(n)&&!state.custom.includes(n))state.custom.push(n);await move({dim:n,bits:'0'.repeat(n),route:''});}
