@@ -128,7 +128,7 @@ async function tagMorseMp3(audio, story, settings) {
   const frames = [
     text("TIT2", story.title), text("TPE1", programId),
     text("TALB", app), text("TCON", "Morse Code"), text("TLAN", "hun"),
-    custom("Program ID", programId), custom("Version", "6.0 R1"),
+    custom("Version", "6.0 R1"),
     custom("Language", lang),
     id3Frame("COMM", [new Uint8Array([1, 104, 117, 110]),
       id3Unicode(""), new Uint8Array(2),
