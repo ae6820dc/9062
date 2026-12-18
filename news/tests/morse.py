@@ -94,7 +94,7 @@ def run(i, c):
         e("buildReload.click()")
     w("loadedBuild===availableBuild")
     assert e(
-        "!!document.querySelector('div[role=status]') && morseSettings.speed===55 && document.querySelector('#news-build-id').textContent===loadedBuild"
+        "document.querySelector('body > div[role=status][style]')?.textContent.includes(loadedBuild) && morseSettings.speed===55 && document.querySelector('#news-build-id').textContent===loadedBuild"
     )
     c.set_offline(True)
     p.reload()
