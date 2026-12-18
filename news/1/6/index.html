@@ -10,10 +10,11 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <title>Világrengető Hírek</title>
     <link rel="stylesheet" href="./style.css" />
-    <script defer="" src="./config.js?core=8"></script>
-    <script defer="" src="./reading-state.js?core=8"></script>
-    <script defer="" src="./lame.min.js"></script><script defer="" src="./morse.js?core=20261218mp3fix2"></script><script defer="" src="./news.js?core=8"></script>
-    <script defer="" src="./pwa-install.js?core=8"></script>
+    <script defer="" src="./config.js?core=6r1"></script>
+    <script defer="" src="./reading-state.js?core=6r1"></script>
+    <script defer="" src="./morse.js?core=6r1"></script>
+    <script defer="" src="./news.js?core=6r1"></script>
+    <script defer="" src="./pwa-install.js?core=6r1"></script>
   </head>
   <body>
     <header id="page-top" tabindex="-1">
@@ -59,9 +60,16 @@
       <h2 id="settings-heading" data-label="settings"></h2>
       <div id="settings-menu">
         <button id="settings-speed-open" type="button">
-          <span data-label="speedMenu"></span><span class="arrow">›</span></button
-        ><button id="settings-scroll-open" type="button"><span data-label="autoScrollMenu"></span><span class="arrow">›</span></button><button id="settings-about-open" type="button">
-          <span data-label="aboutMenu"></span><span class="arrow">›</span>
+          <span data-label="speedMenu"></span><span class="arrow" aria-hidden="true">›</span>
+        </button>
+        <button id="settings-morse-open" type="button">
+          <span data-label="menuMorse"></span><span class="arrow" aria-hidden="true">›</span>
+        </button>
+        <button id="settings-scroll-open" type="button">
+          <span data-label="autoScrollMenu"></span><span class="arrow" aria-hidden="true">›</span>
+        </button>
+        <button id="settings-about-open" type="button">
+          <span data-label="aboutMenu"></span><span class="arrow" aria-hidden="true">›</span>
         </button>
       </div>
       <section id="settings-speed-page" hidden="">
@@ -72,6 +80,7 @@
         <div><small data-label="minimum"></small><small data-label="maximum"></small></div>
         <p><button id="speed-reset" type="button" data-label="reset"></button></p>
       </section>
+      <section id="settings-morse-page" hidden><button id="morse-back" type="button" data-label="back"></button></section>
       <section id="settings-scroll-page" hidden=""><button id="scroll-back" type="button" data-label="back"></button><label><input id="auto-scroll" type="checkbox" checked /> <span data-label="autoScrollLabel"></span></label></section>
       <section id="settings-about-page" hidden="">
         <button id="about-back" type="button" data-label="aboutBack"></button>

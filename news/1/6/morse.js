@@ -1,23 +1,153 @@
-'use strict';
-const morseMap=Object.fromEntries([... 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].map((c,i)=>[c,'.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --.. ----- .---- ..--- ...-- ....- ..... -.... --... ---.. ----.'.split(' ')[i]]));
-Object.assign(morseMap,{'.':'.-.-.-',',':'--..--','?':'..--..','!':'-.-.--','-':'-....-',':':'---...',';':'-.-.-.','/':'-..-.','Á':'.--.-','É':'..-..','Ö':'---.','Ü':'..--'});
-const morseKey='e7c2a9f04b618d35', morseSettingsKey='a9c5e1b847d2036f';
-let morseSettings={speed:20,hz:600,volume:50};
-try{Object.assign(morseSettings,JSON.parse(localStorage.getItem(morseSettingsKey)||'{}'));}catch{}
+"use strict";
 
-function stopMorse(){}
-function morseButton(story){
- const b=document.createElement('button');b.type='button';b.className='morse-reader';b.textContent='MP3 ↓';b.title='Morse MP3 letöltése';b.setAttribute('aria-label',b.title);
- b.onclick=async()=>{b.disabled=true;b.textContent='MP3 0%';try{await new Promise(r=>setTimeout(r,30));const file=await exportMorse(story,percent=>{b.textContent='MP3 '+percent+'%';});const a=document.createElement('a');a.href=file.url;a.download=file.name;a.textContent='MP3 letöltése ↓';a.style.cssText='display:inline-block;padding:10px;margin:6px;color:inherit;text-decoration:underline';b.nextElementSibling?.classList.contains('morse-download')&&b.nextElementSibling.remove();a.className='morse-download';b.after(a);}catch(e){console.error(e);alert('Az MP3 készítése sikertelen.');}finally{b.disabled=false;b.textContent='MP3 ↓';}};return b;
+const morseDefaults = { speed: 20, hz: 600, volume: 50 };
+const morseSettings = { ...morseDefaults };
+function setupMorse() {
+  const { ui, keys } = newsConfig;
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(keys.morseSettingsKey));
+  } catch {}
+  const panel = document.querySelector("#settings-morse-page");
+  const controls = [];
+  function save() {
+    try {
+      localStorage.setItem(
+        keys.morseSettingsKey,
+        JSON.stringify(morseSettings),
+      );
+    } catch {
+      alert(ui.storageError);
+    }
+  }
+  for (const [key, min, max, unit] of [
+    ["speed", 5, 60, "WPM"],
+    ["hz", 300, 1200, "Hz"],
+    ["volume", 0, 100, "%"],
+  ]) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    const output = document.createElement("output");
+    input.type = "range";
+    input.min = min;
+    input.max = max;
+    function update(value) {
+      input.value = value;
+      output.value = input.value;
+      morseSettings[key] = input.valueAsNumber;
+    }
+    update(Number.isFinite(saved?.[key]) ? saved[key] : morseDefaults[key]);
+    input.oninput = () => {
+      update(input.value);
+      save();
+    };
+    controls.push(() => update(morseDefaults[key]));
+    label.append(ui[key + "Morse"] + " (" + unit + ") ", output, input);
+    panel.append(label);
+  }
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.textContent = ui.reset.replace("120", "20 WPM · 600 Hz · 50%");
+  reset.onclick = () => {
+    controls.forEach((resetControl) => resetControl());
+    save();
+  };
+  panel.append(reset);
 }
-async function exportMorse(story,progress){
- const rate=22050, unit=1.2/Math.max(5,Math.min(60,Number(morseSettings.speed)||20)), hz=Number(morseSettings.hz)||600, volume=Math.max(0,Math.min(1,Number(morseSettings.volume)/100))*8191;
- const encoder=new lamejs.Mp3Encoder(1,rate,64), chunks=[], block=new Int16Array(1152);let pos=0,frames=0;
- function flush(){const data=encoder.encodeBuffer(block);if(data.length)chunks.push(new Uint8Array(data));pos=0;frames++;}
- function segment(units,tone){const n=Math.round(units*unit*rate), ramp=Math.min(Math.round(rate*.004),n/2);for(let i=0;i<n;i++){block[pos++]=tone?Math.round(volume*Math.min(1,i/ramp,(n-1-i)/ramp)*Math.sin(2*Math.PI*hz*i/rate)):0;if(pos===block.length)flush();}}
- const words=(story.title+' '+story.body).trim().split(/\s+/u);
- for(let w=0;w<words.length;w++){const codes=Array.from(words[w].toUpperCase()).map(c=>morseMap[c]||morseMap[c.normalize('NFD').replace(/\p{M}/gu,'')]).filter(Boolean);for(let j=0;j<codes.length;j++){const code=codes[j];for(let k=0;k<code.length;k++){segment(code[k]==='-'?3:1,true);if(k<code.length-1)segment(1,false);}if(j<codes.length-1)segment(3,false);}if(w<words.length-1)segment(7,false);progress(Math.min(99,Math.floor((w+1)*100/words.length)));await new Promise(r=>setTimeout(r,0));}
- if(pos){const data=encoder.encodeBuffer(block.subarray(0,pos));if(data.length)chunks.push(new Uint8Array(data));}const tail=encoder.flush();if(tail.length)chunks.push(new Uint8Array(tail));
- const url=URL.createObjectURL(new Blob(chunks,{type:'audio/mpeg'})),a=document.createElement('a');a.href=url;a.download=(story.title.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim().slice(0,120)||'Morse')+'.mp3';progress(100);return {url,name:a.download};
+setupMorse();
+
+// Grid and dialog can refer to the same story. Keep only the latest finished file.
+let encoding, download;
+const buttonStories = new WeakMap();
+function updateMorseButton(button) {
+  const story = buttonStories.get(button);
+  button.disabled = !!encoding;
+  button.textContent =
+    encoding?.story === story
+      ? "MP3 " + encoding.percent + "%"
+      : download?.story === story
+        ? "MP3 100%"
+        : "MP3 ↓";
+  const link = button.nextElementSibling;
+  if (link?.classList.contains("morse-download")) link.remove();
+  if (download?.story === story) {
+    const a = document.createElement("a");
+    a.className = "morse-download";
+    a.href = download.url;
+    a.download = download.name;
+    a.textContent = newsConfig.ui.downloadMorse + " ↓";
+    button.after(a);
+  }
 }
-document.addEventListener('DOMContentLoaded',()=>{const menu=document.querySelector('#settings-menu');const b=document.createElement('button');b.type='button';b.textContent='Morse-beállítások';const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';b.append(arrow);menu.insertBefore(b,document.querySelector('#settings-scroll-open'));const panel=document.createElement('section');panel.id='settings-morse-page';panel.hidden=true;menu.after(panel);const back=document.createElement('button');back.textContent='← Vissza';panel.append(back);back.onclick=()=>{panel.hidden=true;menu.hidden=false;document.querySelector('#settings-heading').textContent='Beállítások';};b.onclick=()=>{menu.hidden=true;panel.hidden=false;document.querySelector('#settings-heading').textContent='Morse-beállítások';};document.querySelector('#settings-open').addEventListener('click',()=>panel.hidden=true);const controls=[];for(const [key,label,min,max] of [['speed','Sebesség (WPM)',5,60],['hz','Hangfrekvencia (Hz)',300,1200],['volume','Hangerő (%)',0,100]]){const l=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');l.style.display='block';l.textContent=label+' ';input.type='range';input.min=min;input.max=max;input.value=morseSettings[key];out.value=input.value;input.oninput=()=>{morseSettings[key]=Number(input.value);out.value=input.value;try{localStorage.setItem(morseSettingsKey,JSON.stringify(morseSettings));}catch{}};l.append(out,input);panel.append(l);controls.push({key,input,out});}const reset=document.createElement('button');reset.type='button';reset.textContent='Alapértelmezett (20 WPM · 600 Hz · 50%)';reset.onclick=()=>{Object.assign(morseSettings,{speed:20,hz:600,volume:50});for(const {key,input,out} of controls){input.value=morseSettings[key];out.value=input.value;}try{localStorage.setItem(morseSettingsKey,JSON.stringify(morseSettings));}catch{}};const row=document.createElement('p');row.append(reset);panel.append(row);});
+function refreshMorse() {
+  document.querySelectorAll(".morse-reader").forEach(updateMorseButton);
+}
+function clearMorse() {
+  encoding?.worker.terminate();
+  encoding = null;
+  if (download) URL.revokeObjectURL(download.url);
+  download = null;
+  refreshMorse();
+}
+window.addEventListener("pagehide", (event) => {
+  if (!event.persisted) clearMorse();
+});
+
+function morseButton(story) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "morse-reader";
+  button.title = newsConfig.ui.downloadMorse;
+  buttonStories.set(button, story);
+  button.onclick = () => {
+    if (encoding) return;
+    let worker;
+    function finish(error) {
+      worker?.terminate();
+      encoding = null;
+      refreshMorse();
+      if (error) {
+        console.error(error);
+        alert(newsConfig.ui.errorMorse);
+      }
+    }
+    try {
+      worker = new Worker("./encoder.js");
+      encoding = { story, worker, percent: 0 };
+      refreshMorse();
+      worker.onerror = worker.onmessageerror = finish;
+      worker.onmessage = ({ data }) => {
+        if (worker !== encoding?.worker) return;
+        if (typeof data === "number") {
+          encoding.percent = data;
+          for (const b of document.querySelectorAll(".morse-reader"))
+            if (buttonStories.get(b) === story)
+              b.textContent = "MP3 " + data + "%";
+          return;
+        }
+        try {
+          if (!(data instanceof Blob) || !data.size) throw Error("Empty MP3");
+          const name = Array.from(
+            story.title
+              .replace(/[\\/:*?"<>|\x00-\x1f\u202a-\u202e\u2066-\u2069]/g, "_")
+              .trim(),
+          )
+            .slice(0, 60)
+            .join("")
+            .replace(/[. ]+$/, "")
+            .replace(/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i, "_$&");
+          const url = URL.createObjectURL(data);
+          if (download) URL.revokeObjectURL(download.url);
+          download = { story, url, name: (name || "Morse") + ".mp3" };
+          finish();
+        } catch (error) {
+          finish(error);
+        }
+      };
+      worker.postMessage({ story, settings: { ...morseSettings } });
+    } catch (error) {
+      finish(error);
+    }
+  };
+  return button;
+}

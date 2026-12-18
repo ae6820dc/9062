@@ -1,0 +1,23 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "alphabet.js",
+    "config.js",
+    "encoder.js",
+    "icon.svg",
+    "lame-LICENSE.txt",
+    "lame-source.zip",
+    "lame.min.js",
+    "manifest-ta.webmanifest",
+    "morse.js",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+    "ta-dictionary.txt"
+  ],
+  null,
+  "622a8e059d1def50",
+);

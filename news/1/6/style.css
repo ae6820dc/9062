@@ -481,15 +481,18 @@ dialog p {
 :where([data-theme="classic"]) #close {
   float: right;
 }
-#settings-close,
-#settings-menu .arrow {
+#settings-close {
   float: inline-end;
 }
 #settings-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   width: 100%;
   text-align: start;
 }
-#settings-about-open {
+#settings-menu button + button {
   margin-top: 8px;
 }
 #settings-speed-page > div {
@@ -506,3 +509,7 @@ dialog p {
 }
 
 ::highlight(news-reading-fragment) { background-color: #ffd54f; color: #111; }
+
+.morse-reader { direction: ltr; }
+.morse-download { display:inline-block; padding:10px; margin:6px; color:inherit; }
+#settings-dialog { overflow-wrap: anywhere; }

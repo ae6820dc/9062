@@ -1,0 +1,30 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "alphabet.js",
+    "apple-touch-icon.png",
+    "config.js",
+    "dictionary-source.txt",
+    "encoder.js",
+    "icon-192.png",
+    "icon-512.png",
+    "lame-LICENSE.txt",
+    "lame-source.zip",
+    "lame.min.js",
+    "manifest-vi.webmanifest",
+    "morse.js",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css",
+    "vietnamese-dictionary-01.txt",
+    "vietnamese-dictionary-02.txt",
+    "vietnamese-dictionary-03.txt",
+    "vietnamese-dictionary-04.txt",
+    "vietnamese-dictionary-05.txt"
+  ],
+  null,
+  "009cf4ea2e4ef129",
+);

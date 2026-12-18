@@ -15,6 +15,7 @@ const newsConfig = {
     tracking: "1px",
   },
   keys: {
+    morseSettingsKey: "a9c5e1b847d2036f",
     storageKey: "e2a8c94f10b7635d",
     store: "a4e7d2196c8f305b",
     readingKey: "c7b2f891a60d4e35",
@@ -48,6 +49,12 @@ const newsConfig = {
   speechLang: "hu-HU",
   searchMode: "standard",
   ui: {
+    menuMorse: "Morse-beállítások",
+    speedMorse: "Sebesség",
+    hzMorse: "Hangfrekvencia",
+    volumeMorse: "Hangerő",
+    downloadMorse: "MP3 letöltése",
+    errorMorse: "Az MP3 készítése sikertelen.",
     subtitle: "Teljesen véletlen magyar szógenerátor • 100% kitalált szatíra",
     warning: "🤣 SZATÍRA:",
     notice: "Minden hír véletlenszerűen összeállított, kitalált történet. Nem valódi hírszolgáltatás.",

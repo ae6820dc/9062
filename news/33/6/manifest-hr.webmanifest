@@ -1,0 +1,18 @@
+{
+  "name": "Vijesti koje potresaju svijet",
+  "short_name": "Vijesti koje potresaju svijet",
+  "id": "/9062/news/33/6/index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f3f6",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

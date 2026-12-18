@@ -242,6 +242,7 @@ function generateStory() {
 
 async function generateBatch() {
   stopReading();
+  clearMorse();
   stories = Array.from({ length: batchSize }, generateStory);
   await writeRecord(storageKey, stories);
   saveVisualProgress();
@@ -319,22 +320,25 @@ autoScrollInput.onchange = () => {
   autoScroll = autoScrollInput.checked;
   try { localStorage.setItem(autoScrollKey, autoScroll ? "1" : "0"); } catch {}
 };
-document.querySelector("#settings-scroll-open").onclick = () => showSettingsPage("scroll");
-document.querySelector("#scroll-back").onclick = () => showSettingsPage();
+const settingsPages = {
+  menu: ui.settings,
+  speed: ui.speed,
+  morse: ui.menuMorse,
+  scroll: ui.autoScrollMenu,
+  about: ui.about,
+};
 function showSettingsPage(page = "menu") {
-  document.querySelector("#settings-scroll-page").hidden = page !== "scroll";
   document.querySelector("#settings-menu").hidden = page !== "menu";
-  document.querySelector("#settings-speed-page").hidden = page !== "speed";
-  document.querySelector("#settings-about-page").hidden = page !== "about";
-  document.querySelector("#settings-heading").textContent =
-    page === "scroll" ? ui.autoScrollMenu : page === "speed" ? ui.speed : page === "about" ? ui.about : ui.settings;
+  for (const section of settingsDialog.querySelectorAll("section"))
+    section.hidden = section.id !== "settings-" + page + "-page";
+  document.querySelector("#settings-heading").textContent = settingsPages[page];
 }
-document.querySelector("#settings-about-open").onclick = () =>
-  showSettingsPage("about");
-document.querySelector("#about-back").onclick = () => showSettingsPage();
-document.querySelector("#settings-speed-open").onclick = () =>
-  showSettingsPage("speed");
-document.querySelector("#settings-back").onclick = () => showSettingsPage();
+for (const name of ["speed", "morse", "scroll", "about"]) {
+  document.querySelector("#settings-" + name + "-open").onclick = () =>
+    showSettingsPage(name);
+  document.querySelector("#settings-" + name + "-page > button").onclick = () =>
+    showSettingsPage();
+}
 document.querySelector("#settings-open").onclick = () => {
   showSettingsPage();
   settingsDialog.showModal();
@@ -633,7 +637,6 @@ function normalizeSearch(text) {
 }
 document.querySelector("#close").onclick = () => detail.close();
 function openStory(index) {
-  stopMorse();
   stopVisual();
   const story = stories[index];
   if (classic) {
@@ -651,7 +654,8 @@ function openStory(index) {
   document.querySelector("#detail-body").textContent = story.body;
   detail.querySelector(".story-speaker")?.remove();
   detail.querySelector(".visual-reader")?.remove();
-  detail.querySelector('.morse-reader')?.remove();
+  detail.querySelector(".morse-reader")?.remove();
+  detail.querySelector(".morse-download")?.remove();
   document
     .querySelector(classic ? "#detail-title" : "#detail-body")
     .before(
@@ -663,12 +667,12 @@ function openStory(index) {
         story,
       ),
     );
+  refreshMorse();
   detail.showModal();
   readingState.opened(index);
 }
 
 function render() {
-  stopMorse();
   stopVisual();
   const query = normalizeSearch(classic ? search.value : search.value.trim());
   grid.replaceChildren();
@@ -704,6 +708,7 @@ function render() {
     article.append(art, content);
     grid.append(article);
   }
+  refreshMorse();
 }
 
 async function loadDictionary() {
