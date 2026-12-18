@@ -118,7 +118,7 @@ async function morseCover() {
   canvas.getContext("2d").drawImage(image, 0, 0, 512, 512);
   return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 }
-async function tagMorseMp3(audio, story, settings) {
+async function tagMorseMp3(audio, story, settings, startedAt) {
   const { programId, lang, ui } = newsConfig;
   const app = ui.appName.replace(/^🌪️\s*/u, "");
   const text = (id, value) => id3Frame(id, [new Uint8Array([1]), id3Unicode(value)]);
@@ -128,6 +128,13 @@ async function tagMorseMp3(audio, story, settings) {
   const frames = [
     text("TIT2", story.title), text("TPE1", programId),
     text("TALB", app), text("TCON", "Morse Code"), text("TLAN", "hun"),
+    text("TYER", new Date(startedAt).getFullYear()),
+    text("TDAT", String(new Date(startedAt).getDate()).padStart(2,"0") + String(new Date(startedAt).getMonth()+1).padStart(2,"0")),
+    text("TIME", String(new Date(startedAt).getHours()).padStart(2,"0") + String(new Date(startedAt).getMinutes()).padStart(2,"0")),
+    text("TENC", app + " 6.0 R1"), text("TSSE", "LAME MP3"),
+    text("TIT3", "Morse Edition"), custom("Generated UTC", new Date(startedAt).toISOString()),
+    custom("Unix timestamp ms", startedAt), custom("Build ID", document.querySelector('meta[name="news-build"]').content),
+    id3Frame("WOAS", [new TextEncoder().encode("https://ae6820dc.github.io/9062/news/1/6/")]),
     custom("Version", "6.0 R1"),
     custom("Language", lang),
     id3Frame("COMM", [new Uint8Array([1, 104, 117, 110]),
@@ -161,6 +168,7 @@ function morseButton(story) {
     if (encoding) return;
     let worker;
     const settings = { ...morseSettings };
+    const startedAt = Date.now();
     function finish(error) {
       worker?.terminate();
       encoding = null;
@@ -186,16 +194,8 @@ function morseButton(story) {
         }
         try {
           if (!(data instanceof Blob) || !data.size) throw Error("Empty MP3");
-          const name = Array.from(
-            story.title
-              .replace(/[\\/:*?"<>|\x00-\x1f\u202a-\u202e\u2066-\u2069]/g, "_")
-              .trim(),
-          )
-            .slice(0, 60)
-            .join("")
-            .replace(/[. ]+$/, "")
-            .replace(/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i, "_$&");
-          const tagged = await tagMorseMp3(data, story, settings);
+          const name = String(startedAt);
+          const tagged = await tagMorseMp3(data, story, settings, startedAt);
           if (worker !== encoding?.worker) return;
           const url = URL.createObjectURL(tagged);
           if (download) URL.revokeObjectURL(download.url);
