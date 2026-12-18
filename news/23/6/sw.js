@@ -19,5 +19,5 @@ configureNewsWorker(
     "uk-dictionary.txt"
   ],
   null,
-  "4c68fc19cdc3bca2",
+  "eda66af17829dc4b",
 );

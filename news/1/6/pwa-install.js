@@ -45,24 +45,32 @@ installButton.addEventListener('click', async () => {
 updateInstallButton();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(error => {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(error => {
     console.warn('News service worker registration failed', error);
   });
 }
 
- 
+
 // Compare the loaded HTML build with the network copy, bypassing the worker.
 const loadedBuild = document.querySelector('meta[name="news-build"]').content;
 const buildStatus = document.querySelector('#news-build-status');
 const buildReload = document.querySelector('#news-build-reload');
 const buildCheck = document.querySelector('#news-build-check');
 const buildKey = 'f7a20d8c419e635b';
+const messages = {
+  "current": "A legfrissebb kiadás fut.",
+  "available": "Új kiadás érhető el",
+  "failed": "A frissítés nem ellenőrizhető.",
+  "updated": "Az alkalmazás sikeresen frissült.",
+  "busy": "Az MP3-generálás még folyamatban van.",
+  "save": "Frissítés előtt mentsd le az MP3-at. Folytatod?"
+};
 try {
   const previous = localStorage.getItem(buildKey);
   if (previous && previous !== loadedBuild) {
     const notice = document.createElement('div');
     notice.setAttribute('role', 'status');
-    notice.textContent = 'Az alkalmazás sikeresen frissült. Build: ' + loadedBuild;
+    notice.textContent = messages.updated + ' · ' + loadedBuild;
     notice.style.cssText = 'position:fixed;bottom:16px;left:16px;right:16px;z-index:9999;background:#183c32;color:white;padding:12px;border-radius:8px';
     document.body.append(notice);
     setTimeout(() => notice.remove(), 8000);
@@ -70,50 +78,86 @@ try {
   localStorage.setItem(buildKey, loadedBuild);
 } catch {}
 let checkingBuild = false;
+let availableBuild;
+
 async function checkNewsBuild() {
-  if (checkingBuild) return;
+  if (checkingBuild || buildReload.disabled) return;
   checkingBuild = true;
   buildCheck.disabled = true;
   buildReload.hidden = true;
-  buildStatus.textContent = 'Frissítés ellenőrzése…';
+  buildStatus.textContent = buildCheck.textContent + '…';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
   try {
     const url = new URL('./index.html', location.href);
     url.searchParams.set('build-check', Date.now());
-    const response = await fetch(url, {cache:'no-store'});
-    if (!response.ok) throw Error('HTTP ' + response.status);
+    const response = await fetch(url, {cache: 'no-store', signal: controller.signal});
+    if (!response.ok || response.redirected) throw Error('Invalid response');
     const html = new DOMParser().parseFromString(await response.text(), 'text/html');
     const remote = html.querySelector('meta[name="news-build"]')?.content;
     if (!remote || !/^[a-f0-9]{16,}$/i.test(remote)) throw Error('Missing build');
-    if (remote === loadedBuild) {
-      buildStatus.textContent = 'A legfrissebb kiadás fut.';
-    } else {
-      buildStatus.textContent = 'Új kiadás érhető el: ' + remote;
-      buildReload.hidden = false;
-      const registration = await navigator.serviceWorker?.getRegistration();
-      await registration?.update();
-    }
+    availableBuild = remote;
+    buildStatus.textContent = remote === loadedBuild ? messages.current : messages.available + ' · ' + remote;
+    buildReload.hidden = remote === loadedBuild;
   } catch {
-    buildStatus.textContent = 'A frissítés nem ellenőrizhető. A betöltött Build ID változatlan.';
+    buildStatus.textContent = messages.failed;
   } finally {
+    clearTimeout(timer);
     checkingBuild = false;
     buildCheck.disabled = false;
   }
 }
+
+// An installed worker can change while this document stays open.
+function activeRevision() {
+  return new Promise(resolve => {
+    const channel = new MessageChannel();
+    function finish(value) {
+      clearTimeout(timer);
+      channel.port1.close();
+      resolve(value);
+    }
+    const timer = setTimeout(() => finish(null), 500);
+    channel.port1.onmessage = event => finish(event.data);
+    navigator.serviceWorker.controller?.postMessage('news-build', [channel.port2]);
+  });
+}
+
 buildCheck.onclick = checkNewsBuild;
 buildReload.onclick = async () => {
-  if (typeof encoding !== 'undefined' && encoding) {
-    alert('Az MP3-generálás még folyamatban van.');
-    return;
+  if (encoding) return alert(messages.busy);
+  buildReload.disabled = buildCheck.disabled = true;
+  buildStatus.textContent = buildReload.textContent + '…';
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration();
+    if (registration && registration.scope === new URL('./', location.href).href) {
+      await registration.update();
+      const deadline = Date.now() + 15000;
+      while (await activeRevision() !== availableBuild) {
+        if (Date.now() >= deadline) throw Error('Worker not ready');
+        await new Promise(resolve => setTimeout(resolve, 150));
+      }
+    }
+    buildStatus.textContent = messages.available + ' · ' + availableBuild;
+    if (encoding) return alert(messages.busy);
+    if (download && !confirm(messages.save)) return;
+    if (navigator.serviceWorker?.controller && registration?.scope === new URL('./', location.href).href) {
+      location.reload();
+    } else {
+      const url = new URL(location.href);
+      url.searchParams.set('build', availableBuild);
+      location.replace(url);
+    }
+  } catch {
+    buildStatus.textContent = messages.failed;
+  } finally {
+    buildReload.disabled = buildCheck.disabled = false;
   }
-  if (typeof download !== 'undefined' && download && !confirm('A frissítés előtt mentsd le az elkészült MP3-at. Folytatod?')) return;
-  const registration = await navigator.serviceWorker?.getRegistration();
-  if (registration?.installing || registration?.waiting) {
-    buildStatus.textContent = 'A frissítés telepítése folyamatban van. Próbáld újra később.';
-    return;
-  }
-  location.reload();
 };
 checkNewsBuild();
+window.addEventListener('pageshow', event => {
+  if (event.persisted) checkNewsBuild();
+});
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) checkNewsBuild();
 });

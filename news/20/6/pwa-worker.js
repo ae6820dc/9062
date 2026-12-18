@@ -1,6 +1,6 @@
 'use strict';
 
-function configureNewsWorker(files, legacyCache, revision = '3') {
+function configureNewsWorker(files, legacyCache, revision) {
   const scope = new URL(self.registration.scope);
   const prefix = '9062-news-pwa:' + scope.pathname + ':';
   const cacheName = prefix + revision;
@@ -12,6 +12,11 @@ function configureNewsWorker(files, legacyCache, revision = '3') {
       const cache = await caches.open(cacheName);
       const requests = [index, ...assets].map(url => new Request(url, { cache: 'reload' }));
       await cache.addAll(requests);
+      const html = await (await cache.match(index)).text();
+      if (!html.includes(`<meta name="news-build" content="${revision}"`)) {
+        await caches.delete(cacheName);
+        throw Error('Incomplete news deployment');
+      }
       await self.skipWaiting();
     })());
   });
@@ -25,10 +30,15 @@ function configureNewsWorker(files, legacyCache, revision = '3') {
     })());
   });
 
+  self.addEventListener('message', event => {
+    if (event.data === 'news-build') event.ports[0]?.postMessage(revision);
+  });
+
   self.addEventListener('fetch', event => {
     const request = event.request;
     if (request.method !== 'GET') return;
     const url = new URL(request.url);
+    if (url.searchParams.has('build-check')) return;
     const canonical = url.origin + url.pathname;
     const page = request.mode === 'navigate' && (canonical === scope.href || canonical === index);
     if (!page && !assets.has(canonical)) return;

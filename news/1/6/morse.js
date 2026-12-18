@@ -120,6 +120,7 @@ async function morseCover() {
 }
 async function tagMorseMp3(audio, story, settings, startedAt) {
   const { programId, lang, ui } = newsConfig;
+  const language = "hun";
   const app = ui.appName.replace(/^🌪️\s*/u, "");
   const text = (id, value) => id3Frame(id, [new Uint8Array([1]), id3Unicode(value)]);
   const custom = (name, value) => id3Frame("TXXX", [
@@ -127,7 +128,7 @@ async function tagMorseMp3(audio, story, settings, startedAt) {
   ]);
   const frames = [
     text("TIT2", story.title), text("TPE1", programId),
-    text("TALB", app), text("TCON", "Morse Code"), text("TLAN", "hun"),
+    text("TALB", app), text("TCON", "Morse Code"), text("TLAN", language),
     text("TYER", new Date(startedAt).getFullYear()),
     text("TDAT", String(new Date(startedAt).getDate()).padStart(2,"0") + String(new Date(startedAt).getMonth()+1).padStart(2,"0")),
     text("TIME", String(new Date(startedAt).getHours()).padStart(2,"0") + String(new Date(startedAt).getMinutes()).padStart(2,"0")),
@@ -136,8 +137,8 @@ async function tagMorseMp3(audio, story, settings, startedAt) {
     custom("Unix timestamp ms", startedAt), custom("Build ID", document.querySelector('meta[name="news-build"]').content),
     id3Frame("WOAS", [new TextEncoder().encode("https://ae6820dc.github.io/9062/news/1/6/")]),
     custom("Version", "6.0 R1"),
-    custom("Language", lang),
-    id3Frame("COMM", [new Uint8Array([1, 104, 117, 110]),
+    custom("Language", lang), custom("Language name", ui.language),
+    id3Frame("COMM", [new Uint8Array([1]), new TextEncoder().encode(language),
       id3Unicode(""), new Uint8Array(2),
       id3Unicode(settings.speed + " WPM · " + settings.hz + " Hz · " + settings.volume + "%")])
   ];
@@ -199,7 +200,7 @@ function morseButton(story) {
           if (worker !== encoding?.worker) return;
           const url = URL.createObjectURL(tagged);
           if (download) URL.revokeObjectURL(download.url);
-          download = { story, url, name: (name || "Morse") + ".mp3" };
+          download = { story, url, name: name + ".mp3" };
           finish();
         } catch (error) {
           finish(error);

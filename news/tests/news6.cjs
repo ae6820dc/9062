@@ -30,13 +30,24 @@ for (const n of fs.readdirSync(".").filter((x) => /^\d+$/.test(x))) {
       ";({alphabet,codesFor,wordsFor})",
     context,
   );
+  const html = read("index.html");
+  const build = html.match(/name="news-build" content="([a-f0-9]+)"/)?.[1];
+  const key = read("pwa-install.js").match(/const buildKey = '([a-f0-9]+)'/)?.[1];
+  assert(html.includes('id="news-build-id">' + build + '</b>'));
+  assert(read("sw.js").includes('"' + build + '"'));
+  for (const [, revision] of html.matchAll(/\?core=([^"]+)/g))
+    assert.equal(revision, build);
+  for (const id of [build, key]) {
+    assert.match(id, /^[a-f0-9]{16,}$/);
+    assert(!ids.has(id) && !legacy.has(id), id);
+    ids.add(id);
+  }
   for (const id of [cfg.programId, ...Object.values(cfg.keys)]) {
     assert.match(id, /^[a-f0-9]{16}$/);
     assert(!ids.has(id) && !legacy.has(id), id);
     ids.add(id);
   }
   assert(read("readme.html").includes(cfg.programId));
-  const html = read("index.html");
   for (const [, name] of html.matchAll(/data-(?:label|accessible)="(.*?)"/g))
     assert(cfg.ui[name], n + name);
   for (const [, name] of html.matchAll(/(?:href|src)="\.\/([^"?]+)/g))
