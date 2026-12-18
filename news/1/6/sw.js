@@ -20,5 +20,5 @@ configureNewsWorker(
     "style.css"
   ],
   "vilagrengeto-news-1-6-morse",
-  "8e42c7b1a96f305d",
+  "b6e319f4a827c05d",
 );
