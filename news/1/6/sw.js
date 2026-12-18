@@ -7,7 +7,7 @@ configureNewsWorker(
     "manifest-v2.webmanifest",
     "manifest.webmanifest",
     "news.js",
-    "morse.js?core=20261218mp3fix1",
+    "morse.js?core=20261218mp3fix2",
     "lame.min.js",
     "pwa-install.js",
     "pwa-worker.js",
@@ -16,5 +16,5 @@ configureNewsWorker(
     "style.css",
   ],
   "vilagrengeto-news-1-6-morse",
-  "core-20261217-6-r1-mp3fix1",
+  "core-20261217-6-r1-mp3fix2",
 );
