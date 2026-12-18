@@ -93,6 +93,64 @@ window.addEventListener("pagehide", (event) => {
   if (!event.persisted) clearMorse();
 });
 
+// ID3v2.3: prepend metadata without copying or re-encoding the audio.
+function id3Unicode(value) {
+  const s = String(value).replace(/\0/g, "");
+  const bytes = new Uint8Array(2 + s.length * 2);
+  bytes.set([255, 254]);
+  const view = new DataView(bytes.buffer);
+  for (let i = 0; i < s.length; i++) view.setUint16(2 + i * 2, s.charCodeAt(i), true);
+  return bytes;
+}
+function id3Frame(id, parts) {
+  const body = new Blob(parts);
+  const header = new Uint8Array(10);
+  header.set(new TextEncoder().encode(id));
+  new DataView(header.buffer).setUint32(4, body.size);
+  return new Blob([header, body]);
+}
+async function morseCover() {
+  const image = new Image();
+  image.src = "./icon.svg";
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  canvas.getContext("2d").drawImage(image, 0, 0, 512, 512);
+  return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+}
+async function tagMorseMp3(audio, story, settings) {
+  const { programId, lang, ui } = newsConfig;
+  const app = ui.appName.replace(/^🌪️\s*/u, "");
+  const text = (id, value) => id3Frame(id, [new Uint8Array([1]), id3Unicode(value)]);
+  const custom = (name, value) => id3Frame("TXXX", [
+    new Uint8Array([1]), id3Unicode(name), new Uint8Array(2), id3Unicode(value)
+  ]);
+  const frames = [
+    text("TIT2", story.title), text("TPE1", programId),
+    text("TALB", app), text("TCON", "Morse Code"), text("TLAN", "hun"),
+    custom("Program ID", programId), custom("Version", "6.0 R1"),
+    custom("Language", lang),
+    id3Frame("COMM", [new Uint8Array([1, 104, 117, 110]),
+      id3Unicode(""), new Uint8Array(2),
+      id3Unicode(settings.speed + " WPM · " + settings.hz + " Hz · " + settings.volume + "%")])
+  ];
+  try {
+    const cover = await morseCover();
+    if (cover?.size) frames.push(id3Frame("APIC", [
+      new Uint8Array([0]), new TextEncoder().encode("image/png"),
+      new Uint8Array([0, 3, 0]), cover
+    ]));
+  } catch (error) {
+    console.warn("MP3 cover unavailable", error);
+  }
+  const tag = new Blob(frames);
+  const n = tag.size;
+  if (n >= 0x10000000) throw Error("ID3 tag too large");
+  const header = new Uint8Array([73, 68, 51, 3, 0, 0,
+    (n >>> 21) & 127, (n >>> 14) & 127, (n >>> 7) & 127, n & 127]);
+  return new Blob([header, tag, audio], { type: "audio/mpeg" });
+}
+
 function morseButton(story) {
   const button = document.createElement("button");
   button.type = "button";
@@ -102,6 +160,7 @@ function morseButton(story) {
   button.onclick = () => {
     if (encoding) return;
     let worker;
+    const settings = { ...morseSettings };
     function finish(error) {
       worker?.terminate();
       encoding = null;
@@ -116,7 +175,7 @@ function morseButton(story) {
       encoding = { story, worker, percent: 0 };
       refreshMorse();
       worker.onerror = worker.onmessageerror = finish;
-      worker.onmessage = ({ data }) => {
+      worker.onmessage = async ({ data }) => {
         if (worker !== encoding?.worker) return;
         if (typeof data === "number") {
           encoding.percent = data;
@@ -136,7 +195,9 @@ function morseButton(story) {
             .join("")
             .replace(/[. ]+$/, "")
             .replace(/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i, "_$&");
-          const url = URL.createObjectURL(data);
+          const tagged = await tagMorseMp3(data, story, settings);
+          if (worker !== encoding?.worker) return;
+          const url = URL.createObjectURL(tagged);
           if (download) URL.revokeObjectURL(download.url);
           download = { story, url, name: (name || "Morse") + ".mp3" };
           finish();
@@ -144,7 +205,7 @@ function morseButton(story) {
           finish(error);
         }
       };
-      worker.postMessage({ story, settings: { ...morseSettings } });
+      worker.postMessage({ story, settings });
     } catch (error) {
       finish(error);
     }
