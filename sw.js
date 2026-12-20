@@ -1,1 +1,34 @@
-const CACHE="b425ee88ad373c32";self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./index.html","./manifest.webmanifest","./pwa-icon-192.png","./pwa-icon-512.png"])).then(()=>self.skipWaiting())));self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin||!u.pathname.startsWith("/9062/"))return;if(e.request.mode==="navigate"&&(u.pathname==="/9062/"||u.pathname==="/9062/index.html"))e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put("./index.html",copy)))}return r}).catch(()=>caches.match("./index.html")));});
+const root = new URL("./", self.location.href);
+const home = new URL("index.html", root).href;
+const cacheName = "b425ee88ad373c32";
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.add(new Request(home, { cache: "reload" }));
+    await self.skipWaiting();
+  })());
+});
+
+// Leave nested applications and their assets entirely to the browser.
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET" || request.mode !== "navigate") return;
+  const url = new URL(request.url);
+  url.search = "";
+  url.hash = "";
+  if (url.href !== root.href && url.href !== home) return;
+
+  const response = fetch(request, { cache: "no-cache" });
+  event.waitUntil(response.then(async result => {
+    if (result.ok && !result.redirected && !new URL(request.url).search) {
+      const copy = result.clone();
+      const cache = await caches.open(cacheName);
+      await cache.put(home, copy);
+    }
+  }).catch(() => {}));
+  event.respondWith(response.catch(async () => {
+    const cache = await caches.open(cacheName);
+    return (await cache.match(home)) || Response.error();
+  }));
+});
