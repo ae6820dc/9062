@@ -13,7 +13,7 @@
     .list{display:grid;gap:8px} .item{display:block;background:#1f2937;color:#f3f4f6;text-decoration:none;cursor:pointer}
     .item:hover{background:#374151} .folder{font-weight:700}
   </style>
-</head>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#111827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="9062"><link rel="apple-touch-icon" href="./pwa-icon-192.png"></head>
 <body>
   <div class="wrap">
     <h1>📦 Repository</h1>
@@ -55,5 +55,5 @@
     function goBack(){ current.pop(); render(); }
     render();
   </script>
-</body>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(console.error);</script></body>
 </html>
