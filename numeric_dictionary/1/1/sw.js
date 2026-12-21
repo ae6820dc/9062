@@ -1,4 +1,5 @@
-const cacheId = "7d06020d3c6c245d6b78979c6d6949e9";
+const cacheId = "c4f831a9e7620db58a91f4c6e037bd25";
+const retiredCacheId = "7d06020d3c6c245d6b78979c6d6949e9";
 const lastCacheId = "5e4f5d675fbb01e6ff4a4ddadb86fbfc";
 const previousCacheId = "9bd69d0ac38b26dbcf087f79d39a1806";
 const urls = [
@@ -35,6 +36,7 @@ self.addEventListener("activate", (e) =>
       self.clients.claim(),
       caches.delete(previousCacheId),
       caches.delete(lastCacheId),
+      caches.delete(retiredCacheId),
     ]),
   ),
 );
@@ -43,6 +45,10 @@ self.addEventListener("fetch", (e) => {
   u.hash = "";
   u.search = "";
   if (u.href === self.registration.scope) u.pathname += "index.html";
+  if (e.request.method === "GET" && urls.includes(u.href) && u.pathname.endsWith(".webmanifest")) {
+    e.respondWith(fetch(e.request, { cache: "no-cache" }).then((r) => { if (!r.ok) throw Error("Manifest unavailable"); return r; }).catch(() => caches.open(cacheId).then((c) => c.match(u.href))));
+    return;
+  }
   if (e.request.method === "GET" && urls.includes(u.href))
     e.respondWith(
       caches
