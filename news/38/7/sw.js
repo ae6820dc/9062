@@ -22,5 +22,5 @@ configureNewsWorker(
     "ta-dictionary.txt"
   ],
   null,
-  "41851abbdec68a92",
+  "8c30628fc46f0c0a",
 );

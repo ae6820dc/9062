@@ -61,11 +61,11 @@ const pick = (items) => items[Math.floor(Math.random() * items.length)];
 
 let words = [];
 let stories = [];
+const parseBatchCount = (value) =>
+  typeof value === "string" && /^\d+$/.test(value) ? BigInt(value) : 0n;
 let mainCount = 0n;
 try {
-  const savedCount = localStorage.getItem(batchCountKey);
-  if (savedCount && /^\d+$/.test(savedCount))
-    mainCount = BigInt(savedCount);
+  mainCount = parseBatchCount(localStorage.getItem(batchCountKey));
 } catch {}
 const readingState = setupNewsReadingState({
   storageKey: readingKey,
@@ -252,13 +252,43 @@ async function generateBatch() {
 function showLastDigits() {
   batchCounter.scrollLeft = batchCounter.scrollWidth;
 }
-function incrementCounter() {
-  mainCount += 1n;
+async function writeBatchCount(count) {
+  const db = await openNewsDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, "readwrite");
+    const records = tx.objectStore(store);
+    const previous = records.get(batchCountKey);
+    previous.onsuccess = () => {
+      if (count > parseBatchCount(previous.result))
+        records.put(count.toString(), batchCountKey);
+    };
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+async function restoreBatchCount() {
   try {
-    localStorage.setItem(batchCountKey, mainCount.toString());
-  } catch (error) {
-    storageError(error);
+    const stored = parseBatchCount(await readRecord(batchCountKey));
+    if (stored > mainCount) mainCount = stored;
+    else if (mainCount > stored) await writeBatchCount(mainCount);
+  } catch {
+    // Keep the existing local count if the database is temporarily unavailable.
   }
+  showBatchCount();
+}
+
+function incrementCounter() {
+  const count = ++mainCount;
+  let savedLocally = false;
+  try {
+    localStorage.setItem(batchCountKey, count.toString());
+    savedLocally = true;
+  } catch {}
+  writeBatchCount(count).catch(error => {
+    if (!savedLocally) storageError(error);
+  });
   showBatchCount();
 }
 
@@ -785,7 +815,10 @@ newButton.disabled = true;
 (async () => {
   try {
     // Never replace an existing IndexedDB batch during legacy import.
-    const stored = await readRecord(storageKey);
+    const [stored] = await Promise.all([
+      readRecord(storageKey),
+      restoreBatchCount(),
+    ]);
     stories =
       Array.isArray(stored) && stored.length ? stored : restoreStories();
     if (stories.length) {

@@ -26,5 +26,5 @@ configureNewsWorker(
     "vietnamese-dictionary-05.txt"
   ],
   null,
-  "7fb712c9df91125d",
+  "3af4fa694cc44661",
 );
