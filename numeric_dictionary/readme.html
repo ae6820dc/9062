@@ -13,6 +13,10 @@
     a {
       color: #006d65;
     }
+    table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
+    th,td { padding:.45rem; text-align:right; white-space:nowrap; border-bottom:1px solid #d5e0e9 }
+    th:first-child { text-align:left }
+    thead,tbody tr:nth-child(even) { background:#edf5fa }
     pre {
       overflow: auto;
       background: #edf5fa;
@@ -20,6 +24,66 @@
     }
   </style>
   <h1>Numeric Dictionary</h1>
+<!-- coverage -->
+<p>A központi adatbázis 162564 egyedi fogalmat tartalmaz. Ebből 7832 új.</p><div style="overflow:auto"><table><thead><tr><th>Szótár</th><th>Magyar</th><th>Célnyelv</th><th>Szópár</th><th>Fogalom</th><th>Új</th></tr></thead><tbody>
+<tr><th><a href="1/1/index.html">Magyar–angol</a></th><td>61 259</td><td>38 430</td><td>141 067</td><td>141 067</td><td>0</td></tr>
+<tr><th><a href="2/1/index.html">Magyar–német</a></th><td>30 772</td><td>25 603</td><td>47 301</td><td>29 177</td><td>0</td></tr>
+<tr><th><a href="3/1/index.html">Magyar–francia</a></th><td>29 112</td><td>27 386</td><td>49 164</td><td>24 609</td><td>5 058</td></tr>
+<tr><th><a href="4/1/index.html">Magyar–spanyol</a></th><td>28 146</td><td>33 292</td><td>61 635</td><td>23 607</td><td>4 677</td></tr>
+<tr><th><a href="5/1/index.html">Magyar–olasz</a></th><td>24 275</td><td>23 644</td><td>43 262</td><td>20 238</td><td>3 716</td></tr>
+<tr><th><a href="6/1/index.html">Magyar–orosz</a></th><td>28 081</td><td>31 268</td><td>58 837</td><td>23 949</td><td>4 691</td></tr>
+<tr><th><a href="7/1/index.html">Magyar–japán</a></th><td>19 868</td><td>21 774</td><td>34 138</td><td>16 411</td><td>2 637</td></tr>
+<tr><th><a href="8/1/index.html">Magyar–latin</a></th><td>9 493</td><td>9 187</td><td>15 529</td><td>7 630</td><td>886</td></tr>
+<tr><th><a href="9/1/index.html">Magyar–arab</a></th><td>13 161</td><td>13 184</td><td>21 140</td><td>10 638</td><td>1 311</td></tr>
+<tr><th><a href="10/1/index.html">Magyar–kínai</a></th><td>22 528</td><td>40 532</td><td>66 189</td><td>18 474</td><td>3 329</td></tr></tbody></table></div>
+<!-- end -->
+  <h2>4. adatkiadás</h2>
+  <p>A táblázat a szótárban megjelenő különböző magyar és idegen nyelvű
+  címszavakat, kifejezéseket és szópárokat számolja. A ragozott keresési
+  alakok nem növelik a számukat. A kínai hagyományos és egyszerűsített
+  írásmód külön alak. Az „Új” oszlop a most felvett fogalmak közül az
+  adott szótárban elérhetőket mutatja. Az oszlop nem összegezhető.</p>
+  <p>Az <a href="registry.csv">azonosítónapló</a> első 154 732 sora
+  változatlan. Az új sorok 154 733-tól indulnak. A
+  <a href="concepts.json">központi állomány</a> és a
+  <a href="concepts.csv">CSV</a> megtartja az öt korábbi mezőt.
+  A <a href="translations.json">nyolc új nyelv közös fordítási táblájában</a>
+  az entries kulcsa a fogalom száma. Az érték a szófaj vagy ellenőrzési jel,
+  a jelentés, a magyar alakok és a nyelvkódonkénti fordítások listája.
+  Azonos jelentéshez minden nyelven ugyanaz a szám tartozik.
+  A vár épületként 10, igeként 11. A számláló az aktuális sorszámot
+  és az elérhető fogalmak számát mutatja. A hiányzó számokat a léptetés átugorja.</p>
+  <h2>Források és licencek</h2>
+  <p>A nyolc új szótár forrása az
+  <a href="https://en.wiktionary.org/">angol Wiktionary közreműködőinek</a>
+  munkája a <a href="https://kaikki.org/dictionary/English/">Kaikki.org</a>
+  Wiktextract-kivonatából. A kiválasztott, normalizált és jelentés szerint
+  összekapcsolt fordítások és a <a href="reviewed-multi.csv">kézzel összeállított
+  első 25 megfeleltetés</a> licence
+  <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+  Az eredeti szócikk az angol címszó alapján kereshető vissza.
+  A magyar–angol FreeDict és News források részletei alább, a
+  <a href="2/1/readme.html">magyar–német útmutatóban</a> a Magyar Ispell,
+  igerman98 és Wiktionary engedélyei találhatók.</p>
+  <p>A feldolgozás azonos angol címszó, szófaj és jelentésleírás alapján
+  kapcsolta össze a magyar és célnyelvi alakokat. Több lehetséges jelentés
+  vagy azonosító esetén a jelöltek külön kerültek a
+  <a href="review.json">9 909 ellenőrzendő csoportba</a>.
+  A sorrend az angol szó, szófaj, jelentés, magyar változatok,
+  lehetséges azonosítók és fordítások. Ezekből automatikusan nem
+  készült szópár. A szűrés után is maradhat forráshiba vagy ritka szóhasználat.
+  A latin hosszúságjelek, az orosz hangsúlyjelek és az arab magánhangzójelek
+  kereséskor elhagyhatók.</p>
+  <h2>Újraépítés és ellenőrzés</h2>
+  <p>A multilingual.py egyszeri migráció a 3. kiadásból. A bemenet a
+  kaikki.org-dictionary-English.jsonl fájl, SHA-256 lenyomata a translations.json
+  része. A kiadott adatokból a <code>python export_languages.py</code>
+  újraépíti az új szótárakat és a táblázatot. A <code>python test_data.py</code>
+  az adatokat, a <code>python test_languages.py</code> Playwright és Chromium
+  segítségével a tíz alkalmazást ellenőrzi. Az első online megnyitás után
+  várd meg az „Offline szótár mentve” üzenetet. A korábbi angol és német
+  mentések olvashatók maradnak, az új mentések saját 16 jegyű kulcsot kapnak.</p>
+
   <p>
     <a href="1/1/index.html">Szótár megnyitása</a> ·
     <a href="1/readme.html">Magyar–angol</a> ·
@@ -147,7 +211,7 @@ python3 test_data.py HEAD</pre>
     Az offline pairs.json az első két nyelvi oszlopot tartalmazza, a tömbindex
     az ID mínusz egy. A hu.json és en.json rendezett [kulcs, ID-lista] sorokból
     áll. A worker a nyelvi indexeket azonos algoritmussal kezeli. Kiadáskor az
-    sw.js cacheId értékét új véletlen 32 jegyű hexadecimális számra kell
+    release.js cacheId értékét új véletlen 16 jegyű hexadecimális számra kell
     cserélni. Korábbi gyorsítótárból kizárólag saját, ismert azonosítójú példány
     törölhető.
   </p>

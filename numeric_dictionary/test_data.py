@@ -97,3 +97,46 @@ assert all(
     for d in ds
 )
 print("German anchors, coverage, forms, indexes and exports OK")
+
+# All releases share the same namespace. The original two exports stay frozen.
+import re
+from export_languages import norm, targets
+
+entries = read("translations.json")["entries"]
+tokens = set()
+for n, lang in enumerate(["en", "de", *targets], 1):
+    folder = Path(f"{n}/1")
+    for filename, pattern in [
+        ("index.html", r"<code>([0-9a-f]{16})</code>"),
+        ("app.js", r'key = "([0-9a-f]{16})"'),
+        ("release.js", r'cacheId = "([0-9a-f]{16})"'),
+    ]:
+        token = re.search(pattern, (folder / filename).read_text()).group(1)
+        assert token not in tokens
+        tokens.add(token)
+    manifest = read(folder / "manifest-v2.webmanifest")
+    assert manifest["id"] == f"/9062/numeric_dictionary/{n}/1/index.html"
+    if n < 3:
+        continue
+    export = read(folder / "pairs.json")
+    assert len(set(map(tuple, export))) == len(export)
+    assert export == [
+        [i, h, word]
+        for i in sorted(map(int, entries))
+        for h in entries[str(i)][2]
+        for word in entries[str(i)][3].get(lang, [])
+    ]
+    for i, h, word in export:
+        assert rows[i - 1][0] == i and rows[i - 1][1] in entries[str(i)][2]
+    for col, code in enumerate(["hu", lang], 1):
+        packed = read(folder / (code + ".json"))
+        assert packed == sorted(packed, key=lambda w: w.encode("utf-16be"))
+        seen = []
+        for record in packed:
+            key, offsets = record.split("\t")
+            for offset in map(int, offsets.split(",")):
+                assert norm(export[offset][col], code) == key
+                seen.append(offset)
+        assert sorted(seen) == list(range(len(export)))
+assert all(str(i) in entries for i in range(154733, len(rows) + 1))
+print("Multilingual anchors, exports, IDs and indexes OK")

@@ -1,10 +1,13 @@
 const $ = (s) => document.querySelector(s),
-  key = "e21cab6d9e2acda9b4976896c2957fde";
+  key = "91b516ac3c8e06d9",
+  legacy = "e21cab6d9e2acda9b4976896c2957fde";
 const state = { id: 1, rate: 1, search: 0, random: 0 };
+let localState;
 try {
-  Object.assign(state, JSON.parse(localStorage.getItem(key)));
+  localState = localStorage.getItem(key);
+  Object.assign(state, JSON.parse(localState ?? (legacy ? localStorage.getItem(legacy) : null)));
 } catch {}
-// Keep the existing localStorage key; use IndexedDB only when saving there fails.
+// Legacy keys are read only. Keep the IndexedDB fallback for blocked localStorage.
 let useBackup = false, writeVersion = 0;
 const backupDb = new Promise((resolve, reject) => {
   const request = indexedDB.open("a072ad219e48b564", 1);
@@ -41,6 +44,8 @@ async function backupTransaction(mode, action) {
   });
 }
 const stateReady = backupTransaction("readonly", (store) => store.get(key))
+  .then(saved => saved ?? (legacy && !localState
+    ? backupTransaction("readonly", store => store.get(legacy)) : null))
   .then((saved) => {
     if (saved && typeof saved === "object") {
       Object.assign(state, saved);
@@ -69,11 +74,7 @@ function save() {
     if (version === writeVersion) notice("A mentés nem érhető el.");
   });
 }
-const flags = [
-  "<b>#</b>",
-  '<path fill="#ce2939" d="M0 0h30v6H0z"/><path fill="#477050" d="M0 12h30v6H0z"/>',
-  '<path fill="black" d="M0 0h30v6H0z"/><path fill="#d00" d="M0 6h30v6H0z"/><path fill="#ffce00" d="M0 12h30v6H0z"/>',
-];
+const flags = ["", "HUN", "DEU"];
 const icon = (d) =>
   '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' +
   d +
@@ -84,11 +85,7 @@ const fields = ["Azonosító", "Magyar", "Német"].map((label, i) => {
     '<div><label for="q' +
     i +
     '">' +
-    (i
-      ? '<svg width="30" height="18" style="background:white;border-radius:3px" aria-hidden="true">' +
-        flags[i] +
-        "</svg>"
-      : flags[0]) +
+    (i ? "<b>" + flags[i] + "</b> " : "") +
     label +
     "</label>" +
     (i
@@ -109,6 +106,8 @@ const fields = ["Azonosító", "Magyar", "Német"].map((label, i) => {
     '">';
   $(".cards").append(el);
   const input = el.querySelector("input");
+  input.lang = i === 2 ? "de-DE" : "hu";
+  input.dir = input.lang.startsWith("ar") ? "rtl" : "ltr";
   if (i)
     el.querySelector("button").onclick = () =>
       speak(input.value, i === 1 ? "hu-HU" : "de-DE");
@@ -163,7 +162,13 @@ const worker = new Worker("worker.js");
 const nav = [...document.querySelectorAll("nav button")];
 nav.forEach((b) => (b.disabled = true));
 function query(col, value, manual = false) {
-  const q = String(value).trim().normalize("NFC").toLowerCase();
+  let q = String(value).trim().normalize("NFC").toLowerCase();
+  if (col === 2 && fields[2].lang.startsWith("ar"))
+    q = q.replace(/[\u064B-\u065F\u0670\u0640]/g, "");
+  if (col === 2 && fields[2].lang.startsWith("ru"))
+    q = q.replace(/\u0301/g, "");
+  if (col === 2 && fields[2].lang === "la")
+    q = q.replace(/[āēīōūȳ]/g, c => "aeiouy"["āēīōūȳ".indexOf(c)]);
   seq++;
   clearTimeout(timer);
   results.replaceChildren();
@@ -199,7 +204,7 @@ function choose(row, active = -1) {
     f.title = String(row[i]);
   });
   $("#copyAll").disabled = false;
-  notice(fmt(row[0]) + " / " + fmt(ids.length));
+  notice(fmt(ids.indexOf(row[0]) + 1) + " / " + fmt(ids.length));
   save();
 }
 worker.onerror = () => {
@@ -240,7 +245,7 @@ worker.onmessage = async ({ data: d }) => {
     results.append(heading);
     for (const row of d.rows) {
       const b = document.createElement("button");
-      b.textContent = row.join("  ·  ");
+      b.textContent = row.map(v => "\u2068" + v + "\u2069").join("  ·  ");
       b.onclick = () => {
         choose(row);
         results.replaceChildren();

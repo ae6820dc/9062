@@ -3,7 +3,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#122b46" />
-  <title>Numeric Dictionary 1.0</title>
+  <meta name="apple-mobile-web-app-title" content="HUN – ENG" />
+  <title>Numeric Dictionary HUN – ENG</title>
   <link rel="manifest" href="./manifest-v2.webmanifest" />
   <link rel="apple-touch-icon" href="apple.png" />
   <link rel="icon" href="192.png" />
@@ -11,7 +12,7 @@
   <script defer src="./install.js"></script>
   <header>
     <img width="42" height="42" src="192.png" alt="" />
-    <h1>Numeric Dictionary <small>1.0</small></h1>
+    <h1>Numeric Dictionary <small>HUN – ENG</small></h1>
     <button id="menu" aria-label="Beállítások" popovertarget="settings">
       •••
     </button>
@@ -45,6 +46,7 @@
       <button id="prev">← Előző</button><button id="random">Véletlen</button
       ><button id="next">Következő →</button>
     </nav>
+    <small id="offline" role="status">Offline mentés…</small> <button id="retry" hidden>Újrapróbálás</button>
     <section id="results"></section>
   </main>
   <dialog id="speed">
@@ -57,17 +59,17 @@
     <h2>Statisztika</h2>
     <dl></dl>
     <p>
-      ¹ Egynél több fordítás tartozik hozzá. Ezek között rokon értelmű
+      ¹ Egynél több azonosító tartozik hozzá. Ezek között rokon értelmű
       változatok is lehetnek.
     </p>
     <button id="reset">Használati számlálók nullázása</button>
   </dialog>
   <dialog id="about">
-    <h2>Numeric Dictionary 1.0</h2>
+    <h2>Numeric Dictionary HUN – ENG</h2>
     <p>Magyar–angol numerikus szótár</p>
-    <p>Program ID<br /><code>4fbc11ab362e98995f2e7b5b401e7262</code></p>
+    <p>Program ID<br /><code>979546aabc1478fc</code></p>
     <p>
-      Források: News, Magyar Ispell, SCOWL, WordNet és FreeDict (GPL 2). A
+      Források: FreeDict és News. A
       jelentés a szövegkörnyezettől függ.
     </p>
     <a href="readme.html">Útmutató és licencek</a>

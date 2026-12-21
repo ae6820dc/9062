@@ -26,9 +26,15 @@ async function load(file) {
 }
 Promise.all(["pairs.json", "hu.json", "de.json"].map(load))
   .then(([p, ...i]) => {
-    pairs = p;
+    // English v1 uses implicit IDs and one-based index entries.
+    if (!Array.isArray(p[0]) || typeof p[0][0] === "number") pairs = p;
+    else {
+      pairs = p.map((row, k) => [k + 1, ...row]);
+      i = i.map(list => list.map(([w, ids]) =>
+        w + "\t" + ids.map(id => id - 1).join(",")));
+    }
     index = i;
-    postMessage({ stored, ids: [...new Set(p.map((row) => row[0]))] });
+    postMessage({ stored, ids: [...new Set(pairs.map((row) => row[0]))] });
   })
   .catch(() => postMessage({ error: true }));
 function lowerBound(a, q) {

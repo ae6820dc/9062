@@ -214,6 +214,11 @@ def build(mode, base, root):
         "2/1/stats.json",
     ]:
         out[Path(name)] = Path(name).read_text()
+    for name in ["translations.json", "review.json", "reviewed-multi.csv"]:
+        out[Path(name)] = Path(name).read_text()
+    for n in range(3, 11):
+        for p in sorted(Path(f"{n}/1").glob("*.json")):
+            out[p] = p.read_text()
     out[checks] = "".join(
         hashlib.sha256(s.encode()).hexdigest() + "  " + str(p) + "\n"
         for p, s in out.items()
