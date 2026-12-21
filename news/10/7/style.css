@@ -94,13 +94,13 @@
   overflow-wrap: anywhere;
 }
 :where([data-theme="blue"]) .content h2 {
-  font-size: 18px;
+  font-size: 20px;
 }
 :where([data-theme="blue"]) p {
   line-height: 1.7;
 }
 :where([data-theme="blue"]) .content p {
-  font-size: 20px;
+  font-size: 22px;
 }
 :where([data-theme="blue"]) dialog p {
   font-size: 22px;
@@ -291,12 +291,12 @@
   font-weight: 900;
 }
 :where([data-theme="classic"]) .content h2 {
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.3;
   margin: 10px 0;
 }
 :where([data-theme="classic"]) .content p {
-  font-size: 20px;
+  font-size: 22px;
   line-height: var(--leading);
   color: #465368;
 }
@@ -513,3 +513,10 @@ dialog p {
 .morse-reader { direction: ltr; }
 .morse-download { display:inline-block; padding:10px; margin:6px; color:inherit; }
 #settings-dialog { overflow-wrap: anywhere; }
+
+#detail-title {
+  font-size: 26px;
+}
+#detail-body {
+  font-size: 24px;
+}
