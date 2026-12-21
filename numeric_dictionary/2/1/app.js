@@ -4,6 +4,50 @@ const state = { id: 1, rate: 1, search: 0, random: 0 };
 try {
   Object.assign(state, JSON.parse(localStorage.getItem(key)));
 } catch {}
+// Keep the existing localStorage key; use IndexedDB only when saving there fails.
+let useBackup = false, writeVersion = 0;
+const backupDb = new Promise((resolve, reject) => {
+  const request = indexedDB.open("a072ad219e48b564", 1);
+  let settled = false;
+  const timer = setTimeout(() => fail(new Error("Storage open timed out")), 1500);
+  function fail(error) {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    reject(error);
+  }
+  request.onupgradeneeded = () => {
+    request.result.createObjectStore("state");
+  };
+  request.onerror = () => fail(request.error);
+  request.onblocked = () => fail(new Error("Storage open blocked"));
+  request.onsuccess = () => {
+    const db = request.result;
+    if (settled) return db.close();
+    settled = true;
+    clearTimeout(timer);
+    db.onversionchange = () => db.close();
+    resolve(db);
+  };
+});
+async function backupTransaction(mode, action) {
+  const db = await backupDb;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("state", mode);
+    const request = action(tx.objectStore("state"));
+    tx.oncomplete = () => resolve(request.result);
+    tx.onabort = () => reject(tx.error);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+const stateReady = backupTransaction("readonly", (store) => store.get(key))
+  .then((saved) => {
+    if (saved && typeof saved === "object") {
+      Object.assign(state, saved);
+      useBackup = true;
+    }
+  })
+  .catch(() => {});
 const fmt = (n) => n.toLocaleString("hu-HU", { useGrouping: "always" });
 const statusBox = $("#status"),
   results = $("#results");
@@ -11,11 +55,19 @@ function notice(s) {
   statusBox.textContent = s;
 }
 function save() {
-  try {
-    localStorage.setItem(key, JSON.stringify(state));
-  } catch {
-    notice("A mentés nem érhető el.");
+  const version = ++writeVersion;
+  if (!useBackup) {
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+      return;
+    } catch {
+      useBackup = true;
+    }
   }
+  const snapshot = { ...state };
+  backupTransaction("readwrite", (store) => store.put(snapshot, key)).catch(() => {
+    if (version === writeVersion) notice("A mentés nem érhető el.");
+  });
 }
 const flags = [
   "<b>#</b>",
@@ -155,7 +207,8 @@ worker.onerror = () => {
   $("#offline").textContent = "Az offline szótár hiányos.";
   notice("Betöltési hiba. Töltsd újra az oldalt.");
 };
-worker.onmessage = ({ data: d }) => {
+worker.onmessage = async ({ data: d }) => {
+  await stateReady;
   if (d.error) return worker.onerror();
   if (d.ids) {
     ids = d.ids;
@@ -218,17 +271,22 @@ $("#random").onclick = () => {
 };
 $("#copyAll").onclick = () => current && copy(current.join(" · "));
 const rate = $("#speed input");
-rate.value = state.rate;
+rate.disabled = true;
+stateReady.then(() => {
+  rate.value = state.rate;
+  tempo();
+  rate.disabled = false;
+});
 function tempo() {
   $("output").value = fmt(state.rate) + "×";
 }
-tempo();
 rate.oninput = () => {
   state.rate = Number(rate.value);
   tempo();
   save();
 };
 async function stats() {
+  await stateReady;
   const data = await fetch("stats.json").then((r) => r.json());
   const dl = $("dl");
   dl.replaceChildren();
@@ -244,7 +302,8 @@ async function stats() {
     dl.append(dt, dd);
   }
 }
-$("#reset").onclick = () => {
+$("#reset").onclick = async () => {
+  await stateReady;
   if (confirm("Nullázod a keresések és a véletlen választások számlálóját?")) {
     state.search = state.random = 0;
     save();
@@ -271,6 +330,7 @@ document.querySelectorAll("[data-page]").forEach(
     }),
 );
 $("#share").onclick = async () => {
+  await stateReady;
   $("#settings").hidePopover();
   const url = location.href.split("#")[0] + "#" + state.id;
   try {

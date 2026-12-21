@@ -20,7 +20,9 @@ const url = (path) => new URL(path, scope).href;
 const urls = new Set([...shell, ...data].map(url));
 const reload = (path) => new Request(url(path), { cache: "reload" });
 self.addEventListener("install", (e) =>
-  e.waitUntil(caches.open(cacheId).then((c) => c.addAll(shell.map(reload)))),
+  e.waitUntil(
+    caches.open(cacheId).then((c) => c.addAll(shell.map(reload))).then(() => self.skipWaiting()),
+  ),
 );
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {

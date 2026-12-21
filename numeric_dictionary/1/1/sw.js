@@ -1,3 +1,4 @@
+// Refresh the cached app for the storage fallback without changing the cache identity.
 const cacheId = "c4f831a9e7620db58a91f4c6e037bd25";
 const retiredCacheId = "7d06020d3c6c245d6b78979c6d6949e9";
 const lastCacheId = "5e4f5d675fbb01e6ff4a4ddadb86fbfc";
