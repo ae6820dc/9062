@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Hang Jegyzet</title>
+  <style>
+    :root{font:100%/1.5 system-ui,sans-serif;--surface:#fff;--background:#eef4f7;--ink:#152c36;--muted:#4a626b;--line:#c8d8dd;--accent:#066957;--accent-ink:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--background);color:var(--ink)}
+    main{max-width:48rem;margin:auto;padding:clamp(1rem,5vw,3rem) 1rem}
+    h1{font-size:clamp(1.9rem,8vw,3rem);line-height:1.15;margin:0 0 .45rem}
+    p{margin:.5rem 0 1rem}
+    .muted,footer{color:var(--muted)}
+    .note{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1rem;margin-top:1.4rem}
+    .note h2{font-size:1rem;margin:0 0 .65rem}
+    .note-output{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;min-height:8.5rem;max-height:min(45vh,20rem);overflow:auto;margin:0}
+    .interim{color:var(--muted)}
+    .count,.status,.help,footer{font-size:.875rem}
+    .count{margin:.7rem 0 0}
+    .controls{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+    button{min-height:2.9rem;border:1px solid var(--line);border-radius:.7rem;padding:.45rem .8rem;font:600 1rem system-ui;cursor:pointer;background:var(--surface);color:var(--ink)}
+    button:disabled{opacity:.55;cursor:default}
+    button:focus-visible,.note-output:focus-visible{outline:2px solid #228a7f;outline-offset:3px}
+    .primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+    .primary[aria-pressed=true]{background:#962e32}
+    .status{min-height:1.4em;font-weight:600;margin:.8rem 0 .4rem}
+    footer{margin-top:1.2rem}
+    @media(prefers-color-scheme:dark){:root{--surface:#142630;--background:#0d1920;--ink:#ebf4f4;--muted:#b1c6cb;--line:#48616b;--accent:#88e2c6;--accent-ink:#112923}.primary[aria-pressed=true]{color:white}}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hang Jegyzet</h1>
+    <p class="muted">Diktálj magyarul, majd mentsd el a teljes jegyzetet HTML-ben.</p>
+    <section class="note" aria-labelledby="preview-title">
+      <h2 id="preview-title">A jegyzet vége</h2>
+      <div id="preview" class="note-output" tabindex="0" aria-label="A felismert szöveg utolsó része"><span id="final"></span><span id="interim" class="interim"></span></div>
+      <p class="muted count" id="count"></p>
+    </section>
+    <div class="controls">
+      <button class="primary" id="toggle" type="button" aria-pressed="false">Diktálás indítása</button>
+      <button id="save" type="button" disabled>Mentés HTML-be</button>
+      <button id="clear" type="button" disabled>Törlés</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <p class="help muted">A diktáláshoz engedélyezd a mikrofont. A felismerést a böngésző végzi, és internetkapcsolatra lehet szüksége. Diktálás közben hagyd nyitva az oldalt.</p>
+    <footer>Program ID: <code>d28b4f06a731ec95</code></footer>
+  </main>
+  <script>
+    'use strict';
+    const PROGRAM_ID = 'd28b4f06a731ec95';
+    const STORAGE_KEY = 'f4193ac760e2bd58';
+    const VIEW_LENGTH = 1800;
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const el = id => document.getElementById(id);
+    const ui = { preview:el('preview'),final:el('final'),interim:el('interim'),count:el('count'),toggle:el('toggle'),save:el('save'),clear:el('clear'),status:el('status') };
+    let confirmed='', draft='', intended=false, active=null, stopping=false, terminal='', restartTimer=null, rapidEnds=0;
+    let storageWarning=false;
+    try{confirmed=localStorage.getItem(STORAGE_KEY)||'';}catch{storageWarning=true;}
+
+    const join=(a,b)=>a&&b?a+' '+b:a||b;
+    const setStatus=message=>{ui.status.textContent=message;};
+    function checkpoint(){
+      try{
+        if(confirmed)localStorage.setItem(STORAGE_KEY,confirmed);
+        else localStorage.removeItem(STORAGE_KEY);
+        storageWarning=false;
+      }catch{storageWarning=true;}
+    }
+    function append(text){
+      const value=text.trim();
+      if(value)confirmed=join(confirmed,value);
+    }
+    function render(){
+      const entire=join(confirmed,draft);
+      let offset=Math.max(0,entire.length-VIEW_LENGTH);
+      const ch=entire.charCodeAt(offset);
+      if(ch>=0xdc00&&ch<=0xdfff)offset++;
+      ui.final.textContent=(offset?'… ':'')+(entire?confirmed.slice(offset):'Itt jelenik meg, amit mondasz.');
+      const confirmedEnd=confirmed.length;
+      const sectionStart=confirmedEnd+(confirmed&&draft?1:0);
+      ui.interim.textContent=draft?(offset<=confirmedEnd&&confirmed?' ':'')+draft.slice(Math.max(0,offset-sectionStart)):'';
+      ui.count.textContent=confirmed.length.toLocaleString('hu-HU')+' karakter a jegyzetben'+(storageWarning?' · A helyi mentés nem érhető el.':'');
+      ui.toggle.textContent=stopping?'Leállítás…':intended?'Diktálás leállítása':'Diktálás indítása';
+      ui.toggle.setAttribute('aria-pressed',String(intended));
+      ui.toggle.disabled=!Recognition||stopping;
+      ui.save.disabled=!confirmed||intended||stopping;
+      ui.clear.disabled=!entire||intended||stopping;
+      ui.preview.scrollTop=ui.preview.scrollHeight;
+    }
+    function settleDraft(){
+      if(draft){append(draft);draft='';checkpoint();}
+    }
+    function finish(rec){
+      if(active!==rec)return;
+      active=null;
+      clearTimeout(rec.finishTimer);
+      settleDraft();
+      if(intended&&!terminal){
+        rapidEnds=Date.now()-rec.launchedAt<1900&&!rec.finishedIndexes.size?rapidEnds+1:0;
+        if(rapidEnds>=3){
+          intended=false;
+          terminal='A böngésző többször leállította a diktálást. Indítsd újra a gombbal.';
+        }else{
+          setStatus('Egy pillanat, újra csatlakozom a diktáláshoz…');
+          restartTimer=setTimeout(()=>{restartTimer=null;if(intended)launch();},350+rapidEnds*300);
+        }
+      }
+      if(!intended){stopping=false;setStatus(terminal||(confirmed?'Diktálás leállítva. A teljes jegyzet menthető.':'Diktálás leállítva.'));}
+      render();
+    }
+
+    const errors={
+      'not-allowed':'Nem kaptam mikrofonengedélyt. Engedélyezd a mikrofont a böngészőben.',
+      'service-not-allowed':'A böngésző nem engedte a beszédfelismerést.',
+      'audio-capture':'A mikrofon nem elérhető.',
+      'network':'A beszédfelismerés nem érhető el. Ellenőrizd az internetkapcsolatot.',
+      'language-not-supported':'A böngésző nem támogatja a magyar diktálást.',
+      'bad-grammar':'A beszédfelismerés nem tudott elindulni.'
+    };
+    function launch(){
+      let rx;
+      try{rx=new Recognition();}
+      catch{intended=false;setStatus('A diktálás nem indítható ebben a böngészőben.');render();return;}
+      rx.lang='hu-HU';rx.continuous=true;rx.interimResults=true;rx.maxAlternatives=1;
+      const rec={rx,launchedAt:Date.now(),finishedIndexes:new Set(),finishTimer:null};
+      active=rec;
+      rx.onstart=()=>{
+        if(active===rec&&intended)setStatus('Hallgatlak…');
+      };
+      rx.onresult=ev=>{
+        if(active!==rec)return;
+        let newText=false;
+        for(let i=ev.resultIndex;i<ev.results.length;i++){
+          const result=ev.results[i];
+          if(result.isFinal&&!rec.finishedIndexes.has(i)){
+            rec.finishedIndexes.add(i);
+            append(result[0]?.transcript||'');
+            newText=true;
+          }
+        }
+        let interim='';
+        for(let i=ev.results.length-1;i>=0&&!ev.results[i].isFinal;i--){
+          interim=join((ev.results[i][0]?.transcript||'').trim(),interim);
+        }
+        draft=interim;
+        if(newText)checkpoint();
+        render();
+      };
+      rx.onerror=ev=>{
+        if(active!==rec)return;
+        if(ev.error!=='no-speech'&&ev.error!=='aborted'){
+          terminal=errors[ev.error]||'A diktálás megszakadt. Az eddigi szöveg megmaradt.';
+          intended=false;stopping=true;setStatus(terminal);render();
+        }
+        if(!rec.finishTimer)rec.finishTimer=setTimeout(()=>{finish(rec);try{rx.abort();}catch{}},2200);
+      };
+      rx.onend=()=>finish(rec);
+      try{rx.start();}
+      catch{
+        active=null;intended=false;stopping=false;
+        setStatus('A diktálás nem indítható. Ellenőrizd a böngésző mikrofonbeállításait.');render();
+      }
+    }
+    function stop(){
+      intended=false;
+      clearTimeout(restartTimer);restartTimer=null;
+      const rec=active;
+      if(!rec){settleDraft();render();setStatus('Diktálás leállítva.');return;}
+      stopping=true;setStatus('Az utolsó szavak mentése…');render();
+      clearTimeout(rec.finishTimer);
+      rec.finishTimer=setTimeout(()=>{finish(rec);try{rec.rx.abort();}catch{}},2500);
+      try{rec.rx.stop();}catch{finish(rec);try{rec.rx.abort();}catch{}}
+    }
+    ui.toggle.onclick=()=>{
+      if(stopping||!Recognition)return;
+      if(intended){stop();return;}
+      terminal='';rapidEnds=0;intended=true;render();
+      setStatus('Diktálás indítása…');
+      launch();
+    };
+    function escapeText(text){
+      return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    }
+    function exportHtml(text,time){
+      const savedAt=new Date(time).toLocaleString('hu-HU');
+      return '<!doctype html>\n<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Mentett Hang Jegyzet</title><style>body{max-width:48rem;margin:2rem auto;padding:0 1rem;font:1rem/1.55 system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;border:1px solid #8888;border-radius:12px;padding:1rem}button{font:inherit;padding:.6rem 1rem}footer{margin-top:1.5rem;font-size:.86rem}</style></head><body>'+
+        '<h1>Hang Jegyzet</h1><p><button type="button" id="copy">Másolás</button> <span id="message" role="status"></span></p><pre id="note">\n'+escapeText(text)+'</pre>'+
+        '<footer>Mentve: '+escapeText(savedAt)+'<br>Program ID: '+PROGRAM_ID+'</footer>'+
+        '<script>(function(){const button=document.getElementById("copy"),note=document.getElementById("note"),status=document.getElementById("message");button.onclick=async()=>{const text=note.textContent;try{if(navigator.clipboard){await navigator.clipboard.writeText(text);status.textContent="Kimásolva.";return;}}catch{}const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");field.style.cssText="position:fixed;left:0;top:0;opacity:0";document.body.append(field);field.focus();field.select();field.setSelectionRange(0,field.value.length);let ok=false;try{ok=document.execCommand("copy");}catch{}field.remove();if(ok){status.textContent="Kimásolva.";button.focus();}else{const range=document.createRange();range.selectNodeContents(note);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent="A szöveg kijelölve. Válaszd a Másolás parancsot.";}};})();</scr'+'ipt></body></html>';
+    }
+    ui.save.onclick=()=>{
+      if(!confirmed||intended||stopping)return;
+      const time=Date.now(),name=Math.floor(time/1000)+'.html';
+      const link=document.createElement('a');
+      const url=URL.createObjectURL(new Blob([exportHtml(confirmed,time)],{type:'text/html;charset=utf-8'}));
+      link.href=url;link.download=name;
+      document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),2000);
+      setStatus('HTML-letöltés elindítva: '+name);
+    };
+    ui.clear.onclick=()=>{
+      if(intended||stopping||!confirmed)return;
+      if(!window.confirm('Törlöd a jelenlegi jegyzet szövegét? A már letöltött fájlok megmaradnak.'))return;
+      confirmed='';draft='';checkpoint();render();
+      setStatus('A jegyzet törölve.');
+    };
+    window.addEventListener('pagehide',()=>{
+      intended=false;clearTimeout(restartTimer);settleDraft();checkpoint();
+      if(active){const rec=active;active=null;clearTimeout(rec.finishTimer);try{rec.rx.abort();}catch{}}
+      stopping=false;
+    });
+    window.addEventListener('pageshow',render);
+    render();
+    setStatus(Recognition?'Kezdéshez nyomd meg a Diktálás indítása gombot.':'Ebben a böngészőben nincs beszédfelismerés. Próbáld meg Chrome-ban.');
+  </script>
+</body>
+</html>
