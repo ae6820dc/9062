@@ -18,6 +18,8 @@
     .note-output{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;min-height:8.5rem;max-height:min(45vh,20rem);overflow:auto;margin:0}
     .interim{color:var(--muted)}
     .count,.status,.help,footer{font-size:.875rem}
+    .autosave{margin:.25rem 0 0;font-size:.875rem;color:var(--muted)}
+    .autosave[data-state=memory]{font-weight:700;color:var(--ink)}
     .count{margin:.7rem 0 0}
     .controls{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
     button{min-height:2.9rem;border:1px solid var(--line);border-radius:.7rem;padding:.45rem .8rem;font:600 1rem system-ui;cursor:pointer;background:var(--surface);color:var(--ink)}
@@ -35,9 +37,10 @@
     <h1>Hang Jegyzet</h1>
     <p class="muted">Diktálj magyarul, majd mentsd el a teljes jegyzetet HTML-ben.</p>
     <section class="note" aria-labelledby="preview-title">
-      <h2 id="preview-title">A jegyzet vége</h2>
-      <div id="preview" class="note-output" tabindex="0" aria-label="A felismert szöveg utolsó része"><span id="final"></span><span id="interim" class="interim"></span></div>
+      <h2 id="preview-title">Jegyzet</h2>
+      <div id="preview" class="note-output" tabindex="0" aria-label="A teljes felismert szöveg"><span id="final"></span><span id="interim" class="interim"></span></div>
       <p class="muted count" id="count"></p>
+      <p class="autosave" id="autosave"></p>
     </section>
     <div class="controls">
       <button class="primary" id="toggle" type="button" aria-pressed="false">Diktálás indítása</button>
@@ -52,24 +55,24 @@
     'use strict';
     const PROGRAM_ID = 'd28b4f06a731ec95';
     const STORAGE_KEY = 'f4193ac760e2bd58';
-    const VIEW_LENGTH = 1800;
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const el = id => document.getElementById(id);
-    const ui = { preview:el('preview'),final:el('final'),interim:el('interim'),count:el('count'),toggle:el('toggle'),save:el('save'),clear:el('clear'),status:el('status') };
+    const ui = { preview:el('preview'),final:el('final'),interim:el('interim'),count:el('count'),autosave:el('autosave'),toggle:el('toggle'),save:el('save'),clear:el('clear'),status:el('status') };
     let confirmed='', draft='', intended=false, active=null, stopping=false, terminal='', restartTimer=null, rapidEnds=0;
-    let storageWarning=false, restoring=true, revision=0, saveSequence=0;
+    let saveState='loading', restoring=true, revision=0, saveSequence=0, lastSnapshot=null, unloadGuard=false;
     const DB_NAME='03218cb1ae3df647';
     const STORE='notes';
     const recordVersion='voice-note-1';
     let dbPromise=null;
 
     const join=(a,b)=>a&&b?a+' '+b:a||b;
+    const noteText=()=>confirmed&&draft?confirmed+'\n'+draft:confirmed||draft;
     const setStatus=message=>{ui.status.textContent=message;};
     function validRecord(record){
       return record?.format===recordVersion&&Number.isSafeInteger(record.revision)&&record.revision>=0&&typeof record.text==='string';
     }
-    function localRecord(){
-      const raw=localStorage.getItem(STORAGE_KEY);
+    function readRecord(storage){
+      const raw=storage.getItem(STORAGE_KEY);
       if(raw===null)return null;
       try{
         const data=JSON.parse(raw);
@@ -121,52 +124,85 @@
         tx.onabort=tx.onerror=()=>{clearTimeout(timer);reject(tx.error||new Error('A jegyzettár nem érhető el.'));};
       });
     }
-    function checkpoint(){
-      const record={format:recordVersion,revision:Math.max(Date.now(),revision+1),text:confirmed};
+    const autosaveText={
+      loading:'Automatikus mentés: betöltés…',
+      empty:'Automatikus mentés: készen áll.',
+      pending:'Automatikus mentés folyamatban…',
+      durable:'Automatikus mentés: mentve.',
+      session:'Mentve ebben a fülben. Frissíthetsz, de bezárás előtt mentsd ki HTML-be.',
+      memory:'Nincs elmentve. Frissítés vagy bezárás előtt mentsd ki HTML-be.'
+    };
+    function preventLoss(event){
+      event.preventDefault();
+      event.returnValue=true;
+    }
+    function checkpoint(force=false){
+      const text=noteText();
+      if(!force&&text===lastSnapshot&&(saveState==='durable'||saveState==='session'||saveState==='pending'))return Promise.resolve(true);
+      const record={format:recordVersion,revision:Math.max(Date.now(),revision+1),text};
+      lastSnapshot=text;
       revision=record.revision;
       const sequence=++saveSequence;
-      let localSaved=false;
-      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(record));localSaved=true;storageWarning=false;}catch{}
+      const serialized=JSON.stringify(record);
+      let localSaved=false,sessionSaved=false;
+      try{localStorage.setItem(STORAGE_KEY,serialized);localSaved=true;}catch{
+        try{sessionStorage.setItem(STORAGE_KEY,serialized);sessionSaved=true;}catch{}
+      }
+      saveState=localSaved?'durable':sessionSaved?'session':'pending';
+      render();
       return readOrWriteDb(record).then(
-        ()=>{if(sequence===saveSequence){storageWarning=false;render();}return true;},
-        ()=>{if(sequence===saveSequence){storageWarning=!localSaved;render();}return localSaved;}
+        ()=>{if(sequence===saveSequence){saveState='durable';render();}return true;},
+        ()=>{if(sequence===saveSequence){saveState=localSaved?'durable':sessionSaved?'session':'memory';render();}return localSaved||sessionSaved;}
       );
     }
     async function restoreNote(){
-      let local=null, durable=null, localAccessible=true, dbAccessible=true;
-      try{local=localRecord();}catch{localAccessible=false;}
+      let local=null, session=null, durable=null, dbAccessible=true;
+      try{local=readRecord(localStorage);}catch{}
+      try{session=readRecord(sessionStorage);}catch{}
       try{
         const record=await readOrWriteDb();
         if(validRecord(record))durable=record;
       }catch{dbAccessible=false;}
-      const newest=durable&&(!local||durable.revision>=local.revision)?durable:local;
-      if(newest){confirmed=newest.text;revision=newest.revision;}
+      const newest=[durable,local,session].filter(Boolean).sort((a,b)=>b.revision-a.revision)[0];
+      if(newest){confirmed=newest.text;revision=newest.revision;lastSnapshot=newest.text;}
       restoring=false;
-      storageWarning=!localAccessible&&!dbAccessible;
+      saveState=!newest?'empty':newest===session?'session':'durable';
       render();
       setStatus(Recognition?'Kezdéshez nyomd meg a Diktálás indítása gombot.':'Ebben a böngészőben nincs beszédfelismerés. Próbáld meg Chrome-ban.');
-      if(newest&&newest!==durable&&dbAccessible)readOrWriteDb(newest).catch(()=>{});
+      if(newest&&newest!==durable&&dbAccessible){
+        const sequence=saveSequence;
+        readOrWriteDb(newest).then(()=>{
+          if(sequence===saveSequence&&saveState==='session'){saveState='durable';render();}
+        }).catch(()=>{});
+      }
     }
     function append(text){
       const value=text.trim();
-      if(value)confirmed=join(confirmed,value);
+      if(value)confirmed=confirmed?confirmed+'\n'+value:value;
     }
     function render(){
-      const entire=join(confirmed,draft);
-      let offset=Math.max(0,entire.length-VIEW_LENGTH);
-      const ch=entire.charCodeAt(offset);
-      if(ch>=0xdc00&&ch<=0xdfff)offset++;
-      ui.final.textContent=(offset?'… ':'')+(entire?confirmed.slice(offset):'Itt jelenik meg, amit mondasz.');
-      const confirmedEnd=confirmed.length;
-      const sectionStart=confirmedEnd+(confirmed&&draft?1:0);
-      ui.interim.textContent=draft?(offset<=confirmedEnd&&confirmed?' ':'')+draft.slice(Math.max(0,offset-sectionStart)):'';
-      ui.count.textContent=confirmed.length.toLocaleString('hu-HU')+' karakter a jegyzetben'+(storageWarning?' · Az automatikus mentés nem érhető el. A HTML-letöltés használható.':'');
+      const entire=noteText();
+      const follow=ui.preview.scrollHeight-ui.preview.clientHeight-ui.preview.scrollTop<=48;
+      if(ui.final.textContent!==(entire?confirmed:'Itt jelenik meg, amit mondasz.')){
+        ui.final.textContent=entire?confirmed:'Itt jelenik meg, amit mondasz.';
+      }
+      const visibleDraft=draft?(confirmed?'\n':'')+draft:'';
+      if(ui.interim.textContent!==visibleDraft)ui.interim.textContent=visibleDraft;
+      ui.count.textContent=entire.length.toLocaleString('hu-HU')+' karakter a jegyzetben';
+      ui.autosave.textContent=autosaveText[saveState];
+      ui.autosave.dataset.state=saveState;
       ui.toggle.textContent=stopping?'Leállítás…':intended?'Diktálás leállítása':'Diktálás indítása';
       ui.toggle.setAttribute('aria-pressed',String(intended));
       ui.toggle.disabled=!Recognition||stopping||restoring;
       ui.save.disabled=!confirmed||intended||stopping||restoring;
       ui.clear.disabled=!entire||intended||stopping||restoring;
-      ui.preview.scrollTop=ui.preview.scrollHeight;
+      const protect=!!entire&&(saveState==='memory'||saveState==='pending'||saveState==='session');
+      if(protect!==unloadGuard){
+        unloadGuard=protect;
+        if(protect)window.addEventListener('beforeunload',preventLoss);
+        else window.removeEventListener('beforeunload',preventLoss);
+      }
+      if(follow)ui.preview.scrollTop=ui.preview.scrollHeight;
     }
     function settleDraft(){
       if(draft){append(draft);draft='';checkpoint();}
@@ -203,29 +239,35 @@
       try{rx=new Recognition();}
       catch{intended=false;setStatus('A diktálás nem indítható ebben a böngészőben.');render();return;}
       rx.lang='hu-HU';rx.continuous=true;rx.interimResults=true;rx.maxAlternatives=1;
-      const rec={rx,launchedAt:Date.now(),finishedIndexes:new Set(),finishTimer:null};
+      const rec={rx,launchedAt:Date.now(),finishedIndexes:new Map(),finishTimer:null};
       active=rec;
       rx.onstart=()=>{
         if(active===rec&&intended)setStatus('Hallgatlak…');
       };
       rx.onresult=ev=>{
         if(active!==rec)return;
+        const previousDraft=draft;
         let newText=false;
         for(let i=ev.resultIndex;i<ev.results.length;i++){
           const result=ev.results[i];
-          if(result.isFinal&&!rec.finishedIndexes.has(i)){
-            rec.finishedIndexes.add(i);
-            append(result[0]?.transcript||'');
-            newText=true;
-          }
+          if(!result.isFinal)continue;
+          const text=(result[0]?.transcript||'').trim();
+          const prior=rec.finishedIndexes.get(i);
+          if(!text||prior===text||(prior&&prior.startsWith(text)))continue;
+          if(prior&&text.startsWith(prior)&&(confirmed===prior||confirmed.endsWith('\n'+prior))){
+            confirmed=confirmed.slice(0,-prior.length)+text;
+          }else append(text);
+          rec.finishedIndexes.set(i,text);
+          newText=true;
         }
         let interim='';
         for(let i=ev.results.length-1;i>=0&&!ev.results[i].isFinal;i--){
           interim=join((ev.results[i][0]?.transcript||'').trim(),interim);
         }
+        if(!interim&&!newText&&previousDraft&&confirmed!==previousDraft&&!confirmed.endsWith('\n'+previousDraft))append(previousDraft);
         draft=interim;
-        if(newText)checkpoint();
-        render();
+        if(newText||previousDraft!==draft)checkpoint();
+        else render();
       };
       rx.onerror=ev=>{
         if(active!==rec)return;
@@ -246,7 +288,7 @@
       intended=false;
       clearTimeout(restartTimer);restartTimer=null;
       const rec=active;
-      if(!rec){settleDraft();render();setStatus('Diktálás leállítva.');return;}
+      if(!rec){settleDraft();if(confirmed&&saveState==='memory')checkpoint(true);render();setStatus('Diktálás leállítva.');return;}
       stopping=true;setStatus('Az utolsó szavak mentése…');render();
       clearTimeout(rec.finishTimer);
       rec.finishTimer=setTimeout(()=>{finish(rec);try{rec.rx.abort();}catch{}},2500);
@@ -288,7 +330,7 @@
       saved.then(ok=>{if(!ok&&current===saveSequence&&!intended)setStatus('A jegyzet eltűnt az ablakból, de a böngésző mentését nem sikerült frissíteni.');});
     };
     window.addEventListener('pagehide',()=>{
-      intended=false;clearTimeout(restartTimer);if(!restoring)settleDraft();
+      intended=false;clearTimeout(restartTimer);if(!restoring){settleDraft();if(confirmed&&saveState==='memory')checkpoint(true);}
       if(active){const rec=active;active=null;clearTimeout(rec.finishTimer);try{rec.rx.abort();}catch{}}
       stopping=false;
     });
