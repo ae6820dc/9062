@@ -199,7 +199,7 @@ function choose(row, active = -1) {
     f.title = String(row[i]);
   });
   $("#copyAll").disabled = false;
-  notice("#" + fmt(row[0]) + " · " + fmt(ids.length) + " fogalom");
+  notice(fmt(row[0]) + " / " + fmt(ids.length));
   save();
 }
 worker.onerror = () => {

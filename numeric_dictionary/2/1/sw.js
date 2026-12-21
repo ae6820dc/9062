@@ -1,3 +1,4 @@
+// Refresh the cached app for the aligned concept label.
 importScripts("release.js");
 const shell = [
   "index.html",
