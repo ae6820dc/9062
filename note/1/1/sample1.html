@@ -57,17 +57,95 @@
     const el = id => document.getElementById(id);
     const ui = { preview:el('preview'),final:el('final'),interim:el('interim'),count:el('count'),toggle:el('toggle'),save:el('save'),clear:el('clear'),status:el('status') };
     let confirmed='', draft='', intended=false, active=null, stopping=false, terminal='', restartTimer=null, rapidEnds=0;
-    let storageWarning=false;
-    try{confirmed=localStorage.getItem(STORAGE_KEY)||'';}catch{storageWarning=true;}
+    let storageWarning=false, restoring=true, revision=0, saveSequence=0;
+    const DB_NAME='03218cb1ae3df647';
+    const STORE='notes';
+    const recordVersion='voice-note-1';
+    let dbPromise=null;
 
     const join=(a,b)=>a&&b?a+' '+b:a||b;
     const setStatus=message=>{ui.status.textContent=message;};
-    function checkpoint(){
+    function validRecord(record){
+      return record?.format===recordVersion&&Number.isSafeInteger(record.revision)&&record.revision>=0&&typeof record.text==='string';
+    }
+    function localRecord(){
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(raw===null)return null;
       try{
-        if(confirmed)localStorage.setItem(STORAGE_KEY,confirmed);
-        else localStorage.removeItem(STORAGE_KEY);
-        storageWarning=false;
-      }catch{storageWarning=true;}
+        const data=JSON.parse(raw);
+        if(validRecord(data))return data;
+      }catch{}
+      return {format:recordVersion,revision:0,text:raw};
+    }
+    function noteDb(){
+      if(dbPromise)return dbPromise;
+      dbPromise=new Promise((resolve,reject)=>{
+        const request=indexedDB.open(DB_NAME,1);
+        let done=false;
+        const timer=setTimeout(()=>fail(new Error('Tárhely megnyitása időtúllépés.')),1700);
+        function fail(error){
+          if(done)return;
+          done=true;clearTimeout(timer);reject(error);
+        }
+        request.onupgradeneeded=()=>{
+          if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE);
+        };
+        request.onblocked=()=>fail(new Error('A jegyzettár foglalt.'));
+        request.onerror=()=>fail(request.error);
+        request.onsuccess=()=>{
+          const db=request.result;
+          if(done){db.close();return;}
+          done=true;clearTimeout(timer);
+          db.onversionchange=()=>{db.close();dbPromise=null;};
+          db.onclose=()=>{dbPromise=null;};
+          resolve(db);
+        };
+      }).catch(error=>{dbPromise=null;throw error;});
+      return dbPromise;
+    }
+    async function readOrWriteDb(record){
+      const db=await noteDb();
+      return new Promise((resolve,reject)=>{
+        const tx=db.transaction(STORE,record?'readwrite':'readonly');
+        const store=tx.objectStore(STORE);
+        const request=store.get(STORAGE_KEY);
+        const timer=setTimeout(()=>{
+          try{tx.abort();}catch{}
+          reject(new Error('A jegyzettár nem válaszolt.'));
+        },1700);
+        if(record)request.onsuccess=()=>{
+          const old=request.result;
+          if(!validRecord(old)||old.revision<=record.revision)store.put(record,STORAGE_KEY);
+        };
+        tx.oncomplete=()=>{clearTimeout(timer);resolve(request.result);};
+        tx.onabort=tx.onerror=()=>{clearTimeout(timer);reject(tx.error||new Error('A jegyzettár nem érhető el.'));};
+      });
+    }
+    function checkpoint(){
+      const record={format:recordVersion,revision:Math.max(Date.now(),revision+1),text:confirmed};
+      revision=record.revision;
+      const sequence=++saveSequence;
+      let localSaved=false;
+      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(record));localSaved=true;storageWarning=false;}catch{}
+      return readOrWriteDb(record).then(
+        ()=>{if(sequence===saveSequence){storageWarning=false;render();}return true;},
+        ()=>{if(sequence===saveSequence){storageWarning=!localSaved;render();}return localSaved;}
+      );
+    }
+    async function restoreNote(){
+      let local=null, durable=null, localAccessible=true, dbAccessible=true;
+      try{local=localRecord();}catch{localAccessible=false;}
+      try{
+        const record=await readOrWriteDb();
+        if(validRecord(record))durable=record;
+      }catch{dbAccessible=false;}
+      const newest=durable&&(!local||durable.revision>=local.revision)?durable:local;
+      if(newest){confirmed=newest.text;revision=newest.revision;}
+      restoring=false;
+      storageWarning=!localAccessible&&!dbAccessible;
+      render();
+      setStatus(Recognition?'Kezdéshez nyomd meg a Diktálás indítása gombot.':'Ebben a böngészőben nincs beszédfelismerés. Próbáld meg Chrome-ban.');
+      if(newest&&newest!==durable&&dbAccessible)readOrWriteDb(newest).catch(()=>{});
     }
     function append(text){
       const value=text.trim();
@@ -82,12 +160,12 @@
       const confirmedEnd=confirmed.length;
       const sectionStart=confirmedEnd+(confirmed&&draft?1:0);
       ui.interim.textContent=draft?(offset<=confirmedEnd&&confirmed?' ':'')+draft.slice(Math.max(0,offset-sectionStart)):'';
-      ui.count.textContent=confirmed.length.toLocaleString('hu-HU')+' karakter a jegyzetben'+(storageWarning?' · A helyi mentés nem érhető el.':'');
+      ui.count.textContent=confirmed.length.toLocaleString('hu-HU')+' karakter a jegyzetben'+(storageWarning?' · Az automatikus mentés nem érhető el. A HTML-letöltés használható.':'');
       ui.toggle.textContent=stopping?'Leállítás…':intended?'Diktálás leállítása':'Diktálás indítása';
       ui.toggle.setAttribute('aria-pressed',String(intended));
-      ui.toggle.disabled=!Recognition||stopping;
-      ui.save.disabled=!confirmed||intended||stopping;
-      ui.clear.disabled=!entire||intended||stopping;
+      ui.toggle.disabled=!Recognition||stopping||restoring;
+      ui.save.disabled=!confirmed||intended||stopping||restoring;
+      ui.clear.disabled=!entire||intended||stopping||restoring;
       ui.preview.scrollTop=ui.preview.scrollHeight;
     }
     function settleDraft(){
@@ -175,7 +253,7 @@
       try{rec.rx.stop();}catch{finish(rec);try{rec.rx.abort();}catch{}}
     }
     ui.toggle.onclick=()=>{
-      if(stopping||!Recognition)return;
+      if(stopping||restoring||!Recognition)return;
       if(intended){stop();return;}
       terminal='';rapidEnds=0;intended=true;render();
       setStatus('Diktálás indítása…');
@@ -204,17 +282,20 @@
     ui.clear.onclick=()=>{
       if(intended||stopping||!confirmed)return;
       if(!window.confirm('Törlöd a jelenlegi jegyzet szövegét? A már letöltött fájlok megmaradnak.'))return;
-      confirmed='';draft='';checkpoint();render();
+      confirmed='';draft='';const saved=checkpoint();render();
       setStatus('A jegyzet törölve.');
+      const current=saveSequence;
+      saved.then(ok=>{if(!ok&&current===saveSequence&&!intended)setStatus('A jegyzet eltűnt az ablakból, de a böngésző mentését nem sikerült frissíteni.');});
     };
     window.addEventListener('pagehide',()=>{
-      intended=false;clearTimeout(restartTimer);settleDraft();checkpoint();
+      intended=false;clearTimeout(restartTimer);if(!restoring)settleDraft();
       if(active){const rec=active;active=null;clearTimeout(rec.finishTimer);try{rec.rx.abort();}catch{}}
       stopping=false;
     });
     window.addEventListener('pageshow',render);
     render();
-    setStatus(Recognition?'Kezdéshez nyomd meg a Diktálás indítása gombot.':'Ebben a böngészőben nincs beszédfelismerés. Próbáld meg Chrome-ban.');
+    setStatus('Jegyzet betöltése…');
+    restoreNote();
   </script>
 </body>
 </html>
