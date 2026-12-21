@@ -1,7 +1,7 @@
 """Generate the v3 registry once, then derive and check German exports."""
 
 from build import Path, dump, table, require, central, registry, hashlib, collections
-from sources import norm
+from sources import norm, release_sources
 import csv, json, sys
 
 app = Path("2/1")
@@ -69,10 +69,8 @@ def generate():
     words = [{}, {}]
     entries = lines = 0
     sizes = [0, 0]
-    for j, (folder, pattern) in enumerate(
-        [("1", "*.dic"), ("3", "german-dictionary*.txt")]
-    ):
-        for p in sorted(Path("../news", folder).rglob(pattern)):
+    for j, folder in enumerate(("1", "3")):
+        for p in release_sources("sources-de.json", folder):
             raw = p.read_bytes()
             ls = raw.decode("utf-8-sig").splitlines()
             sizes[j] += len(raw)

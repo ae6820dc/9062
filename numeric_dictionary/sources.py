@@ -1,22 +1,29 @@
 """Reproduce the News inventory and extract FreeDict translation candidates."""
 
 from pathlib import Path
-import re, hashlib, unicodedata, collections
+import re, hashlib, unicodedata, collections, json
 
 
 def norm(s):
     return unicodedata.normalize("NFC", s.strip().lower())
 
 
+def release_sources(manifest, folder):
+    """Use the recorded release inputs, not dictionaries from newer News editions."""
+    recorded = json.loads(Path(manifest).read_text(encoding="utf-8"))
+    prefix = f"../news/{folder}/"
+    paths = sorted(Path(name) for name in recorded if name.startswith(prefix))
+    if not paths:
+        raise ValueError(f"{manifest}: no recorded News inputs for {folder}")
+    return paths
+
+
 def inventory():
     words = [set(), set()]
     files = {}
     lines = entries = 0
-    for i, pattern in enumerate(["*.dic", "english-dictionary*.txt"]):
-        paths = sorted(Path("../news", str(i + 1)).rglob(pattern))
-        if not paths:
-            raise ValueError(pattern)
-        for p in paths:
+    for i, folder in enumerate(("1", "2")):
+        for p in release_sources("sources.json", folder):
             raw = p.read_bytes()
             rows = raw.decode("utf-8-sig").splitlines()
             lines += len(rows)
@@ -38,7 +45,7 @@ def morphology(root, words):
         if s.startswith("AM ")
     ]
     forms = [{}, {}]
-    for path in Path("../news/1").rglob("*.dic"):
+    for path in release_sources("sources.json", "1"):
         for row in path.read_text().splitlines():
             word, _, code = row.partition("\t")
             if not code.isdigit():
