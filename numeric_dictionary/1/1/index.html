@@ -4,10 +4,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#122b46" />
   <title>Numeric Dictionary 1.0</title>
-  <link rel="manifest" href="manifest.webmanifest?v=2" />
+  <link rel="manifest" href="./manifest-v2.webmanifest" />
   <link rel="apple-touch-icon" href="apple.png" />
   <link rel="icon" href="192.png" />
   <link rel="stylesheet" href="style.css" />
+  <script defer src="./install.js"></script>
   <header>
     <img width="42" height="42" src="192.png" alt="" />
     <h1>Numeric Dictionary <small>1.0</small></h1>
@@ -17,12 +18,24 @@
   </header>
   <div id="settings" popover>
     <strong>Beállítások</strong>
+    <a
+      href="./install.html"
+      style="display: block; padding: 10px 12px; font-weight: 600"
+      >Telepítés</a
+    >
     <button data-page="speed">Felolvasási sebesség</button>
     <button data-page="stats">Statisztika</button>
     <button id="share">Megosztás</button>
     <button data-page="about">Névjegy</button>
   </div>
   <main>
+    <button
+      id="install"
+      hidden
+      style="background: #00766b; color: white; padding: 8px 18px"
+    >
+      Telepítés
+    </button>
     <div class="bar">
       <span id="status" role="status">Szótár betöltése…</span
       ><button id="copyAll" disabled>Szópár másolása</button>

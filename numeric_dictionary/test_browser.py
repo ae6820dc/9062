@@ -102,6 +102,19 @@ with sync_playwright() as pw:
     check(i)
     p.goto(url.replace("index.html", "") + "#2")
     check(2)
+    # Offline installation help and a simulated browser prompt.
+    click("#menu")
+    click('#settings a[href="./install.html"]')
+    expect(p.locator("#installHelp")).to_be_visible()
+    p.evaluate("""() => {
+        const event = new Event("beforeinstallprompt", {cancelable:true});
+        event.prompt = async () => window.prompts = (window.prompts || 0) + 1;
+        event.userChoice = Promise.resolve({outcome:"accepted"});
+        dispatchEvent(event);
+    }""")
+    click("#install")
+    assert p.evaluate("window.prompts") == 1
+    expect(p.locator("#install")).to_be_hidden()
     assert not errors, errors
     print(
         "offline, search, clipboard, speech arguments, navigation, storage, stats OK",

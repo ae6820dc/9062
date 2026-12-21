@@ -267,7 +267,3 @@ $("#share").onclick = async () => {
 };
 if (location.hash)
   history.replaceState(null, "", location.pathname + location.search);
-if ("serviceWorker" in navigator)
-  navigator.serviceWorker
-    .register("./sw.js")
-    .catch(() => notice("Az offline mentés sikertelen."));

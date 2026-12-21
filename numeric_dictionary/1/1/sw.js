@@ -1,7 +1,11 @@
-const cacheId = "5e4f5d675fbb01e6ff4a4ddadb86fbfc";
+const cacheId = "7d06020d3c6c245d6b78979c6d6949e9";
+const lastCacheId = "5e4f5d675fbb01e6ff4a4ddadb86fbfc";
 const previousCacheId = "9bd69d0ac38b26dbcf087f79d39a1806";
 const urls = [
   "index.html",
+  "install.js",
+  "install.html",
+  "manifest-v2.webmanifest",
   "app.js",
   "style.css",
   "worker.js",
@@ -27,7 +31,11 @@ self.addEventListener("install", (e) =>
 );
 self.addEventListener("activate", (e) =>
   e.waitUntil(
-    Promise.all([self.clients.claim(), caches.delete(previousCacheId)]),
+    Promise.all([
+      self.clients.claim(),
+      caches.delete(previousCacheId),
+      caches.delete(lastCacheId),
+    ]),
   ),
 );
 self.addEventListener("fetch", (e) => {
