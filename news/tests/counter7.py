@@ -1,4 +1,5 @@
 """Run from the repository root with Playwright and system Chromium."""
+import sys
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -68,9 +69,15 @@ def check(context, number, port):
         button.click();
         if (mainCount !== 3n) throw Error("resume");
         for (let i=0; i<20 && mainCount===3n; i++) next();
-        if (mainCount !== 4n) throw Error("next word");
+        if (mainCount !== 4n || visualProgress[12] !== 1 || h.querySelectorAll("span").length !== 2) throw Error("next word");
         button.click();
         window.setTimeout = schedule;
+        const last = [...document.querySelectorAll("article .visual-reader")].at(-1);
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        last.click();
+        last.click();
+        if (mainCount !== 5n || visualProgress[11] !== 0 ||
+            cycleFields[4].textContent !== "5") throw Error("last article");
         const limits = [536870911n,16777215n,524287n,16383n,511n];
         if (cycleFields.length !== 5) throw Error("fields");
         let period = 1n;
@@ -92,7 +99,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, sync_playwright()
     threading.Thread(target=server.serve_forever, daemon=True).start()
     browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
     context = browser.new_context(viewport={"width": 390, "height": 844})
-    for number in range(1, 21):
+    for number in map(int, sys.argv[1:] or range(1, 41)):
         check(context, number, server.server_port)
     browser.close()
     server.shutdown()

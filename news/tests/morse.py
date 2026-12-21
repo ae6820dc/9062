@@ -197,7 +197,7 @@ with sync_playwright() as pw:
         args=["--no-sandbox", "--enable-precise-memory-info"],
     )
     failed = []
-    for i in map(int, sys.argv[1:] or range(1, 21 if version == 7 else 41)):
+    for i in map(int, sys.argv[1:] or range(1, 41)):
         c = b.new_context(timezone_id="UTC")
         try:
             run(i, c)

@@ -19,7 +19,6 @@ for (const n of fs.readdirSync(".").filter((x) => /^\d+$/.test(x))) {
   }
 }
 for (const n of fs.readdirSync(".").filter((x) => /^\d+$/.test(x))) {
-  if (version === 7 && Number(n) > 20) continue;
   const dir = n + "/" + version + "/";
   const read = (f) => fs.readFileSync(dir + f, "utf8");
   for (const file of fs.readdirSync(dir).filter((x) => x.endsWith(".js")))
@@ -32,6 +31,8 @@ for (const n of fs.readdirSync(".").filter((x) => /^\d+$/.test(x))) {
       ";({alphabet,codesFor,wordsFor})",
     context,
   );
+  if (version === 7)
+    assert.equal(read("news.js"), fs.readFileSync("1/7/news.js", "utf8"), dir);
   const html = read("index.html");
   const build = html.match(/name="news-build" content="([a-f0-9]+)"/)?.[1];
   const key = read("pwa-install.js").match(/const buildKey = '([a-f0-9]+)'/)?.[1];
@@ -61,6 +62,14 @@ for (const n of fs.readdirSync(".").filter((x) => /^\d+$/.test(x))) {
     .filter((x) => x.endsWith("webmanifest"))) {
     const manifest = JSON.parse(read(name));
     assert(manifest.id.includes("/news/" + dir));
+    if (version === 7) {
+      assert.equal(manifest.id, "/9062/news/" + dir + "index.html");
+      assert.equal(manifest.start_url, "./index.html");
+      assert.equal(manifest.scope, "./");
+      assert.equal(manifest.display, "standalone");
+      for (const size of ["192x192", "512x512"])
+        assert(manifest.icons.some(icon => icon.type === "image/png" && icon.sizes === size), dir);
+    }
     for (const icon of manifest.icons)
       assert(fs.existsSync(dir + icon.src.split("?")[0]));
   }
