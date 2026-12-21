@@ -38,6 +38,8 @@ for j, lang in enumerate(["hu", "en"]):
     for i, pair in enumerate(pairs, 1):
         assert i in idx[pair[j]]
 manifest = json.loads((app / "manifest.webmanifest").read_text())
+# Chromium resolves manifest IDs against the origin, not the manifest folder.
+assert manifest["id"] == "/9062/numeric_dictionary/1/1/index.html"
 assert manifest["display"] == "standalone" and (app / manifest["start_url"]).exists()
 for icon in manifest["icons"] + [{"src": "apple.png", "sizes": "180x180"}]:
     png = (app / icon["src"]).read_bytes()
