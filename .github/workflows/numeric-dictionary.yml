@@ -1,0 +1,32 @@
+name: Numeric Dictionary integrity
+on:
+  pull_request:
+    paths: ['numeric_dictionary/**', 'news/1/**/*.dic', 'news/2/**/english-dictionary*.txt', '.github/workflows/numeric-dictionary.yml']
+  push:
+    paths: ['numeric_dictionary/**', 'news/1/**/*.dic', 'news/2/**/english-dictionary*.txt', '.github/workflows/numeric-dictionary.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            numeric_dictionary
+            news/1
+            news/2
+          fetch-depth: 2
+      - name: Verify the previous registry and generated dictionaries
+        working-directory: numeric_dictionary
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then BASE=752365645eae437a8e2d157aafd2984ad289a452; fi
+          git fetch --depth=1 --filter=blob:none origin "$BASE"
+          if ! git cat-file -e "$BASE:numeric_dictionary/registry.csv"; then
+            BASE=752365645eae437a8e2d157aafd2984ad289a452
+            git fetch --depth=1 --filter=blob:none origin "$BASE"
+          fi
+          python3 test_data.py "$BASE"
+          sha256sum -c SHA256SUMS

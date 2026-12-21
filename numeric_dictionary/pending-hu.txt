@@ -11219,7 +11219,6 @@ egeraracsa
 egerbakta
 egerbocs
 egercsehi
-egerek
 egerfarmos
 egerlövő
 egerszalók
@@ -11326,7 +11325,6 @@ egyez
 egyezer
 egyezred
 egyezredik
-egyezrek
 egyezren
 egyezőség
 egyfelvonásos
@@ -11471,7 +11469,6 @@ egzisztál
 egzotikum
 egzámen
 egál
-egér
 egérfarkfüvek
 egérfarkfű
 egérke
@@ -11605,7 +11602,6 @@ eldologiasodás
 eleddig
 eledel
 elefantiázis
-elefánt
 elefántcsontfehér
 elegen
 elegyit
@@ -13017,7 +13013,6 @@ ezelőtti
 ezelőttiek
 ezenfölül
 ezenközben
-ezer
 ezerakkora
 ezerannyi
 ezerarcúság
@@ -13137,10 +13132,8 @@ ezredszeri
 ezredszerre
 ezredvég
 ezredvégi
-ezrek
 ezrelék
 ezren
-ezres
 ezrivel
 ezt
 eztán
@@ -13400,7 +13393,6 @@ faricskál
 faringoszkóp
 farizeizmus
 farizeuskodik
-farkas
 farkasbogyó
 farkasboroszlán
 farkasdy
@@ -19153,7 +19145,6 @@ hatezer
 hatezerfelé
 hatezred
 hatezredik
-hatezrek
 hatezren
 hatezres
 hatfelé
@@ -19760,7 +19751,6 @@ hellenizmus
 hellenizáció
 heller
 hellmich
-helló
 helmeczy
 helmholtz
 helsingfors
@@ -21685,7 +21675,6 @@ háromezer
 háromezerfelé
 háromezred
 háromezredik
-háromezrek
 háromezren
 háromezres
 háromfa
@@ -21924,7 +21913,6 @@ hétezer
 hétezerfelé
 hétezred
 hétezredik
-hétezrek
 hétezren
 hétezres
 hétfelé
@@ -26143,7 +26131,6 @@ kilencezer
 kilencezerfelé
 kilencezred
 kilencezredik
-kilencezrek
 kilencezren
 kilencezres
 kilencfelé
@@ -29366,7 +29353,6 @@ kétezerschillinges
 kétezerzłotys
 kétezred
 kétezredik
-kétezrek
 kétezren
 kétezres
 kétfelé
@@ -32635,7 +32621,6 @@ magvaspáfrány
 magvaszakadt
 magvaváló
 magy
-magyar
 magyar ajkú
 magyar nyelvű
 magyarabb
@@ -38393,7 +38378,6 @@ nyolcezer
 nyolcezerfelé
 nyolcezred
 nyolcezredik
-nyolcezrek
 nyolcezren
 nyolcezres
 nyolcfelé
@@ -39047,7 +39031,6 @@ négyezerfelé
 négyezet
 négyezred
 négyezredik
-négyezrek
 négyezren
 négyezres
 négyfelé
@@ -49266,7 +49249,6 @@ számítol
 számítástechnika
 számítástechnikus
 számítódik
-számítógép
 számítógépezik
 szánakozik
 szánalomraméltó
@@ -49363,7 +49345,6 @@ szászváros
 szászy
 száva
 szávay
-száz
 száz-egynéhány
 századakkora
 századannyi
@@ -49379,7 +49360,6 @@ századszorra
 századvég
 századírnok
 százalékol
-százan
 százannyi
 százannyian
 százas
@@ -55711,7 +55691,6 @@ viszketegség
 viszkozimetria
 viszkóz
 viszkóza
-viszlát
 viszló
 viszolygás
 viszolygó
@@ -59872,7 +59851,6 @@ złoty
 ötezerzłotys
 ötezred
 ötezredik
-ötezrek
 ötezren
 ötezres
 ötfelé

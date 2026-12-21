@@ -1,1 +1,167 @@
-<!doctype html><html lang="hu"><meta charset="utf-8"><title>Numeric Dictionary</title><h1>Numeric Dictionary</h1><p>Nyelvfüggetlen, állandó numerikus fogalomazonosítók.</p><p>A kiosztott azonosító nem változhat és nem használható fel más fogalomhoz. Új fogalom új azonosítót kap. A fordítások javíthatók a fogalom megváltoztatása nélkül. A tervezett központi adatállomány nyílt UTF-8 JSON és CSV formátumú.</p><p>Első nyelvpár: <a href="1/1/readme.html">magyar–angol</a>.</p></html>
+<!doctype html>
+<html lang="hu">
+  <meta charset="utf-8" /><title>Numeric Dictionary</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" /><style>
+    body {
+      max-width: 48rem;
+      margin: 3rem auto;
+      padding: 0 1rem;
+      color: #122b46;
+      font: 17px/1.6 system-ui;
+      overflow-wrap: anywhere;
+    }
+    a {
+      color: #006d65;
+    }
+    pre {
+      overflow: auto;
+      background: #edf5fa;
+      padding: 1rem;
+    }
+  </style>
+  <h1>Numeric Dictionary</h1>
+  <p>
+    <a href="1/1/index.html">Szótár megnyitása</a> ·
+    <a href="1/readme.html">Magyar–angol</a> ·
+    <a href="CHANGELOG.md">Változásnapló</a>
+  </p>
+  <h2>Állandó fogalomazonosítók</h2>
+  <p>
+    A 2. adatkiadás 141 067 azonosítót tartalmaz. Egy rekord egy adott magyar és
+    angol fordítási pár által kijelölt jelentést rögzít. A két szó együtt a
+    jelentés horgonya. A közös címszó önmagában nem igazolja, hogy két jelentés
+    azonos. A rendszer ezért nem von össze automatikusan szinonimákat. Két rokon
+    értelmű pár külön számot is kaphat, az azonos írású párok finomabb
+    jelentéskülönbségei pedig nincsenek külön jelölve. Ez a szótár nem lektorált
+    fogalmi ontológia.
+  </p>
+  <p>
+    A <a href="registry.csv">registry.csv</a> csak bővíthető. Mezői az id,
+    original_hu és original_en. A pozitív egész azonosítók 1-től folytonosan
+    növekednek. Törölni, átrendezni és újra kiosztani tilos. A böngésző csak
+    olvassa őket. A számokat soha ne generáld újra rendezett címszólistából.
+  </p>
+  <p>
+    A <a href="concepts.json">concepts.json</a> UTF-8 objektum. A version
+    monoton növekvő egész adatkiadás, a columns a mezőnevek sorrendje, a rows
+    azonosító szerint rendezett tömbök listája. Az első három oszlop rendre id
+    (egész), hu és en (szöveg). Új nyelvekhez a columns és a sorok végére új
+    nyelvkód és fordítás kerülhet, ismeretlen fordításnál üres karakterlánccal.
+    Azonos jelentéshez a meglévő sor bővítendő. A
+    <a href="concepts.csv">concepts.csv</a> azonos sorokat tartalmaz, első sora
+    a columns. Mindkét CSV UTF-8, BOM nélkül, vesszővel, LF sorvéggel, szükség
+    esetén dupla idézőjellel és megkettőzött belső idézőjellel. A CSV kiadását a
+    vele együtt archivált JSON és SHA256SUMS azonosítja.
+  </p>
+  <h2>Származás és licencek</h2>
+  <ul>
+    <li>
+      A news/1 és news/2 hat-hat fájljának útvonala, bájtmérete, sorszáma és
+      SHA-256 lenyomata a <a href="sources.json">sources.json</a> fájlban
+      található. Az egy nyelvhez tartozó példányok megegyeznek. Magyar Ispell
+      1.9, Németh László és Godó Ferenc,
+      <a href="dictionary-source.txt">forrás</a>,
+      <a href="dictionary-license.txt">MPL 2.0</a>. A morfológiai kódok
+      feloldásához ugyanannak a LibreOffice-revíziónak a hu_HU.aff fájlját
+      használtuk. Az angol lista a SCOWL és GNU Aspell állományokból származik,
+      <a href="LICENSE-DICTIONARY.txt">szerzők és engedélyek</a>.
+    </li>
+    <li>
+      <a href="https://freedict.org/">FreeDict</a>, Vony Attila és Bui Pol
+      (1999), FreeDict Project. A hun-eng 0.4.1 GPL 2.0, az eng-hun 0.2.1 GPL
+      2.0 vagy későbbi. A feldolgozott kétnyelvű adatbázis és indexek
+      <a href="COPYING">GPL 2.0</a> alatt érhetők el, garancia nélkül. A
+      származtatott szólisták eredeti jogi közleményeit is őrizd meg. Az eredeti
+      TEI-k letöltését a <a href="fetch.sh">fetch.sh</a>, az ellenőrzőösszegeket
+      az external.sha256 tartalmazza.
+    </li>
+    <li>
+      <a href="https://wordnet.princeton.edu/">Princeton WordNet 3.0</a>,
+      NLTK-adatcsomag, <a href="WORDNET.txt">licenc</a>. Az angol tövekhez és
+      címszóellenőrzéshez használtuk.
+    </li>
+  </ul>
+  <h2>Feldolgozás és korlátok</h2>
+  <p>
+    A magyar fájlok első sora 97 663-at jelez, a tényleges bejegyzésszám
+    fájlonként 97 581. A program minden sort beolvas, a számlálófejléceket
+    kihagyja, a Hunspell-jelzőket leválasztja, kisbetűs NFC alakra normalizál és
+    nyelvenként összevonja az ismétlődéseket. Ez tulajdonneveket is érint. A
+    feldolgozottság a besorolt egyedi szavak aránya, a lefedettség csak a
+    kereshető megfeleléshez jutott eredeti szavaké. A
+    <a href="pending-hu.txt">magyar</a> és
+    <a href="pending-en.txt">angol</a> várólista soronként egy bejegyzést őriz.
+  </p>
+  <p>
+    A forms.json két objektuma a magyar, majd az angol alakokat rendeli szótári
+    tövekhez. Magyarul az AM táblázat st mezőjét használjuk ismert tövekre, a
+    képzett alakok és főnévi névmások kizárásával. A lista kötött tőváltozatokat
+    is tartalmaz. Angolul a WordNet kivételeit és toldalékszabályokat
+    használjuk, ha az alaknak nincs önálló WordNet-címszava és csak egy tövet
+    találunk. A fel nem ismert alakok saját tőként szerepelnek a becslésben.
+    Kereséskor a közvetlen fordítás elsőbbséget élvez.
+  </p>
+  <p>
+    A sources.py mindkét TEI-ben megköveteli a párt. Javítja a régi magyar ô, õ
+    és û írásmódot, eltávolítja az angol főnévi igenév to jelölését és az utána
+    felsorolt ragozást. Betűkből és egyszerű elválasztókból álló találatokat
+    vesz át, ha legalább az egyik oldal News-címszó vagy azonosított tő.
+    Egyszavas párokat WordNet-címszó alapján is átvesz. A két FreeDict közös
+    eredetű, így előfordulhatnak régies, szakszótári, szleng vagy hibás
+    találatok. A <a href="preferred.csv">preferred.csv</a> a kiadás saját
+    szerkesztésű, gyakori fordításait tartalmazza. Ezek előre kerülnek a
+    találati listában. 26 pár innen származó kiegészítés. A többi találat
+    azonosító szerint következik.
+  </p>
+  <h2>Frissítés és ellenőrzés</h2>
+  <p>
+    Python 3.12 és Git szükséges. A numeric_dictionary mappából, a legutóbbi
+    elfogadott kiadáson állva futtasd a parancsokat. Az eredeti News-fájlok
+    maradjanak a helyükön.
+  </p>
+  <pre>
+python3 test_data.py HEAD
+sha256sum -c SHA256SUMS
+bash fetch.sh ../../inputs
+python3 build.py --import HEAD ../../inputs
+python3 test_data.py HEAD</pre>
+  <p>
+    Az import csak új párokat fűz hozzá. Kézi adatváltozásnál növeld a version
+    értékét. Fordításjavításkor a registry.csv érintetlen marad. A
+    corrections.json listájához fűzd hozzá az új verziót, az ID-t, a korábbi és
+    a javított szópárt tartalmazó négytagú tömböt. Egyik nyelvnek változatlannak
+    kell maradnia. A jelentés azonosságát lektor ellenőrizze. Futtasd a
+    <code>python3 build.py --export HEAD</code> parancsot. A build ellenőrzi a
+    korábbi Git-változatot, a folytonosságot, az egyediséget és a javításokat.
+    Az ellenőrzés alapja HEAD helyett megbízható kiadási commit is lehet. A
+    <code>python3 test_data.py KIADÁSI_SHA</code> írás nélkül ellenőriz. A
+    GitHub Actions ugyanezt vizsgálja változtatáskor. A közvetlen feltöltés
+    megakadályozásához az ág védelménél kötelezővé kell tenni a verify
+    ellenőrzést.
+  </p>
+  <p>
+    Az offline pairs.json az első két nyelvi oszlopot tartalmazza, a tömbindex
+    az ID mínusz egy. A hu.json és en.json rendezett [kulcs, ID-lista] sorokból
+    áll. A worker a nyelvi indexeket azonos algoritmussal kezeli. Kiadáskor az
+    sw.js cacheId értékét új véletlen 32 jegyű hexadecimális számra kell
+    cserélni. Korábbi gyorsítótárból kizárólag saját, ismert azonosítójú példány
+    törölhető.
+  </p>
+  <h2>Mentés és helyreállítás</h2>
+  <p>
+    Minden kiadáskor archiváld a teljes numeric_dictionary fát, a
+    News-forrásokat, az inputs könyvtárat, a Git-előzményeket és a kiadás
+    commitját. Tarts három példányt kétféle adathordozón, egyet más helyszínen.
+    A SHA256SUMS és az external.sha256 független, írásvédett másolatát is őrizd
+    meg. Évente ellenőrizd az olvashatóságot, próbáld ki a visszaállítást és
+    rendszeresen cseréld a hordozókat.
+  </p>
+  <p>
+    Helyreállításkor külön könyvtárban állítsd vissza az utolsó igazolt kiadást.
+    Ellenőrizd a lenyomatokat és a test_data.py eredményét az archivált
+    Git-revízióval. Sérült exportot csak hiteles központi adatokból építs újra.
+    Ha bármely újabb kiosztás hiányozhat, állítsd le az új számok kiadását a
+    teljes nyilvántartás helyreállításáig. A böngésző adatai ehhez nem
+    szükségesek.
+  </p>
+</html>

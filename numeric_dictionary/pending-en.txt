@@ -12939,7 +12939,6 @@ childlessnesses
 childlikenesses
 childness
 childproofs
-childs
 childwite
 chileanize
 chilhowee
@@ -22951,7 +22950,6 @@ eleotridae
 elephanta
 elephantic
 elephantoid
-elephants
 elettaria
 eleusinianism
 eleut
@@ -32048,7 +32046,6 @@ hellhound
 hellicats
 hellion
 hellishnesses
-hello
 hellova
 hellship
 hellwards
@@ -33698,12 +33695,10 @@ humus
 humvees
 hunchakist
 hunder
-hundreder
 hundredor
 hundredth
 huneker
 hungaria
-hungary
 hungerful
 hungerproof
 hungover
@@ -86921,7 +86916,6 @@ woiwode
 wokowi
 wolcottville
 wolds
-wolf
 wolfcoal
 wolfen
 wolffian
@@ -86950,7 +86944,6 @@ womanization
 womanlier
 womanliness
 womanpost
-womans
 wombing
 wombside
 womenswears
