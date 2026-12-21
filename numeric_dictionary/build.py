@@ -134,6 +134,8 @@ def build(mode, base, root):
         Path("concepts.csv"): table([db["columns"]] + rows),
         morph: dump(maps),
     }
+    # The English 1.0 release is frozen. Later anchors belong to the shared registry.
+    rows = rows[:141067]
     data = {"pairs.json": dump([r[1:3] for r in rows])}
     stats = {
         "Forrássorok": lines,
@@ -182,7 +184,7 @@ def build(mode, base, root):
         {
             "Kétnyelvű szópárok": len(rows),
             "Egyedi fogalmak": len(rows),
-            "Kiosztott azonosítók": len(old),
+            "Kiosztott azonosítók": len(rows),
             "Legkisebb ID": rows[0][0],
             "Legnagyobb ID": rows[-1][0],
             "Összevont szinonimák": len(db.get("synonyms", [])),
@@ -196,6 +198,22 @@ def build(mode, base, root):
     out[Path("sources.json")] = dump(files)
     out[Path("corrections.json")] = dump(changes)
     out[preferred] = preferred.read_text()
+    for name in [
+        "senses-de.json",
+        "reviewed-de.csv",
+        "forms-de.json",
+        "kaikki.json",
+        "extra-Hungarian.json",
+        "extra-German.json",
+        "sources-de.json",
+        "pending-de-hu.txt",
+        "pending-de-de.txt",
+        "2/1/pairs.json",
+        "2/1/hu.json",
+        "2/1/de.json",
+        "2/1/stats.json",
+    ]:
+        out[Path(name)] = Path(name).read_text()
     out[checks] = "".join(
         hashlib.sha256(s.encode()).hexdigest() + "  " + str(p) + "\n"
         for p, s in out.items()

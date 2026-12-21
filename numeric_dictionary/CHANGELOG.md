@@ -1,5 +1,9 @@
 # Numeric Dictionary 1.0
 
+## 3. adatkiadás
+
+- A korábbi 141 067 horgony megtartásával a 141 068–154 732 tartomány kiosztása, de és hu_aliases oszlopok, saját magyar–német offline indexek.
+
 ## 2. adatkiadás
 
 - A kiválasztott gyakori fordítások előresorolása és 26 új pár hozzáadása 141 042 és 141 067 között. Az első adatkiadás összes horgonya változatlan.

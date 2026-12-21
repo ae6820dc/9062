@@ -110,7 +110,22 @@ jobs:
               function goBack(){{ current.pop(); render(); }}
               render();
             </script>
-          <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js", {{scope: "./", updateViaCache: "none"}}).catch(console.error);</script></body>
+          <script>
+          if (location.pathname.endsWith("/")) {{
+            location.replace("./index.html" + location.search + location.hash);
+          }} else if ("serviceWorker" in navigator) {{
+            (async () => {{
+              const sw = navigator.serviceWorker;
+              const registration = await sw.register("./sw.js", {{scope: "./index.html", updateViaCache: "none"}});
+              await sw.ready;
+              const root = new URL("./", location.href).href;
+              for (const old of await sw.getRegistrations()) {{
+                if (old.scope === root && old.active?.scriptURL === root + "sw.js" &&
+                    registration.active) await old.unregister();
+              }}
+            }})().catch(console.error);
+          }}
+          </script></body>
           </html>'''
 
           Path('index.html').write_text(html, encoding='utf-8')

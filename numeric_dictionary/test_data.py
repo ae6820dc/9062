@@ -26,11 +26,7 @@ stats = dict(json.loads((app / "stats.json").read_text()))
 words, files, lines, entries = inventory()
 assert stats["Forrássorok"] == sum(v[1] for v in files.values())
 assert stats["Ismétlődések"] == entries - sum(map(len, words))
-assert (
-    stats["Egyedi fogalmak"]
-    == len(pairs)
-    == len(json.loads(central.read_text())["rows"])
-)
+assert stats["Egyedi fogalmak"] == len(pairs) == 141067
 for j, lang in enumerate(["hu", "en"]):
     idx = dict(json.loads((app / (lang + ".json")).read_text()))
     pending = set(Path("pending-" + lang + ".txt").read_text().splitlines())
@@ -49,3 +45,55 @@ for icon in manifest["icons"] + [{"src": "apple.png", "sizes": "180x180"}]:
         and "%dx%d" % struct.unpack(">II", png[16:24]) == icon["sizes"]
     )
 print("IDs, translations, inventory, indexes, PWA OK")
+
+import subprocess, csv
+from german import read, generate
+
+db = read(central)
+rows = db["rows"]
+prior = json.loads(
+    subprocess.check_output(
+        [
+            "git",
+            "show",
+            (sys.argv[1] if len(sys.argv) > 1 else "HEAD")
+            + ":numeric_dictionary/concepts.json",
+        ]
+    )
+)
+assert db["columns"][: len(prior["columns"])] == prior["columns"]
+assert len(rows) >= len(prior["rows"])
+for old, new in zip(prior["rows"], rows):
+    assert old[0] == new[0]
+    assert all(not a or a == b for a, b in zip(old[3:], new[3:]))
+assert [r[1:3] for r in rows[: len(pairs)]] == pairs
+for p, s in generate().items():
+    assert p.read_bytes() == s.encode(), p
+de = Path("2/1")
+data = read(de / "pairs.json")
+assert len(set(map(tuple, data))) == len(data)
+assert all(
+    row in data
+    for row in [
+        [1, "alma", "Apfel"],
+        [2, "ház", "Haus"],
+        [8, "ég", "Himmel"],
+        [9, "ég", "brennen"],
+        [10, "vár", "Burg"],
+        [11, "vár", "warten"],
+    ]
+)
+for lang, col in [("hu", 1), ("de", 2)]:
+    idx = {
+        w: list(map(int, v.split(",")))
+        for w, v in (s.split("\t") for s in read(de / (lang + ".json")))
+    }
+    for k, row in enumerate(data):
+        assert k in idx[row[col].lower()]
+assert all(
+    d[0].isupper()
+    for h, e, pos, sense, ds in read("senses-de.json")
+    if pos == "noun"
+    for d in ds
+)
+print("German anchors, coverage, forms, indexes and exports OK")

@@ -25,6 +25,10 @@
     <a href="1/readme.html">Magyar–angol</a> ·
     <a href="CHANGELOG.md">Változásnapló</a>
   </p>
+  <h2>3. adatkiadás · <a href="2/1/readme.html">magyar–német 1.0</a></h2>
+  <p>A 154 732 sor első 141 067 magyar–angol horgonya változatlan. Az angol 1.0 exportja ezen a határon rögzített. A de és hu_aliases mezőkben a függőleges vonal az azonos jelentéshez sorolt változatokat választja el. 29 177 fogalom rendelkezik német fordítással. A két külön listában megmaradtak a <a href="pending-de-hu.txt">magyar</a> és <a href="pending-de-de.txt">német</a> függő tételek, egy sorban a kis- és nagybetűs változatokkal.</p>
+  <p>Az ellenőrzéshez a numeric_dictionary mappában futtasd a python test_data.py ELŐZŐ_COMMIT és sha256sum -c SHA256SUMS parancsokat. Az offline német export újraépítése python german.py --write, majd python build.py --export ELŐZŐ_COMMIT. A --init kizárólag a 2. kiadás egyszeri migrációja volt. Az azonosítókat a nyilvántartásból állítsd helyre.</p>
+  <p>Az extract_de.py és extra_forms.py argumentuma a <a href="kaikki.json">SHA-256 szerint azonosított</a> Kaikki JSONL fájlokat English, German és Hungarian néven tartalmazó mappa. A forrás útvonala https://kaikki.org/dictionary/LANG/kaikki.org-dictionary-LANG.jsonl, ahol LANG a megfelelő angol nyelvnév. A letöltések változhatnak. Archiváld a kivonatokat és a feldolgozóprogramokat is. A szűrt adatok a kiadás részei. Az extra_forms.py a pairs.json elkészülte után futtatható. A PWA-teszthez a tároló szülőmappájából indíts python -m http.server 8192 kiszolgálót, majd Playwright és Chromium mellett futtasd a test_pwa.py fájlt.</p>
   <h2>Állandó fogalomazonosítók</h2>
   <p>
     A 2. adatkiadás 141 067 azonosítót tartalmaz. Egy rekord egy adott magyar és

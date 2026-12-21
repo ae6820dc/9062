@@ -1,31 +1,106 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<!doctype html>
+<html lang="hu">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>9062 · Telepítés és frissítés</title>
+  <style>
+    body {
+      max-width: 48rem;
+      margin: 3rem auto;
+      padding: 0 1rem;
+      color: #122b46;
+      font: 17px/1.6 system-ui;
+      overflow-wrap: anywhere;
+    }
+    a {
+      color: #006d65;
+    }
+  </style>
+  <h1>9062 · Három külön telepíthető alkalmazás</h1>
+  <p>
+    Nyisd meg a kívánt hivatkozást a rendszer böngészőjében online. Androidon a
+    Chrome, Windows alatt a Chrome vagy Edge telepítési menüjét használd.
+    iPhone-on és iPaden a Safariban válaszd a Megosztás → Főképernyőhöz adás
+    lehetőséget. A szótár első letöltését várd meg. Az offline katalógusból
+    megnyitott egyéb programok saját offline támogatást igényelnek.
+  </p>
+  <ul>
+    <li>
+      <a href="index.html">9062</a> · manifest.webmanifest · változatlan ID
+      /9062/ · indulás és manifest- és workerhatókör /9062/index.html
+    </li>
+    <li>
+      <a href="numeric_dictionary/1/1/index.html"
+        >Numeric Dictionary 1.0 magyar–angol</a
+      >
+      · <a href="numeric_dictionary/1/1/readme.html">leírás</a>
+    </li>
+    <li>
+      <a href="numeric_dictionary/2/1/index.html"
+        >Numeric Dictionary 1.0 magyar–német</a
+      >
+      · <a href="numeric_dictionary/2/1/readme.html">leírás</a>
+    </li>
+  </ul>
+  <p>
+    A két szótár saját mappájában a manifest-v2.webmanifest az aktív manifest.
+    Az ID a fenti teljes indulási útvonal, a scope a saját könyvtár. Mindhárom
+    program saját sw.js fájlt, PNG-ikonokat és külön gyorsítótárat használ. A
+    katalógus nem tárol felhasználói beállításokat.
+  </p>
+  <h2>Mi ütközött?</h2>
+  <p>
+    A főprogram korábbi /9062/ hatóköre minden alprogram indulási címét lefedte.
+    A már telepített alkalmazást URL alapján kereső böngésző így a szótárat a
+    főprogram részének tekintheti. A régi worker szűrte a kéréseket, de ez a
+    manifest szerinti átfedést nem szüntette meg. A szótár ID-ja már
+    különbözött. Az angol és a fő manifest HTTPS-en 200-as választ és
+    application/manifest+json típust adott. Az angol telepítő a
+    beforeinstallprompt és appinstalled eseményeket figyeli, a felajánlás hiánya
+    önmagában nem bizonyít telepítést.
+  </p>
+  <p>
+    A katalógus egyetlen HTML-oldalon navigál, ezért mindkét hatókör az
+    index.html útvonalra szűkült. A könyvtárcím oda irányít. A régi és új ID és
+    start_url megegyezik alkalmazásonként. Online nyisd meg a főprogramot, zárd
+    be és indítsd újra. A régi, teljes könyvtárra regisztrált saját workert a
+    frissítés kivezeti. A WebAPK manifestfrissítése késhet. A webhely adatainak
+    törlése az azonos eredetű programokat együtt érintheti, ezért ezt kerüld
+    eltávolításkor is.
+  </p>
+  <h2>Ellenőrzés és korlátok</h2>
+  <p>
+    Linux Chromium 156, helyi HTTP localhost, tiszta profilok. A
+    numeric_dictionary/test_pwa.py a három alkalmazás mind a hat sorrendjében
+    ellenőrzi a manifestet és a telepíthetőséget, majd CDP PWA.install URL-lel
+    telepít. A böngésző három külön regisztrált alkalmazást indított a kívánt
+    címeken. A külön gyorsítótárak, a worker frissítésének lekérdezése, az
+    offline megnyitás és a soronkénti eltávolítás a megmaradó telepítések
+    ellenőrzésével sikerült. A korábbi worker migrációja mellett az angol
+    regisztráció megmaradt.
+  </p>
+  <p>
+    A régi beállításokkal a linuxos kontrollban sem jelentkezett az androidos
+    tiltás. Az Android Chrome/WebAPK pontos döntése, az iPhone, iPad és Windows
+    működése, a kezdőképernyő ikonjai és a tényleges verzióváltások ezeken az
+    eszközökön még ellenőrizendők. Mind a hat sorrendben nyisd meg az ikonokat
+    repülő üzemmódban is, majd egy program frissítése és eltávolítása után
+    ellenőrizd a másik kettő indulását és mentéseit.
+  </p>
+  <h2>Új alkalmazások</h2>
+  <p>
+    Válassz különálló testvérkönyvtárat. Ellenőrizd, hogy egyetlen más manifest
+    vagy worker útvonal-előtagja sem fedi le az új címet. Adj saját manifestet,
+    stabil, eredethez viszonyított abszolút ID-t, helyi start_url-t és ./
+    hatókört. A helyi sw.js ugyanott regisztráljon. Használj külön 192 és 512
+    px-es PNG-t és Apple Touch Icont. A telepítéshez HTTPS, helyes MIME-típus és
+    érvényes ikon szükséges. A gyorsítótárakhoz és kulcsokhoz generálj független
+    véletlen hexadecimális értékeket. Csak saját, tételesen ismert korábbi
+    cache-t törölj. A Cache Storage és localStorage közös eredetű, a név
+    szerinti elkülönítés nem biztonsági határ. Kiadáskor teszteld a telepítést
+    mindkét sorrendben, továbbá frissítést és offline indulást. A katalógus
+    módosításait a generate-index.yml sablonban is vezesd át.
+  </p>
+</html>

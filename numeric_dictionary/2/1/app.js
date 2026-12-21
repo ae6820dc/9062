@@ -1,0 +1,299 @@
+const $ = (s) => document.querySelector(s),
+  key = "e21cab6d9e2acda9b4976896c2957fde";
+const state = { id: 1, rate: 1, search: 0, random: 0 };
+try {
+  Object.assign(state, JSON.parse(localStorage.getItem(key)));
+} catch {}
+const fmt = (n) => n.toLocaleString("hu-HU", { useGrouping: "always" });
+const statusBox = $("#status"),
+  results = $("#results");
+function notice(s) {
+  statusBox.textContent = s;
+}
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+  } catch {
+    notice("A mentés nem érhető el.");
+  }
+}
+const flags = [
+  "<b>#</b>",
+  '<path fill="#ce2939" d="M0 0h30v6H0z"/><path fill="#477050" d="M0 12h30v6H0z"/>',
+  '<path fill="black" d="M0 0h30v6H0z"/><path fill="#d00" d="M0 6h30v6H0z"/><path fill="#ffce00" d="M0 12h30v6H0z"/>',
+];
+const icon = (d) =>
+  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' +
+  d +
+  '"/></svg>';
+const fields = ["Azonosító", "Magyar", "Német"].map((label, i) => {
+  const el = document.createElement("article");
+  el.innerHTML =
+    '<div><label for="q' +
+    i +
+    '">' +
+    (i
+      ? '<svg width="30" height="18" style="background:white;border-radius:3px" aria-hidden="true">' +
+        flags[i] +
+        "</svg>"
+      : flags[0]) +
+    label +
+    "</label>" +
+    (i
+      ? '<button title="' +
+        label +
+        ' felolvasása">' +
+        icon("M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q6 7 0 14") +
+        "</button>"
+      : "") +
+    '<button title="' +
+    label +
+    ' másolása">' +
+    icon("M9 9h11v12H9z M5 15H3V3h11v2") +
+    '</button></div><input disabled autocomplete="off" spellcheck="false" autocapitalize="off" id="q' +
+    i +
+    '" inputmode="' +
+    (i ? "text" : "numeric") +
+    '">';
+  $(".cards").append(el);
+  const input = el.querySelector("input");
+  if (i)
+    el.querySelector("button").onclick = () =>
+      speak(input.value, i === 1 ? "hu-HU" : "de-DE");
+  el.querySelector("button:last-child").onclick = () => copy(input.value);
+  input.onfocus = () => input.select();
+  input.onblur = () => {
+    if (current) input.value = current[i];
+  };
+  input.oninput = () => query(i, input.value, true);
+  input.onkeydown = (e) => {
+    if (e.key === "Enter") results.querySelector("button")?.click();
+  };
+  return input;
+});
+async function copy(s) {
+  if (!s) return;
+  try {
+    await navigator.clipboard.writeText(s);
+    notice("Másolva");
+  } catch {
+    prompt("Másolás kézzel", s);
+  }
+}
+function speak(s, lang) {
+  if (!s) return;
+  if (!window.speechSynthesis) return notice("A felolvasás nem támogatott.");
+  const u = new SpeechSynthesisUtterance(s);
+  u.lang = lang;
+  u.rate = state.rate;
+  const voices = speechSynthesis
+    .getVoices()
+    .filter((v) => v.lang.startsWith(lang.slice(0, 2)));
+  const voice =
+    voices.find((v) => v.localService && v.lang === lang) ||
+    voices.find((v) => v.localService) ||
+    voices.find((v) => v.lang === lang) ||
+    voices[0];
+  if (voice) u.voice = voice;
+  u.onerror = (e) => {
+    if (!["interrupted", "canceled"].includes(e.error))
+      notice("Ellenőrizd a telepített beszédhangokat.");
+  };
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+const sharedId = Number(location.hash.slice(1));
+let ids = [],
+  seq = 0,
+  current = null,
+  timer;
+const worker = new Worker("worker.js");
+const nav = [...document.querySelectorAll("nav button")];
+nav.forEach((b) => (b.disabled = true));
+function query(col, value, manual = false) {
+  const q = String(value).trim().normalize("NFC").toLowerCase();
+  seq++;
+  clearTimeout(timer);
+  results.replaceChildren();
+  current = null;
+  $("#copyAll").disabled = true;
+  if (manual) {
+    fields.forEach((f, i) => {
+      if (col !== i) f.value = "";
+    });
+    notice(q ? "Keresés…" : "Írj be egy szót vagy számot.");
+    if (!q) return;
+    timer = setTimeout(() => {
+      state.search++;
+      save();
+      worker.postMessage({ seq, col, q });
+    }, 140);
+  } else worker.postMessage({ seq, col, q });
+}
+function choose(row, active = -1) {
+  current = row;
+  state.id = row[0];
+  fields.forEach((f, i) => {
+    if (i !== active) f.value = row[i];
+    f.style.fontSize = "";
+    if (f.scrollWidth > f.clientWidth)
+      f.style.fontSize =
+        Math.max(
+          16,
+          (parseFloat(getComputedStyle(f).fontSize) * f.clientWidth) /
+            f.scrollWidth -
+            1,
+        ) + "px";
+    f.title = String(row[i]);
+  });
+  $("#copyAll").disabled = false;
+  notice("#" + fmt(row[0]) + " · " + fmt(ids.length) + " fogalom");
+  save();
+}
+worker.onerror = () => {
+  $("#retry").hidden = false;
+  $("#offline").textContent = "Az offline szótár hiányos.";
+  notice("Betöltési hiba. Töltsd újra az oldalt.");
+};
+worker.onmessage = ({ data: d }) => {
+  if (d.error) return worker.onerror();
+  if (d.ids) {
+    ids = d.ids;
+    offline(d.stored);
+    [...fields, ...nav].forEach((b) => (b.disabled = false));
+    query(
+      0,
+      ids.includes(sharedId)
+        ? sharedId
+        : ids.includes(state.id)
+          ? state.id
+          : ids[0],
+    );
+    return;
+  }
+  if (d.seq !== seq) return;
+  if (!d.rows.length) return notice("Nincs találat.");
+  if (d.exact)
+    choose(
+      d.rows[0],
+      d.col && document.activeElement === fields[d.col] ? d.col : -1,
+    );
+  else notice("Javaslatok");
+  if (d.rows.length > 1 || !d.exact) {
+    const heading = document.createElement("strong");
+    heading.textContent = d.exact
+      ? "Találatok (" + fmt(d.rows.length) + ")"
+      : "Kezdődő szavak";
+    results.append(heading);
+    for (const row of d.rows) {
+      const b = document.createElement("button");
+      b.textContent = row.join("  ·  ");
+      b.onclick = () => {
+        choose(row);
+        results.replaceChildren();
+      };
+      results.append(b);
+    }
+  }
+};
+function step(delta) {
+  const pos = ids.indexOf(state.id);
+  query(0, ids[(pos + delta + ids.length) % ids.length]);
+}
+$("#prev").onclick = () => step(-1);
+$("#next").onclick = () => step(1);
+function randomIndex(n) {
+  if (!globalThis.crypto?.getRandomValues) return Math.floor(Math.random() * n);
+  const a = new Uint32Array(1),
+    limit = 2 ** 32 - (2 ** 32 % n);
+  do {
+    crypto.getRandomValues(a);
+  } while (a[0] >= limit);
+  return a[0] % n;
+}
+$("#random").onclick = () => {
+  state.random++;
+  save();
+  query(0, ids[randomIndex(ids.length)]);
+};
+$("#copyAll").onclick = () => current && copy(current.join(" · "));
+const rate = $("#speed input");
+rate.value = state.rate;
+function tempo() {
+  $("output").value = fmt(state.rate) + "×";
+}
+tempo();
+rate.oninput = () => {
+  state.rate = Number(rate.value);
+  tempo();
+  save();
+};
+async function stats() {
+  const data = await fetch("stats.json").then((r) => r.json());
+  const dl = $("dl");
+  dl.replaceChildren();
+  for (const [k, v] of [
+    ["Keresések", state.search],
+    ["Véletlen választások", state.random],
+    ...data,
+  ]) {
+    const dt = document.createElement("dt"),
+      dd = document.createElement("dd");
+    dt.textContent = k;
+    dd.textContent = fmt(v);
+    dl.append(dt, dd);
+  }
+}
+$("#reset").onclick = () => {
+  if (confirm("Nullázod a keresések és a véletlen választások számlálóját?")) {
+    state.search = state.random = 0;
+    save();
+    stats();
+  }
+};
+document
+  .querySelectorAll("dialog")
+  .forEach((d) =>
+    d.insertAdjacentHTML(
+      "beforeend",
+      '<form method="dialog"><button>Bezárás</button></form>',
+    ),
+  );
+document.querySelectorAll("[data-page]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      $("#settings").hidePopover();
+      if (b.dataset.page === "stats")
+        stats().catch(() => {
+          $("dl").textContent = "Nem tölthető be.";
+        });
+      $("#" + b.dataset.page).showModal();
+    }),
+);
+$("#share").onclick = async () => {
+  $("#settings").hidePopover();
+  const url = location.href.split("#")[0] + "#" + state.id;
+  try {
+    if (navigator.share) await navigator.share({ title: document.title, url });
+    else await copy(url);
+  } catch (e) {
+    if (e.name !== "AbortError") await copy(url);
+  }
+};
+if (location.hash)
+  history.replaceState(null, "", location.pathname + location.search);
+
+$("#retry").onclick = () => location.reload();
+async function offline(stored) {
+  try {
+    if (!stored) throw Error();
+    await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((_, reject) => setTimeout(reject, 30000)),
+    ]);
+    $("#offline").textContent = "Offline szótár mentve";
+  } catch {
+    $("#offline").textContent = "Az offline mentés nem sikerült.";
+    $("#retry").hidden = false;
+  }
+}

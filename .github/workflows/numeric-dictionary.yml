@@ -1,9 +1,9 @@
 name: Numeric Dictionary integrity
 on:
   pull_request:
-    paths: ['numeric_dictionary/**', 'news/1/**/*.dic', 'news/2/**/english-dictionary*.txt', '.github/workflows/numeric-dictionary.yml']
+    paths: ['numeric_dictionary/**', 'news/1/**/*.dic', 'news/3/**/german-dictionary*.txt', 'news/2/**/english-dictionary*.txt', '.github/workflows/numeric-dictionary.yml']
   push:
-    paths: ['numeric_dictionary/**', 'news/1/**/*.dic', 'news/2/**/english-dictionary*.txt', '.github/workflows/numeric-dictionary.yml']
+    paths: ['numeric_dictionary/**', 'news/1/**/*.dic', 'news/3/**/german-dictionary*.txt', 'news/2/**/english-dictionary*.txt', '.github/workflows/numeric-dictionary.yml']
 permissions:
   contents: read
 jobs:
@@ -16,6 +16,7 @@ jobs:
             numeric_dictionary
             news/1
             news/2
+            news/3
           fetch-depth: 2
       - name: Verify the previous registry and generated dictionaries
         working-directory: numeric_dictionary

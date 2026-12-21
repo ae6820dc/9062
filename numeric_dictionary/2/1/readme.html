@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="hu">
+  <meta charset="utf-8" /><title>Numeric Dictionary 1.0</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" /><style>
+    body {
+      max-width: 48rem;
+      margin: 3rem auto;
+      padding: 0 1rem;
+      color: #122b46;
+      font: 17px/1.6 system-ui;
+      overflow-wrap: anywhere;
+    }
+    a {
+      color: #006d65;
+    }
+    pre {
+      overflow: auto;
+      background: #edf5fa;
+      padding: 1rem;
+    }
+  </style>
+  <h1>Numeric Dictionary 1.0</h1>
+  <a href="index.html">Magyar–német szótár megnyitása</a>
+  <p>
+    Írd be az azonosítót, a magyar vagy a német szót. A keresés figyelmen kívül
+    hagyja a kis- és nagybetűk különbségét, az ékezetek számítanak. A pontos
+    találatok mind választhatók. Ha csak szókezdet egyezik, legfeljebb 12
+    javaslat jelenik meg. A szóalakhoz tartozó szótári alak a találat
+    kiválasztásakor látható. Az Előző és Következő körbelép a két szélső
+    azonosító között.
+  </p>
+  <p>
+    A hangszóró a készülék beszédhangját használja. Internet nélküli
+    felolvasáshoz telepíts helyi magyar és német hangot. A másolás a vágólap
+    engedélyét igényelheti. A Megosztás hivatkozásában a # után a fogalom száma
+    szerepel.
+  </p>
+  <h2>Telepítés</h2>
+  <p>
+    A hárompontos menü Telepítés pontja megnyitja a böngésző telepítési ablakát,
+    ha az elérhető. Egyébként a
+    <a href="./install.html">külön telepítési oldal</a> jelenik meg.
+  </p>
+  <p>
+    Nyisd meg a HTTPS-címet internetkapcsolattal, és várd meg az első teljes
+    letöltést. Androidon a Chrome menüjében válaszd a telepítést, Windows alatt
+    az Edge vagy a Chrome telepítés ikonját. iPhone-on és iPaden a Safari
+    Megosztás menüjében válaszd a Főképernyőhöz adás lehetőséget. A böngésző
+    tárhelyének törlése után új letöltés szükséges.
+  </p>
+  <p>
+    Az utolsó kiválasztás, a sebesség és a számlálók az adott böngészőben
+    maradnak. A számláló a legalább 140 ms szünet után elküldött nem üres
+    kereséseket méri, a sikerteleneket is. A Statisztika menüben csak a két
+    használati számláló nullázható. A hárompontos menüben a Névjegy mutatja a
+    Program ID-t.
+  </p>
+  <p>
+    A szótári adatok automatikusan feldolgozott fordításokat is tartalmaznak. A
+    megfelelő jelentést mindig a szövegkörnyezet alapján válaszd ki. A
+    használathoz nincs szükség fordítószolgáltatásra.
+  </p>
+  <p>
+    <a href="../../readme.html">Adatforrások, licencek és módszertan</a> ·
+    <a href="stats.json">Kiadási statisztika</a>
+  </p>
+  <p>Program ID <code>f4c708b61863615b667326b55b24beb8</code></p>
+  <p>
+    <a href="../../../readme.html"
+      >Telepítés, hatókörök, migráció és teszteredmények</a
+    >
+  </p>
+  <h2>Adatkiadás 3</h2>
+  <p>
+    Az offline mentés állapota a gombok alatt látható. Hiba esetén ellenőrizd a
+    hálózatot és a szabad tárhelyet, majd válaszd az Újrapróbálás gombot. Az
+    induláshoz szükséges fájlokat a service worker, a három nagy adatfájlt a
+    keresést is végző Web Worker menti. Kiadásváltáskor cseréld a release.js
+    cache-azonosítóját. A helyi beállítások kulcsa maradjon változatlan.
+  </p>
+  <p>
+    Az azonosító szerinti léptetés és a véletlen választás csak német
+    fordítással rendelkező fogalmakat használ. Több fordítás azonos ID alatt is
+    megjelenhet. A címszavak és alakok bináris keresése a hu.json és de.json
+    rendezett indexében történik. A tabulátor után a pairs.json nullától induló
+    sorpozíciói állnak. Ezek nem állandó azonosítók.
+  </p>
+  <h2>Források és licencek</h2>
+  <p>
+    A News 1 Magyar Ispell és News 3 igerman98 mind a hat-hat fájlja szerepel a
+    <a href="../../sources-de.json">leltárban</a>. A német lista Bjoern Jacke és
+    Franz Michael Baumann munkáján alapul,
+    <a href="../../../news/3/1/LICENSE-DICTIONARY.txt">GPL 2 vagy 3</a>. A
+    magyar forrás MPL 2.0, a korábbi FreeDict állományok GPL-feltételeit a
+    központi dokumentáció részletezi.
+  </p>
+  <p>
+    Az
+    <a href="https://en.wiktionary.org/">angol Wiktionary közreműködőinek</a>
+    szócikkeiből a
+    <a href="https://kaikki.org/dictionary/">Kaikki.org</a> English, Hungarian
+    és German JSONL-kivonatai alapján szűrt és átalakított jelentéscsoportok és
+    szóalakok
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+    alatt szerepelnek. Az eredeti szócikk és laptörténet a címszó alapján érhető
+    el. A <a href="../../senses-de.json">jelentéstáblában</a> a második mező az
+    angol címszó, utána a szófaj és a jelentés. A külön források saját licencei
+    érvényesek.
+  </p>
+  <p>
+    A rendszer a közös jelentéscsoporton belüli fordításokat használja. Az
+    egyértelműen nem besorolható párok kimaradnak. Több német jelöltnél a német
+    szócikk angol megfelelője is szükséges. Az
+    <a href="../../reviewed-de.csv">ellenőrzött alapszavak</a> elsőbbséget
+    élveznek. Az automatikus adatokban előfordulhat fordítási vagy ragozási
+    hiba. A szótőszám becslés. A szinonimák a fogalmon belüli további
+    alakváltozatok, a többjelentésű címszavakhoz több ID tartozik. A
+    feldolgozottság a leltározást, a lefedettség a párosított News-szavak
+    arányát jelenti.
+  </p>
+  <p>
+    A böngészőteszt ellenőrzi a keresést, léptetést, véletlen választást,
+    megjegyzést, nullázást, a másolás és felolvasás paramétereit. A hangminőség
+    és a helyi hangok eszközfüggők.
+  </p>
+  <h2>Kiadási statisztika</h2>
+  <dl>
+    <dt>Forrássorok</dt>
+    <dd>2 088 348</dd>
+    <dt>Beolvasott szavak</dt>
+    <dd>2 088 342</dd>
+    <dt>Ismétlődések</dt>
+    <dd>1 832 948</dd>
+    <dt>Feldolgozott egyedi szavak</dt>
+    <dd>255 394</dd>
+    <dt>Magyar · kereshető szóalakok</dt>
+    <dd>428 454</dd>
+    <dt>Magyar · forrásfájlok</dt>
+    <dd>6</dd>
+    <dt>Magyar · első fájl mérete (B)</dt>
+    <dd>1 786 144</dd>
+    <dt>Magyar · első fájl sorai</dt>
+    <dd>97 582</dd>
+    <dt>Magyar · forrásméret (B)</dt>
+    <dd>10 716 864</dd>
+    <dt>Magyar · egyedi szavak</dt>
+    <dd>91 898</dd>
+    <dt>Magyar · szótövek (becslés)</dt>
+    <dd>80 109</dd>
+    <dt>Magyar · azonosított szóalakok</dt>
+    <dd>11 953</dd>
+    <dt>Magyar · többjelentésű címszavak¹</dt>
+    <dd>5 418</dd>
+    <dt>Magyar · párosításra vár</dt>
+    <dd>71 584</dd>
+    <dt>Magyar · lefedettség (%)</dt>
+    <dd>22,105</dd>
+    <dt>Német · kereshető szóalakok</dt>
+    <dd>88 846</dd>
+    <dt>Német · forrásfájlok</dt>
+    <dd>6</dd>
+    <dt>Német · első fájl mérete (B)</dt>
+    <dd>3 380 145</dd>
+    <dt>Német · első fájl sorai</dt>
+    <dd>250 476</dd>
+    <dt>Német · forrásméret (B)</dt>
+    <dd>20 280 870</dd>
+    <dt>Német · egyedi szavak</dt>
+    <dd>163 496</dd>
+    <dt>Német · szótövek (becslés)</dt>
+    <dd>156 144</dd>
+    <dt>Német · azonosított szóalakok</dt>
+    <dd>7 751</dd>
+    <dt>Német · többjelentésű címszavak¹</dt>
+    <dd>5 972</dd>
+    <dt>Német · párosításra vár</dt>
+    <dd>145 409</dd>
+    <dt>Német · lefedettség (%)</dt>
+    <dd>11,063</dd>
+    <dt>Kétnyelvű szópárok</dt>
+    <dd>47 301</dd>
+    <dt>Szópárok azonosítóval</dt>
+    <dd>48 659</dd>
+    <dt>Szinonimák</dt>
+    <dd>16 870</dd>
+    <dt>Egyedi fogalmak</dt>
+    <dd>29 177</dd>
+    <dt>Meglévő fogalmak új német fordításai</dt>
+    <dd>20 824</dd>
+    <dt>Kibővített régi fogalmak</dt>
+    <dd>15 512</dd>
+    <dt>Új azonosítók</dt>
+    <dd>13 665</dd>
+    <dt>Összes központi fogalom</dt>
+    <dd>154 732</dd>
+    <dt>Kiosztott azonosítók</dt>
+    <dd>154 732</dd>
+    <dt>Német fordítással</dt>
+    <dd>29 177</dd>
+    <dt>Háromnyelvű fogalmak</dt>
+    <dd>29 177</dd>
+    <dt>Legkisebb ID</dt>
+    <dd>1</dd>
+    <dt>Legnagyobb ID</dt>
+    <dd>154 732</dd>
+    <dt>Feldolgozottság (%)</dt>
+    <dd>100,0</dd>
+    <dt>pairs,json (B)</dt>
+    <dd>1 683 861</dd>
+    <dt>hu,json (B)</dt>
+    <dd>13 349 897</dd>
+    <dt>de,json (B)</dt>
+    <dd>3 154 409</dd>
+  </dl>
+</html>
