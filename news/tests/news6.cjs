@@ -3,10 +3,11 @@ process.chdir(require("node:path").join(__dirname, ".."));
 const fs = require("node:fs"),
   vm = require("node:vm"),
   assert = require("node:assert/strict");
+const version = process.env.NEWS_VERSION === "7" ? 7 : 6;
 const ids = new Set(),
   legacy = new Set();
 for (const n of fs.readdirSync(".").filter((x) => /^\d+$/.test(x))) {
-  for (let v = 1; v <= 5; v++) {
+  for (let v = 1; v < version; v++) {
     const dir = n + "/" + v;
     if (!fs.existsSync(dir)) continue;
     for (const file of fs
@@ -18,7 +19,8 @@ for (const n of fs.readdirSync(".").filter((x) => /^\d+$/.test(x))) {
   }
 }
 for (const n of fs.readdirSync(".").filter((x) => /^\d+$/.test(x))) {
-  const dir = n + "/6/";
+  if (version === 7 && Number(n) > 20) continue;
+  const dir = n + "/" + version + "/";
   const read = (f) => fs.readFileSync(dir + f, "utf8");
   for (const file of fs.readdirSync(dir).filter((x) => x.endsWith(".js")))
     new vm.Script(read(file));
@@ -66,7 +68,7 @@ for (const n of fs.readdirSync(".").filter((x) => /^\d+$/.test(x))) {
     entries = new Set();
   for (const file of cfg.files) {
     const data = read(file);
-    assert(data === fs.readFileSync(n + "/5/" + file, "utf8"));
+    assert(data === fs.readFileSync(n + "/" + (version - 1) + "/" + file, "utf8"));
     for (let word of data
       .trim()
       .split(/\r?\n/)
@@ -97,7 +99,7 @@ for (const n of fs.readdirSync(".").filter((x) => /^\d+$/.test(x))) {
   }
   assert.equal(entries.size, cfg.size, cfg.lang);
   assert.equal([...missing].join(""), "", cfg.lang);
-  assert(html.includes("6.0 · R1") && read("readme.html").includes("6.0 · R1"));
+  assert(html.includes(version + ".0 · R1") && read("readme.html").includes(version + ".0 · R1"));
   for (const name of fs
     .readdirSync(dir)
     .filter((x) => !["sw.js", "index.html"].includes(x)))
@@ -134,8 +136,8 @@ const worker = {
   },
 };
 vm.runInNewContext(
-  fs.readFileSync("1/6/alphabet.js", "utf8") +
-    fs.readFileSync("1/6/encoder.js", "utf8"),
+  fs.readFileSync("1/" + version + "/alphabet.js", "utf8") +
+    fs.readFileSync("1/" + version + "/encoder.js", "utf8"),
   worker,
 );
 worker.self.onmessage({

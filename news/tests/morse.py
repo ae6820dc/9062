@@ -2,6 +2,7 @@
 import base64
 import datetime
 import io
+import os
 import re
 import subprocess
 import sys
@@ -13,6 +14,7 @@ from playwright.sync_api import sync_playwright
 from mutagen.id3 import ID3
 from PIL import Image
 
+version = 7 if os.getenv("NEWS_VERSION") == "7" else 6
 old = set()
 
 
@@ -41,7 +43,7 @@ threading.Thread(target=s.serve_forever, daemon=True).start()
 
 
 def run(i, c):
-    d = Path(f"news/{i}/6").resolve()
+    d = Path(f"news/{i}/{version}").resolve()
     old.add(d)
     p = c.new_page()
     p.set_default_timeout(30000)
@@ -60,7 +62,7 @@ def run(i, c):
     p.on("dialog", dialog)
     e = p.evaluate
     w = p.wait_for_function
-    p.goto(f"http://127.0.0.1:{s.server_port}/news/{i}/6/")
+    p.goto(f"http://127.0.0.1:{s.server_port}/news/{i}/{version}/")
     w(
         "navigator.serviceWorker.controller && !checkingBuild && buildStatus.textContent===messages.current"
     )
@@ -147,7 +149,7 @@ def run(i, c):
         "TXXX:Language": lang,
         "TXXX:Build ID": bid,
         "TXXX:Unix timestamp ms": name[:13],
-        "TXXX:Version": "6.0 R1",
+        "TXXX:Version": f"{version}.0 R1",
         "TXXX:Generated UTC": dt.isoformat(timespec="milliseconds").replace(
             "+00:00", "Z"
         ),
@@ -157,8 +159,8 @@ def run(i, c):
         "TIT3": "Morse Edition",
         "TCON": "Morse Code",
         "TSSE": "LAME MP3",
-        "TENC": app.split(" ", 1)[1] + " 6.0 R1",
-        "WOAS": f"https://ae6820dc.github.io/9062/news/{i}/6/",
+        "TENC": app.split(" ", 1)[1] + f" {version}.0 R1",
+        "WOAS": f"https://ae6820dc.github.io/9062/news/{i}/{version}/",
     }.items():
         assert str(t[k]) == v, (k, t[k], v)
     assert (
@@ -195,7 +197,7 @@ with sync_playwright() as pw:
         args=["--no-sandbox", "--enable-precise-memory-info"],
     )
     failed = []
-    for i in map(int, sys.argv[1:] or range(1, 41)):
+    for i in map(int, sys.argv[1:] or range(1, 21 if version == 7 else 41)):
         c = b.new_context(timezone_id="UTC")
         try:
             run(i, c)

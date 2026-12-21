@@ -1,0 +1,33 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "alphabet.js",
+    "apple-touch-icon.png",
+    "config.js",
+    "dictionary-source.txt",
+    "encoder.js",
+    "icon-192.png",
+    "icon-512.png",
+    "lame-LICENSE.txt",
+    "lame-source.zip",
+    "lame.min.js",
+    "manifest-ne.webmanifest",
+    "morse.js",
+    "nepali-dictionary-01.txt",
+    "nepali-dictionary-02.txt",
+    "nepali-dictionary-03.txt",
+    "nepali-dictionary-04.txt",
+    "nepali-dictionary-05.txt",
+    "nepali-dictionary-06.txt",
+    "nepali-dictionary-07.txt",
+    "nepali-dictionary-08.txt",
+    "news.js",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css"
+  ],
+  null,
+  "a6d46098bd19573d",
+);
