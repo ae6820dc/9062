@@ -45,6 +45,8 @@
     <div class="controls">
       <button class="primary" id="toggle" type="button" aria-pressed="false">Diktálás indítása</button>
       <button id="save" type="button" disabled>Mentés HTML-be</button>
+      <button id="import" type="button" disabled>HTML importálása</button>
+      <input id="import-file" type="file" accept=".html,.htm,text/html" hidden>
       <button id="clear" type="button" disabled>Törlés</button>
     </div>
     <p class="status" id="status" role="status"></p>
@@ -57,8 +59,10 @@
     const STORAGE_KEY = 'f4193ac760e2bd58';
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const el = id => document.getElementById(id);
-    const ui = { preview:el('preview'),final:el('final'),interim:el('interim'),count:el('count'),autosave:el('autosave'),toggle:el('toggle'),save:el('save'),clear:el('clear'),status:el('status') };
+    const ui = { preview:el('preview'),final:el('final'),interim:el('interim'),count:el('count'),autosave:el('autosave'),toggle:el('toggle'),save:el('save'),import:el('import'),file:el('import-file'),clear:el('clear'),status:el('status') };
     let confirmed='', draft='', intended=false, active=null, stopping=false, terminal='', restartTimer=null, rapidEnds=0;
+    const IMPORT_LIMIT=16*1024*1024;
+    let importing=false;
     let saveState='loading', restoring=true, revision=0, saveSequence=0, lastSnapshot=null, unloadGuard=false;
     const DB_NAME='03218cb1ae3df647';
     const STORE='notes';
@@ -193,9 +197,10 @@
       ui.autosave.dataset.state=saveState;
       ui.toggle.textContent=stopping?'Leállítás…':intended?'Diktálás leállítása':'Diktálás indítása';
       ui.toggle.setAttribute('aria-pressed',String(intended));
-      ui.toggle.disabled=!Recognition||stopping||restoring;
-      ui.save.disabled=!confirmed||intended||stopping||restoring;
-      ui.clear.disabled=!entire||intended||stopping||restoring;
+      ui.toggle.disabled=!Recognition||stopping||restoring||importing;
+      ui.save.disabled=!confirmed||intended||stopping||restoring||importing;
+      ui.import.disabled=intended||stopping||restoring||importing;
+      ui.clear.disabled=!entire||intended||stopping||restoring||importing;
       const protect=!!entire&&(saveState==='memory'||saveState==='pending'||saveState==='session');
       if(protect!==unloadGuard){
         unloadGuard=protect;
@@ -295,7 +300,7 @@
       try{rec.rx.stop();}catch{finish(rec);try{rec.rx.abort();}catch{}}
     }
     ui.toggle.onclick=()=>{
-      if(stopping||restoring||!Recognition)return;
+      if(stopping||restoring||importing||!Recognition)return;
       if(intended){stop();return;}
       terminal='';rapidEnds=0;intended=true;render();
       setStatus('Diktálás indítása…');
@@ -312,7 +317,7 @@
         '<script>(function(){const button=document.getElementById("copy"),note=document.getElementById("note"),status=document.getElementById("message");button.onclick=async()=>{const text=note.textContent;try{if(navigator.clipboard){await navigator.clipboard.writeText(text);status.textContent="Kimásolva.";return;}}catch{}const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");field.style.cssText="position:fixed;left:0;top:0;opacity:0";document.body.append(field);field.focus();field.select();field.setSelectionRange(0,field.value.length);let ok=false;try{ok=document.execCommand("copy");}catch{}field.remove();if(ok){status.textContent="Kimásolva.";button.focus();}else{const range=document.createRange();range.selectNodeContents(note);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent="A szöveg kijelölve. Válaszd a Másolás parancsot.";}};})();</scr'+'ipt></body></html>';
     }
     ui.save.onclick=()=>{
-      if(!confirmed||intended||stopping)return;
+      if(!confirmed||intended||stopping||importing)return;
       const time=Date.now(),name=Math.floor(time/1000)+'.html';
       const link=document.createElement('a');
       const url=URL.createObjectURL(new Blob([exportHtml(confirmed,time)],{type:'text/html;charset=utf-8'}));
@@ -321,8 +326,46 @@
       setTimeout(()=>URL.revokeObjectURL(url),2000);
       setStatus('HTML-letöltés elindítva: '+name);
     };
+    function readExportedNote(html){
+      // Read only the escaped text emitted by this app; never parse or mount foreign HTML.
+      if(!html.includes('<title>Mentett Hang Jegyzet</title>')||!html.includes('Program ID: '+PROGRAM_ID+'</footer>'))return null;
+      const match=/<pre id="note">([\s\S]*?)<\/pre>/i.exec(html);
+      if(!match||/[<>]/.test(match[1]))return null;
+      const encoded=match[1].replace(/^\r?\n/,'').replace(/\r\n?/g,'\n');
+      return encoded.replace(/&(amp|lt|gt);/g,(_match,name)=>({amp:'&',lt:'<',gt:'>'})[name]);
+    }
+    ui.import.onclick=()=>{
+      if(!intended&&!stopping&&!restoring&&!importing)ui.file.click();
+    };
+    ui.file.onchange=async()=>{
+      const file=ui.file.files?.[0];
+      ui.file.value='';
+      if(!file||intended||stopping||restoring||importing)return;
+      if(file.size>IMPORT_LIMIT){
+        setStatus('A HTML-fájl túl nagy az importáláshoz (legfeljebb 16 MB).');
+        return;
+      }
+      importing=true;
+      render();
+      setStatus('HTML-jegyzet beolvasása…');
+      try{
+        const text=readExportedNote(await file.text());
+        if(text===null){setStatus('Ez nem a Hang Jegyzetből mentett HTML-fájl. A jegyzeted nem változott.');return;}
+        if(!text.trim()){setStatus('A kiválasztott fájlban nincs jegyzetszöveg.');return;}
+        const appending=!!confirmed;
+        if(appending&&!window.confirm('Hozzáfűzöd az importált szöveget a jelenlegi jegyzet végéhez?')){
+          setStatus('Az importálást megszakítottad. A jegyzeted nem változott.');
+          return;
+        }
+        confirmed=appending?confirmed+'\n\n'+text:text;
+        draft='';
+        checkpoint();
+        setStatus(appending?'Az importált szöveg a jegyzet végére került.':'A jegyzet beolvasva. Folytathatod a diktálást.');
+      }catch{setStatus('Nem sikerült beolvasni a fájlt. A jegyzeted nem változott.');}
+      finally{importing=false;render();}
+    };
     ui.clear.onclick=()=>{
-      if(intended||stopping||!confirmed)return;
+      if(intended||stopping||importing||!confirmed)return;
       if(!window.confirm('Törlöd a jelenlegi jegyzet szövegét? A már letöltött fájlok megmaradnak.'))return;
       confirmed='';draft='';const saved=checkpoint();render();
       setStatus('A jegyzet törölve.');
