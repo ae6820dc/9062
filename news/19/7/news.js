@@ -73,6 +73,10 @@ const readingState = setupNewsReadingState({
   search,
   getStories: () => stories,
   openStory,
+  readRecord,
+  writeRecord,
+  getSignature: batchSignature,
+  onError: storageError,
 });
 
 const speakerStories = new WeakMap();
@@ -247,6 +251,7 @@ async function generateBatch() {
   await writeRecord(storageKey, stories);
   saveVisualProgress();
   render();
+  readingState.save();
 }
 
 function showLastDigits() {
@@ -605,6 +610,14 @@ function visualButton(h, p, story) {
       const part = parts.find(g => g.end > offset) || parts[0];
       if (!part) { i++; offset = 0; s.timer = setTimeout(step, 0); return; }
       previousWord?.classList.remove("visual-word-active");
+      if (autoScroll && !previous && i > 0) {
+        // A resumed word can be outside the viewport after reload or reflow.
+        const box = w.getBoundingClientRect();
+        const bounds = detail.open && detail.contains(w) ? detail.getBoundingClientRect()
+          : { top: 0, bottom: window.innerHeight };
+        if (box.top < Math.max(0, bounds.top) || box.bottom > Math.min(window.innerHeight, bounds.bottom))
+          w.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      }
       if (autoScroll && previous) {
         // Use the same character geometry as fragment detection.
         // A range at a hyphenation boundary may include the preceding line.
@@ -824,6 +837,7 @@ newButton.disabled = true;
     if (stories.length) {
       if (!stored?.length) await writeRecord(storageKey, stories);
       await restoreVisualProgress();
+      await readingState.load();
       render();
       readingState.restore();
     }

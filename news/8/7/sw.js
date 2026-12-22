@@ -22,5 +22,5 @@ configureNewsWorker(
     "style.css"
   ],
   null,
-  "e032734f5cd1532e",
+  "7a6a06d0c21fde08",
 );

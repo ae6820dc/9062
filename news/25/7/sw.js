@@ -22,5 +22,5 @@ configureNewsWorker(
     "sv-dictionary.txt"
   ],
   null,
-  "f854996f94877817",
+  "7a6a06d0c21fde19",
 );
