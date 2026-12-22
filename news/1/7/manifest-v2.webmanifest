@@ -1,6 +1,6 @@
 {
   "name": "Világrengető Hírek 7",
-  "short_name": "Hírek 7",
+  "short_name": "Világrengető Hírek 7",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
