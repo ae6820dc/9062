@@ -459,6 +459,8 @@ function visibleReader() {
   )
     return visualSession.button;
   if (detail.open) return buttons[0];
+  // Manual scrolling must not redirect Resume to a different article.
+  if (pausedVisual && buttons.includes(pausedVisual.button)) return pausedVisual.button;
   const y = window.innerHeight / 2;
   return (
     buttons.find((b) => {
@@ -629,13 +631,16 @@ function visualButton(h, p, story) {
       if (!part && restoring) return stopVisual();
       if (!part) { i++; offset = 0; s.timer = setTimeout(step, 0); return; }
       previousWord?.classList.remove("visual-word-active");
-      if (!restoring && autoScroll && !previous && i > 0) {
-        // A resumed word can be outside the viewport after reload or reflow.
-        const box = w.getBoundingClientRect();
-        const bounds = detail.open && detail.contains(w) ? detail.getBoundingClientRect()
-          : { top: 0, bottom: window.innerHeight };
-        if (box.top < Math.max(0, bounds.top) || box.bottom > Math.min(window.innerHeight, bounds.bottom))
-          w.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      // Center the active fragment once, independently of relative line tracking.
+      if (!restoring && !previous) {
+        const inDialog = detail.open && detail.contains(w);
+        const center = inDialog
+          ? detail.getBoundingClientRect().top + detail.clientTop + detail.clientHeight / 2
+          : window.innerHeight / 2;
+        const rect = part.range.getBoundingClientRect();
+        (inDialog ? detail : window).scrollBy({
+          top: rect.top + rect.height / 2 - center, left: 0, behavior: "instant",
+        });
       }
       if (autoScroll && previous) {
         // Use the same character geometry as fragment detection.

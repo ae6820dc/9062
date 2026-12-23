@@ -22,5 +22,5 @@ configureNewsWorker(
     "tr-dictionary.txt"
   ],
   null,
-  "bae5c2a22de494ee",
+  "40c54cb2183e3d8f",
 );

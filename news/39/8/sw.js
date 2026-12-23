@@ -22,5 +22,5 @@ configureNewsWorker(
     "sw-dictionary.txt"
   ],
   null,
-  "871905d99b73824d",
+  "e64ad3debe771312",
 );
