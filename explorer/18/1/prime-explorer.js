@@ -20,6 +20,11 @@ function buildNumberFolders() {
 const symbols = buildNumberFolders();
 let path=[],history=[[]],cursor=0,listMode=false,currentFiles=[],folderOrder=[],database=null,ready=false,busy=false;
 const $=id=>document.getElementById(id);
+function scrollAddressToEnd(){
+  const input=$('address');
+  input.scrollLeft=input.scrollWidth;
+}
+new ResizeObserver(scrollAddressToEnd).observe($('address'));
 const playerFolders=['Player0','Player1','Player2','Player3'];
 const resultFolders=['R0','R1','R2','R3'];
 const isResult=name=>resultFolders.includes(name);
@@ -170,7 +175,7 @@ async function initialize(){notice('Opening saved game…');try{database=await o
 let toastTimer;
 function toast(s){$('toast').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',3500);}
 
-function navigate(next){if(!validPath(next)||!ready||busy)return;if(next.join('/')===path.join('/')){$('address').value=pathKey();return;}return runTask(async()=>{const {files,order}=await locationTask(next,listMode);path=[...next];setLocationEntries(files,order);history=history.slice(0,cursor+1);history.push([...path]);cursor=history.length-1;render();});}
+function navigate(next){if(!validPath(next)||!ready||busy)return;if(next.join('/')===path.join('/')){$('address').value=pathKey();requestAnimationFrame(scrollAddressToEnd);return;}return runTask(async()=>{const {files,order}=await locationTask(next,listMode);path=[...next];setLocationEntries(files,order);history=history.slice(0,cursor+1);history.push([...path]);cursor=history.length-1;render();});}
 function enter(symbol){if(isResult(path.at(-1)))return;if(path.length===MAX_DEPTH){toast('You reached the 65536-level limit after the game ID.');return;}return navigate([...path,symbol]);}
 function goBack(){if(cursor>0)return runTask(async()=>{const next=history[cursor-1],{files,order}=await locationTask(next,listMode);cursor--;path=[...next];setLocationEntries(files,order);render();});}
 function goForward(){if(cursor<history.length-1)return runTask(async()=>{const next=history[cursor+1],{files,order}=await locationTask(next,listMode);cursor++;path=[...next];setLocationEntries(files,order);render();});}
@@ -290,7 +295,7 @@ $('heading').textContent = depth ? 'Folder: ' + current : 'Prime Drive';
 const atMaximumDepth = depth === MAX_DEPTH && !atResult;
 $('subtitle').textContent = atMaximumDepth ? 'You reached the maximum depth. Create a file or explore another branch.' : '';
 $('subtitle').hidden = !atMaximumDepth;
-$('address').value = pathKey();
+$('address').value = pathKey();requestAnimationFrame(scrollAddressToEnd);
 $('back').disabled = cursor === 0;
 $('forward').disabled = cursor === history.length - 1;
 $('up').disabled = depth === 0;
