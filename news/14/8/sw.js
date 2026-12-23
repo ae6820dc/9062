@@ -1,0 +1,33 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "alphabet.js",
+    "apple-touch-icon.png",
+    "config.js",
+    "dictionary-source.txt",
+    "encoder.js",
+    "icon-192.png",
+    "icon-512.png",
+    "lame-LICENSE.txt",
+    "lame-source.zip",
+    "lame.min.js",
+    "manifest-fa.webmanifest",
+    "morse.js",
+    "news.js",
+    "persian-dictionary-01.txt",
+    "persian-dictionary-02.txt",
+    "persian-dictionary-03.txt",
+    "persian-dictionary-04.txt",
+    "persian-dictionary-05.txt",
+    "persian-dictionary-06.txt",
+    "persian-dictionary-07.txt",
+    "persian-dictionary-08.txt",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css"
+  ],
+  null,
+  "dca8a49c75706c92",
+);

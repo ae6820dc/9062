@@ -1,0 +1,33 @@
+importScripts("./pwa-worker.js");
+configureNewsWorker(
+  [
+    "alphabet.js",
+    "apple-touch-icon.png",
+    "config.js",
+    "dictionary-source.txt",
+    "encoder.js",
+    "icon-192.png",
+    "icon-512.png",
+    "lame-LICENSE.txt",
+    "lame-source.zip",
+    "lame.min.js",
+    "manifest-nb.webmanifest",
+    "morse.js",
+    "news.js",
+    "norwegian-dictionary-01.txt",
+    "norwegian-dictionary-02.txt",
+    "norwegian-dictionary-03.txt",
+    "norwegian-dictionary-04.txt",
+    "norwegian-dictionary-05.txt",
+    "norwegian-dictionary-06.txt",
+    "norwegian-dictionary-07.txt",
+    "norwegian-dictionary-08.txt",
+    "pwa-install.js",
+    "pwa-worker.js",
+    "reading-state.js",
+    "readme.html",
+    "style.css"
+  ],
+  null,
+  "5e02c783454d7b81",
+);
