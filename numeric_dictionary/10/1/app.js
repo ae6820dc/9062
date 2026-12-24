@@ -1,7 +1,7 @@
 const $ = (s) => document.querySelector(s),
   key = "d376d65aff923e00",
   legacy = "";
-const state = { id: 1, rate: 1, search: 0, random: 0 };
+const state = { id: 1, rate: 1, randomSeconds: 3, search: 0, random: 0 };
 let localState;
 try {
   localState = localStorage.getItem(key);
@@ -269,10 +269,56 @@ function randomIndex(n) {
   } while (a[0] >= limit);
   return a[0] % n;
 }
-$("#random").onclick = () => {
+const randomButton = $("#random");
+const intervalInput = $("#randomSettings input");
+const intervalOutput = $("#randomSettings output");
+let randomTimer = null;
+let randomSeq = 0;
+let previousPair;
+
+function pickRandom() {
   state.random++;
   save();
+  previousPair = current;
   query(0, ids[randomIndex(ids.length)]);
+  randomSeq = seq;
+}
+
+function scheduleRandom() {
+  clearInterval(randomTimer);
+  randomTimer = setInterval(pickRandom, state.randomSeconds * 1000);
+}
+
+randomButton.onclick = () => {
+  if (randomTimer !== null) {
+    clearInterval(randomTimer);
+    randomTimer = null;
+    // Ignore a pending random result if Stop arrived before the worker replied.
+    if (seq === randomSeq && !current) {
+      seq++;
+      if (previousPair) {
+        current = previousPair;
+        $("#copyAll").disabled = false;
+      }
+    }
+    randomButton.textContent = "Start";
+    return;
+  }
+  pickRandom();
+  scheduleRandom();
+  randomButton.textContent = "Stop";
+};
+
+stateReady.then(() => {
+  intervalInput.value = state.randomSeconds;
+  intervalOutput.value = intervalInput.value;
+  intervalInput.disabled = false;
+});
+intervalInput.oninput = () => {
+  state.randomSeconds = intervalInput.valueAsNumber;
+  intervalOutput.value = intervalInput.value;
+  if (randomTimer !== null) scheduleRandom();
+  save();
 };
 $("#copyAll").onclick = () => current && copy(current.join(" · "));
 const rate = $("#speed input");
@@ -283,7 +329,7 @@ stateReady.then(() => {
   rate.disabled = false;
 });
 function tempo() {
-  $("output").value = fmt(state.rate) + "×";
+  $("#speed output").value = fmt(state.rate) + "×";
 }
 rate.oninput = () => {
   state.rate = Number(rate.value);

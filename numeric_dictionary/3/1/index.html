@@ -25,6 +25,7 @@
       >Telepítés</a
     >
     <button data-page="speed">Felolvasási sebesség</button>
+    <button data-page="randomSettings">Random</button>
     <button data-page="stats">Statisztika</button>
     <button id="share">Megosztás</button>
     <button data-page="about">Névjegy</button>
@@ -43,7 +44,7 @@
     </div>
     <div class="cards"></div>
     <nav>
-      <button id="prev">← Előző</button><button id="random">Véletlen</button
+      <button id="prev">← Előző</button><button id="random">Start</button
       ><button id="next">Következő →</button>
     </nav>
     <small id="offline" role="status">Offline mentés…</small> <button id="retry" hidden>Újrapróbálás</button>
@@ -54,6 +55,13 @@
     <label
       >Tempó <output></output><input type="range" min="0.5" max="2" step="0.1"
     /></label>
+  </dialog>
+  <dialog id="randomSettings">
+    <h2>Random</h2>
+    <label>
+      Időköz <output>3</output> másodperc
+      <input type="range" min="1" max="10" step="1" value="3" disabled />
+    </label>
   </dialog>
   <dialog id="stats">
     <h2>Statisztika</h2>

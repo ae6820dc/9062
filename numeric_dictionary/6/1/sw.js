@@ -1,4 +1,4 @@
-// Refresh the cached app for the aligned concept label.
+// Refresh the cached app for timed random selection.
 importScripts("release.js");
 const shell = [
   "index.html",
