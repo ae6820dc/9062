@@ -1,0 +1,18 @@
+{
+  "id": "./sample1.html",
+  "name": "Hang Jegyzet",
+  "short_name": "Hang Jegyzet",
+  "start_url": "./sample1.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef4f7",
+  "theme_color": "#066957",
+  "icons": [
+    {
+      "src": "./note-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
