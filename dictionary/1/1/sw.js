@@ -1,5 +1,5 @@
 "use strict";
-const cacheName = "f8a5be071c363f1e-v2";
+const cacheName = "f8a5be071c363f1e-v3";
 const paths = ["index.html","style.css","app.js","config.js","manifest.webmanifest","192.png","512.png","apple.png","hu_HU.dic","readme.html","dictionary-source.txt","dictionary-license.txt"];
 const urls = new Set(paths.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener("install",e=>e.waitUntil(caches.open(cacheName).then(cache=>cache.addAll([...urls].map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting())));

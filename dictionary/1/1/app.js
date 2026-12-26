@@ -2,7 +2,7 @@
 const cfg = window.dictionaryConfig;
 const $ = s => document.querySelector(s);
 const numberField = $("#q0"), wordField = $("#q1");
-const controls = [numberField, wordField, $("#copyNumber"), $("#copyWord"), $("#copyAll"), $("#speak"), $("#prev"), $("#next"), $("#random")];
+const controls = [numberField, wordField, $("#copyNumber"), $("#copyWord"), $("#copyAll"), $("#speak"), $("#speakNumber"), $("#prev"), $("#next"), $("#random")];
 const fmt = n => Number(n).toLocaleString("hu-HU");
 const defaultState = {id: 1, seconds: 3, rate: 1, stamp: 0};
 let state = {...defaultState}, words = [], ready = false, activeMode = null, timer = null, autoEpoch = 0, savedAt = 0;
@@ -198,14 +198,16 @@ async function copy(value) {
 $("#copyNumber").onclick = () => ready && copy(String(state.id));
 $("#copyWord").onclick = () => ready && copy(words[state.id - 1]);
 $("#copyAll").onclick = () => ready && copy(state.id + " / " + words[state.id-1]);
-$("#speak").onclick = () => {
+function speakText(text) {
   if (!ready || !window.speechSynthesis) return notice("A felolvasás nem érhető el.");
-  const speech = new SpeechSynthesisUtterance(words[state.id-1]); speech.lang = cfg.locale; speech.rate = state.rate;
+  const speech = new SpeechSynthesisUtterance(String(text)); speech.lang = cfg.locale; speech.rate = state.rate;
   const voices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(cfg.locale.slice(0,2)));
   speech.voice = voices.find(v => v.localService) || voices[0] || null;
   speech.onerror = e => { if (!["interrupted","canceled"].includes(e.error)) notice("Ellenőrizd a magyar beszédhangot."); };
   speechSynthesis.cancel(); speechSynthesis.speak(speech);
-};
+}
+$("#speak").onclick = () => { if (ready) speakText(words[state.id-1]); };
+$("#speakNumber").onclick = () => { if (ready) speakText(state.id); };
 const menu = $("#settings");
 function closeMenu() { menu.hidden = true; $("#menu").setAttribute("aria-expanded","false"); }
 $("#menu").onclick = () => { menu.hidden = !menu.hidden; $("#menu").setAttribute("aria-expanded",String(!menu.hidden)); };
