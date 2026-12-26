@@ -11,7 +11,9 @@ button,input{font:inherit;color:inherit;border:0;background:transparent}
 button{cursor:pointer;min-height:44px;min-width:44px;font-weight:600;border-radius:12px}
 button:disabled{opacity:.55;cursor:default}
 button:focus-visible,button:hover:not(:disabled){background:#deecf5}
-#menu,.bar button{margin-left:auto}
+#menu{margin-left:auto}
+.bar button{margin-left:0;margin-right:auto}
+.bar #status{text-align:right;direction:ltr}
 #menu{letter-spacing:2px;font-size:19px}
 main{margin-top:5vh}
 .bar{font-size:14px;color:#51697d;margin-bottom:12px;min-height:44px}
@@ -22,10 +24,12 @@ article,dialog,#settings{border:1px solid #dce5ed;background:white;border-radius
 .number-card button{color:#7ee7d9}
 .number-card button:hover:not(:disabled),.number-card button:focus-visible{background:#294764}
 article:focus-within{outline:2px solid #09877e}
-.card-tools{gap:7px;justify-content:flex-end}
-.card-tools label{margin:0 auto 0 0;font-weight:600;font-size:15px;display:flex;align-items:center;gap:9px}
+.card-tools{gap:7px;justify-content:flex-start}
+.card-tools label{margin:0 0 0 auto;font-weight:600;font-size:15px;display:flex;align-items:center;gap:9px}
 .card-tools b{font-size:23px}
 article input{display:block;width:100%;font-size:36px;font-weight:750;letter-spacing:-.035em;margin:14px 0 10px;outline:none;min-width:0;padding:0}
+#q0{direction:ltr;text-align:right}
+#q1[dir="rtl"]{text-align:right}
 svg{display:block;margin:auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav{margin:22px auto;max-width:590px}
 nav button,dialog form button{background:white;border:1px solid #d3dfea;flex:1;padding:10px 4px;white-space:nowrap}

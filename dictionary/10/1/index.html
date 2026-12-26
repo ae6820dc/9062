@@ -30,14 +30,14 @@
     </div>
   </header>
   <main>
-    <div class="bar"><span id="status" role="status">Szótár betöltése…</span><button id="copyAll" disabled>Másolás</button></div>
+    <div class="bar"><button id="copyAll" disabled>Másolás</button><span id="status" role="status">Szótár betöltése…</span></div>
     <div class="cards">
       <article class="number-card">
-        <div class="card-tools"><label for="q0">Szám</label><button id="speakNumber" title="Szám felolvasása" aria-label="Szám felolvasása" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q6 7 0 14"/></svg></button><button id="copyNumber" aria-label="Szám másolása" title="Szám másolása" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="1"/><path d="M5 15H3V3h11v2"/></svg></button></div>
-        <input id="q0" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Szám" disabled>
+        <div class="card-tools"><button id="copyNumber" aria-label="Szám másolása" title="Szám másolása" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="1"/><path d="M5 15H3V3h11v2"/></svg></button><button id="speakNumber" title="Szám felolvasása" aria-label="Szám felolvasása" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q6 7 0 14"/></svg></button><label for="q0">Szám</label></div>
+        <input id="q0" type="text" dir="ltr" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Szám" disabled>
       </article>
       <article class="word-card">
-        <div class="card-tools"><label for="q1"><b>ARA</b> Arab</label><button id="speak" title="Felolvasás" aria-label="Arab szó felolvasása" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q6 7 0 14"/></svg></button><button id="copyWord" title="Szó másolása" aria-label="Arab szó másolása" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="1"/><path d="M5 15H3V3h11v2"/></svg></button></div>
+        <div class="card-tools"><button id="copyWord" title="Szó másolása" aria-label="Arab szó másolása" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="1"/><path d="M5 15H3V3h11v2"/></svg></button><button id="speak" title="Felolvasás" aria-label="Arab szó felolvasása" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q6 7 0 14"/></svg></button><label for="q1"><b>ARA</b> Arab</label></div>
         <input id="q1" type="text" lang="ar" dir="rtl" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Arab szó" disabled>
       </article>
     </div>
