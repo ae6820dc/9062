@@ -347,6 +347,7 @@ td{white-space:pre-wrap}th{background:#edf2fb}
 <body>
 <h1>Chess Explorer · Export</h1>
 <dl>
+<dt>Program</dt><dd>Chess Explorer · Version 7</dd>
 <dt>Program ID</dt><dd><code>${escapeText(programId)}</code></dd>
 <dt>Unix time (ms)</dt><dd><code>${timestamp}</code></dd>
 <dt>Exported at (UTC)</dt><dd>${new Date(timestamp).toISOString()}</dd>
@@ -361,7 +362,7 @@ ${blockTable}
     const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
     const link=document.createElement('a');
     link.href=url;
-    link.download=`Chess-Explorer-${programId}-${timestamp}.html`;
+    link.download=`${timestamp}.html`;
     link.hidden=true;
     document.body.append(link);
     try{link.click();}
