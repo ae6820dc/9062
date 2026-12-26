@@ -29,8 +29,9 @@ article input{display:block;width:100%;font-size:36px;font-weight:750;letter-spa
 svg{display:block;margin:auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav{margin:22px auto;max-width:590px}
 nav button,dialog form button{background:white;border:1px solid #d3dfea;flex:1;padding:10px 4px;white-space:nowrap}
-#random{background:#00766b;color:white;border:0}
-#random:hover:not(:disabled){background:#005f56}
+nav button[aria-pressed="false"]:hover:not(:disabled),nav button[aria-pressed="false"]:focus-visible{background:white}
+nav button:focus-visible{outline:2px solid #09877e;outline-offset:2px}
+nav button[aria-pressed="true"],nav button[aria-pressed="true"]:hover:not(:disabled),nav button[aria-pressed="true"]:focus-visible{background:#00766b;color:white;border-color:#00766b}
 #settings{position:absolute;z-index:5;right:24px;top:76px;width:min(280px,calc(100vw - 32px));padding:16px}
 #settings button{display:block;width:100%;text-align:left;padding:9px 12px}
 [hidden]{display:none!important}

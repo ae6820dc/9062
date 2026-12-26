@@ -5,7 +5,7 @@ const numberField = $("#q0"), wordField = $("#q1");
 const controls = [numberField, wordField, $("#copyNumber"), $("#copyWord"), $("#copyAll"), $("#speak"), $("#prev"), $("#next"), $("#random")];
 const fmt = n => Number(n).toLocaleString("hu-HU");
 const defaultState = {id: 1, seconds: 3, rate: 1, stamp: 0};
-let state = {...defaultState}, words = [], ready = false, running = false, timer = null, savedAt = 0;
+let state = {...defaultState}, words = [], ready = false, activeMode = null, timer = null, autoEpoch = 0, savedAt = 0;
 const exact = new Map(), folded = new Map();
 
 function parseWords(texts) {
@@ -118,9 +118,16 @@ function lookupWord(w) {
   const v = String(w).trim();
   return exact.get(v) ?? folded.get(v.normalize("NFC").toLocaleLowerCase(cfg.locale));
 }
-function stopRandom() {
-  running = false; clearTimeout(timer); timer = null;
-  $("#random").textContent = "Start"; $("#random").setAttribute("aria-pressed","false");
+const autoModes = ["prev", "random", "next"];
+function updateAutoButtons() {
+  for (const mode of autoModes) $("#" + mode).setAttribute("aria-pressed", String(mode === activeMode));
+}
+function stopAuto() {
+  activeMode = null;
+  autoEpoch++;
+  clearTimeout(timer);
+  timer = null;
+  updateAutoButtons();
 }
 function randomIndex(max) {
   if (!globalThis.crypto?.getRandomValues) return Math.floor(Math.random()*max);
@@ -128,28 +135,37 @@ function randomIndex(max) {
   do { crypto.getRandomValues(a); } while (a[0] >= limit);
   return a[0] % max;
 }
-function scheduleRandom() {
+function scheduleAuto() {
   clearTimeout(timer);
-  if (!running) return;
-  timer = setTimeout(tick, state.seconds * 1000);
+  timer = null;
+  const epoch = ++autoEpoch;
+  if (!activeMode || !ready) return;
+  timer = setTimeout(() => {
+    if (epoch === autoEpoch) tick();
+  }, state.seconds * 1000);
 }
 function tick() {
-  if (!running || !ready) return;
-  // Avoid repeating the very same word when there is more than one.
-  const next = words.length > 1 ? ((state.id - 1 + 1 + randomIndex(words.length-1)) % words.length) + 1 : 1;
+  if (!activeMode || !ready) return;
+  let next;
+  if (activeMode === "prev") next = (state.id - 2 + words.length) % words.length + 1;
+  else if (activeMode === "next") next = state.id % words.length + 1;
+  else next = words.length > 1 ? ((state.id - 1 + 1 + randomIndex(words.length-1)) % words.length) + 1 : 1;
   selectId(next);
-  scheduleRandom();
+  scheduleAuto();
 }
-$("#random").onclick = () => {
-  if (running) { stopRandom(); return; }
+function toggleAuto(mode) {
   if (!ready) return;
-  numberField.blur(); wordField.blur();
-  running = true; $("#random").textContent = "Stop"; $("#random").setAttribute("aria-pressed","true"); tick();
-};
-$("#prev").onclick = () => { stopRandom(); selectId((state.id - 2 + words.length) % words.length + 1); };
-$("#next").onclick = () => { stopRandom(); selectId(state.id % words.length + 1); };
+  if (activeMode === mode) { stopAuto(); return; }
+  stopAuto();
+  numberField.blur();
+  wordField.blur();
+  activeMode = mode;
+  updateAutoButtons();
+  tick();
+}
+for (const mode of autoModes) $("#" + mode).onclick = () => toggleAuto(mode);
 for (const input of [numberField, wordField]) {
-  input.addEventListener("focus", () => { stopRandom(); input.select(); });
+  input.addEventListener("focus", () => { stopAuto(); input.select(); });
   input.addEventListener("blur", restoreFields);
   input.addEventListener("keydown", e => {
     if (e.key === "Enter") { e.preventDefault(); input.blur(); }
@@ -157,20 +173,20 @@ for (const input of [numberField, wordField]) {
   });
 }
 numberField.addEventListener("input", () => {
-  stopRandom();
+  stopAuto();
   const id = parseId(numberField.value);
   if (!selectId(id, numberField)) {
     wordField.value = ""; notice("Adj meg egy számot 1 és " + fmt(words.length) + " között.");
   }
 });
 wordField.addEventListener("input", () => {
-  stopRandom();
+  stopAuto();
   const id = lookupWord(wordField.value);
   if (!selectId(id, wordField)) { numberField.value = ""; notice("Nincs pontos találat."); }
 });
 window.addEventListener("resize", () => { fit(numberField); fit(wordField); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
-window.addEventListener("pagehide", () => { stopRandom(); save(); });
+window.addEventListener("pagehide", () => { stopAuto(); save(); });
 async function copy(value) {
   try { await navigator.clipboard.writeText(value); notice("Másolva"); }
   catch {
@@ -199,7 +215,7 @@ function syncSettings() {
   $("#seconds").value = state.seconds; $("#secondsOutput").textContent = state.seconds;
   $("#rate").value = state.rate; $("#rateOutput").textContent = fmt(state.rate) + "×";
 }
-$("#seconds").oninput = () => { state.seconds = Number($("#seconds").value); syncSettings(); save(); scheduleRandom(); };
+$("#seconds").oninput = () => { state.seconds = Number($("#seconds").value); syncSettings(); save(); scheduleAuto(); };
 $("#rate").oninput = () => { state.rate = Number($("#rate").value); syncSettings(); save(); };
 document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => {
   closeMenu(); $("#totalWords").textContent = fmt(words.length); $("#currentNumber").textContent = fmt(state.id); $("#" + b.dataset.page).showModal();
