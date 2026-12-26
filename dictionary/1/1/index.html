@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122b46">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dictionary HUN">
+  <title>Dictionary HUN</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple.png">
+  <link rel="icon" type="image/png" href="./192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <img width="42" height="42" src="./192.png" alt="">
+    <h1>Dictionary <small>HUN</small></h1>
+    <button id="menu" aria-label="Beállítások" aria-expanded="false">•••</button>
+    <div id="settings" hidden>
+      <strong>Beállítások</strong>
+      <button id="install" hidden>Telepítés</button>
+      <button data-page="randomSettings">Random</button>
+      <button data-page="speed">Felolvasási sebesség</button>
+      <button data-page="stats">Statisztika</button>
+      <button id="share">Megosztás</button>
+      <button data-page="about">Névjegy</button>
+    </div>
+  </header>
+  <main>
+    <div class="bar"><span id="status" role="status">Szótár betöltése…</span><button id="copyAll" disabled>Másolás</button></div>
+    <div class="cards">
+      <article class="number-card">
+        <div class="card-tools"><label for="q0">Szám</label><button id="copyNumber" aria-label="Szám másolása" title="Szám másolása" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="1"/><path d="M5 15H3V3h11v2"/></svg></button></div>
+        <input id="q0" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Szám" disabled>
+      </article>
+      <article class="word-card">
+        <div class="card-tools"><label for="q1"><b>HUN</b> Magyar</label><button id="speak" title="Felolvasás" aria-label="Magyar szó felolvasása" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q6 7 0 14"/></svg></button><button id="copyWord" title="Szó másolása" aria-label="Magyar szó másolása" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="1"/><path d="M5 15H3V3h11v2"/></svg></button></div>
+        <input id="q1" type="text" lang="hu" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Magyar szó" disabled>
+      </article>
+    </div>
+    <nav aria-label="Szótár léptetése">
+      <button id="prev" disabled>← Előző</button><button id="random" disabled aria-pressed="false">Start</button><button id="next" disabled>Következő →</button>
+    </nav>
+    <small id="offline" role="status">Offline szótár előkészítése…</small>
+    <small id="storageStatus" role="status" hidden></small>
+    <button id="retry" hidden>Újrapróbálás</button>
+  </main>
+  <dialog id="randomSettings"><h2>Random</h2><label>Időköz: <output id="secondsOutput">3</output> másodperc<input id="seconds" type="range" min="1" max="10" step="1" value="3"></label><form method="dialog"><button>Bezárás</button></form></dialog>
+  <dialog id="speed"><h2>Felolvasási sebesség</h2><label>Tempó: <output id="rateOutput">1×</output><input id="rate" type="range" min="0.5" max="2" step="0.1" value="1"></label><form method="dialog"><button>Bezárás</button></form></dialog>
+  <dialog id="stats"><h2>Statisztika</h2><dl><dt>Szókészlet</dt><dd id="totalWords">–</dd><dt>Aktuális szám</dt><dd id="currentNumber">–</dd></dl><form method="dialog"><button>Bezárás</button></form></dialog>
+  <dialog id="about"><h2>Dictionary HUN</h2><p>Egynyelvű, numerikus magyar szótár.</p><p>Program ID<br><code>fa44466e8679befd</code></p><p>Forrás: Világrengető Hírek, Magyar R9. <a href="./readme.html">Útmutató és licenc</a></p><form method="dialog"><button>Bezárás</button></form></dialog>
+</body>
+</html>
