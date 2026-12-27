@@ -348,11 +348,11 @@ async function advanceContinuous(session, mode, lastTop) {
       markedSlot = -1;
       const target = (inDialog ? detail : grid).querySelector(`.visual-reader[data-slot="${slot}"]`);
       if (!target) throw Error("Next article is unavailable");
-      target.startFresh({
-        // Preserve relative scrolling between articles; a new page starts
-        // at the top and the first word is only revealed if necessary.
-        lastTop: !inDialog && !rolledOver ? lastTop : undefined,
-        reveal: rolledOver || inDialog,
+      target.startFresh(rolledOver ? null : {
+        // A new page uses the same one-time centering as manual Resume.
+        // Within a page, preserve the existing relative scrolling.
+        lastTop: !inDialog ? lastTop : undefined,
+        reveal: inDialog,
       });
     }
   } catch (error) {
