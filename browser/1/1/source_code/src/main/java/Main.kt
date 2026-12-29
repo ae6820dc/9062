@@ -26,6 +26,8 @@ class Tab(val secret:Boolean,var url:String,var group:String){
     var port:WebExtension.Port?=null
     var back=false
     var state=""
+    var readerMode=false
+    var progress=0
     var loading=false
     var position=0
 }
@@ -37,7 +39,7 @@ class Main:Activity(){
         }
     }
     lateinit var db:Store
-    lateinit var web:GeckoView
+    lateinit var web:PullView
     lateinit var welcome:LinearLayout
     lateinit var bar:LinearLayout
     lateinit var address:EditText
@@ -122,6 +124,82 @@ class Main:Activity(){
             if(db.yes(K.Lock)&&!isInPictureInPictureMode&&!isFinishing){locked=true;window.decorView.alpha=0f;web.visibility=View.INVISIBLE}
         }
     }
+    val gestures by lazy{getSharedPreferences("gestures",MODE_PRIVATE)}
+    lateinit var loadingLine:ProgressBar
+    lateinit var searchRow:LinearLayout
+    lateinit var resultLabel:TextView
+    var query=""
+    var searchId=0
+    fun endSearch(){
+        searchId++
+        if(searchRow.visibility==View.VISIBLE)current?.s?.finder?.clear()
+        query=""
+        searchRow.visibility=View.GONE
+    }
+    fun findNext(back:Boolean){
+        val id=++searchId
+        val finder=tab.s.finder
+        finder.displayFlags=GeckoSession.FINDER_DISPLAY_HIGHLIGHT_ALL
+        finder.find(query,if(back)GeckoSession.FINDER_FIND_BACKWARDS else GeckoSession.FINDER_FIND_FORWARD).accept({r->
+            if(searchId==id && r!=null)resultLabel.text="$query   "+if(r.found)"${r.current}/${r.total}" else "0/0"
+        },{if(searchId==id)resultLabel.text="—"})
+    }
+    fun findPage(){
+        ask(l("Keresés az oldalon","Find in page"),query){text->
+            endSearch()
+            if(text.isNotEmpty()){
+                query=text
+                resultLabel.text=text
+                searchRow.visibility=View.VISIBLE
+                findNext(false)
+            }
+        }
+    }
+    fun searchBar()=LinearLayout(this).apply{
+        visibility=View.GONE
+        gravity=Gravity.CENTER_VERTICAL
+        setBackgroundColor(0xff102239.toInt())
+        resultLabel=TextView(this@Main).apply{
+            setTextColor(Color.WHITE);setSingleLine()
+            ellipsize=android.text.TextUtils.TruncateAt.START
+            setPadding(dp(12),0,0,0)
+            setOnClickListener{findPage()}
+        }
+        addView(resultLabel,LinearLayout.LayoutParams(0,-2,1f))
+        listOf("↑","↓","×").forEachIndexed{i,symbol->
+            addView(TextView(this@Main).apply{
+                text=symbol;textSize=23f;gravity=17;setTextColor(0xff74efda.toInt())
+                contentDescription=listOf(l("Előző","Previous"),l("Következő","Next"),l("Bezárás","Close"))[i]
+                setOnClickListener{if(i==2)endSearch() else findNext(i==0)}
+            },dp(48),dp(48))
+        }
+    }
+    fun gestureSettings(){
+        val keys=listOf("pull","tabs")
+        val labels=listOf(l("Lehúzásos frissítés","Pull to refresh"),l("Fülváltás a fülszámon húzva","Swipe tab counter to switch"))
+        menu(l("Gesztusok","Gestures"),labels.mapIndexed{i,s->(if(gestures.getBoolean(keys[i],true))"✓ " else "○ ")+s}+
+            l("Gyorsműveletek (↻ hosszan)","Quick actions (hold ↻)")){
+            if(it==2)quickActions() else{
+                gestures.edit().putBoolean(keys[it],!gestures.getBoolean(keys[it],true)).apply()
+                gestureSettings()
+            }
+        }
+    }
+    fun quickActions(){
+        menu("6590B",listOf(l("Oldal teteje","Top of page"),l("Oldal alja","Bottom of page"),
+            l("Keresés az oldalon","Find in page"),l("Újratöltés gyorsítótár nélkül","Reload without cache"),
+            l("URL másolása","Copy URL"),l("Megosztás","Share"),l("Gesztusok","Gestures"))){
+            when(it){
+                0->tab.s.panZoomController.scrollToTop()
+                1->tab.s.panZoomController.scrollToBottom()
+                2->findPage()
+                3->tab.s.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE)
+                4->copy(tab.url)
+                5->share(tab.url)
+                6->gestureSettings()
+            }
+        }
+    }
     fun setup(){
         ready=true
         runtime(this)
@@ -138,6 +216,7 @@ class Main:Activity(){
         }
         button("‹"){onBackPressed()}
         reload=button("↻"){if(tab.loading)tab.s.stop() else tab.s.reload()}
+        reload.setOnLongClickListener{quickActions();true}
         address=EditText(this).apply{
             setSingleLine();setTextColor(Color.WHITE);setHintTextColor(Color.LTGRAY);hint=l("Cím vagy keresés","Search or URL")
             textSize=16f;setSelectAllOnFocus(true);imeOptions=2 or 0x1000000;inputType=17
@@ -148,11 +227,18 @@ class Main:Activity(){
         vpn=button("VPN",51){vpnMenu()}
         number=button("1",42){tabMenu()}
         number.setOnLongClickListener{open(home());true}
+        installTabSwipe()
         button("⋮"){more()}
         val frame=FrameLayout(this)
-        web=GeckoView(this)
+        web=PullView(this)
         web.setAutofillEnabled(true)
         frame.addView(web)
+        loadingLine=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply{
+            progressTintList=android.content.res.ColorStateList.valueOf(0xff16bfa3.toInt())
+            visibility=View.GONE
+        }
+        frame.addView(loadingLine,FrameLayout.LayoutParams(-1,dp(3),Gravity.TOP))
+        frame.addView(web.indicator,FrameLayout.LayoutParams(dp(42),dp(42),Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply{topMargin=dp(12)})
         welcome=LinearLayout(this).apply{
             orientation=LinearLayout.VERTICAL
             gravity=17
@@ -178,6 +264,8 @@ class Main:Activity(){
         }
         frame.addView(play,FrameLayout.LayoutParams(dp(48),dp(48),Gravity.END or Gravity.BOTTOM).apply{setMargins(0,0,dp(16),dp(18))})
         if(!db.yes(K.Bottom))root.addView(bar)
+        searchRow=searchBar()
+        root.addView(searchRow)
         root.addView(frame,LinearLayout.LayoutParams(-1,0,1f))
         if(db.yes(K.Bottom))root.addView(bar)
         setContentView(root)
@@ -253,8 +341,12 @@ class Main:Activity(){
             }
         }
         s.progressDelegate=object:ProgressDelegate{
-            override fun onPageStart(session:GeckoSession,url:String){t.loading=true;if(t==current){reload.text="×";if(http(url))welcome.visibility=8}}
-            override fun onPageStop(session:GeckoSession,success:Boolean){t.loading=false;if(t==current)reload.text="↻"}
+            override fun onPageStart(session:GeckoSession,url:String){t.loading=true;t.readerMode=false;t.progress=0;if(t==current){endSearch();loadingLine.progress=0;loadingLine.visibility=0;reload.text="×";if(http(url))welcome.visibility=8}}
+            override fun onProgressChange(session:GeckoSession,progress:Int){
+                t.progress=progress
+                if(t==current)loadingLine.progress=progress
+            }
+            override fun onPageStop(session:GeckoSession,success:Boolean){t.loading=false;if(t==current){web.resetPull();loadingLine.visibility=8;reload.text="↻"}}
             override fun onSessionStateChange(session:GeckoSession,state:SessionState){if(!secret)t.state=state.toString().takeIf{it.length<120000}.orEmpty()}
         }
         s.contentDelegate=object:ContentDelegate{
@@ -310,6 +402,10 @@ class Main:Activity(){
         if(saved==null)s.loadUri(url) else s.restoreState(saved)
     }
     fun select(t:Tab){
+        endSearch()
+        web.resetPull()
+        loadingLine.progress=t.progress
+        loadingLine.visibility=if(t.loading)0 else 8
         current?.let{reader("stop");it.s.setActive(false);web.releaseSession()}
         current=t
         welcome.visibility=if(t.url=="about:blank")0 else 8
@@ -329,6 +425,7 @@ class Main:Activity(){
         db[K.Tabs]=a
     }
     fun close(all:Boolean=false){
+        endSearch()
         reader("stop")
         web.releaseSession()
         (if(all)tabs.toList() else listOf(tab)).forEach{
@@ -362,6 +459,7 @@ class Main:Activity(){
     override fun onBackPressed(){
         if(!ready||locked)return finish()
         when{
+            searchRow.visibility==0->endSearch()
             fullscreen->{tab.s.exitFullScreen();full(false)}
             tab.back->tab.s.goBack()
             tabs.size>1->close()
@@ -422,6 +520,7 @@ class Main:Activity(){
             if(!reading)tts?.stop()
         }
         if(tab.port==null){if(cmd!="stop")toast(l("Az oldal nem érhető el az olvasó számára.","Reader unavailable on this page."));return}
+        if(cmd=="mode")tab.readerMode=!tab.readerMode
         if(reading&&!tab.secret)tab.position=db.rows(K.Position).firstOrNull{it.optString(0)==tab.url}?.optInt(1)?:0
         tab.port?.postMessage(JSONObject().put("cmd",cmd).put("speed",db[K.WPM].toIntOrNull()?:120).put("i",tab.position))
     }
@@ -496,7 +595,7 @@ class Main:Activity(){
         )){when(it){
             0->tab.s.goForward()
             1->tab.s.loadUri(home())
-            2->ask(l("Keresés","Find")){tab.s.finder.find(it,0)}
+            2->findPage()
             3->{
                 val folders=db.rows(K.Marks).map{it.optString(1)}.filter{it.isNotBlank()}.distinct().sorted()
                 ask(l("Mappa","Folder"),folders=folders){name->
@@ -546,7 +645,7 @@ class Main:Activity(){
         menu("6590B",listOf("Magyar / English",l("Téma","Theme"),l("Kereső","Search"),l("Kezdőlap","Home"),l("Betűméret","Font scale"),"User-Agent",
             flag(K.Bottom)+l("Alsó címsor","Bottom bar"),flag(K.Restore)+l("Fülek visszaállítása","Restore tabs"),
             l("Könyvjelzők exportálása","Export bookmarks"),l("Könyvjelzők importálása","Import bookmarks"),flag(K.Download)+l("Letöltés megerősítése","Confirm download"),
-            l("Alapértelmezett böngésző","Default browser"),"VPN","Visual Reader",l("Frissítések","Updates"),l("Névjegy","About"),l("Alkalmazás megosztása","Share app")
+            l("Alapértelmezett böngésző","Default browser"),"VPN","Visual Reader",l("Frissítések","Updates"),l("Névjegy","About"),l("Alkalmazás megosztása","Share app"),l("Gesztusok","Gestures")
         )){when(it){
             0->{toggle(K.Language);en=!en;address.hint=l("Cím vagy keresés","Search or URL");settings()}
             1->menu(l("Téma","Theme"),listOf("Auto",l("Világos","Light"),l("Sötét","Dark"))){db[K.Dark]=it;save();recreate()}
@@ -574,6 +673,7 @@ class Main:Activity(){
             14->update()
             15->confirm("6590B\nProgram ID · $PID\nGeckoView · MPL 2.0\nWireGuard · Apache 2.0\n"+l("Licencek megnyitása?","Open licenses?")){if(it)open(SITE+"source_code/readme.html")}
             16->share(SITE)
+            17->gestureSettings()
         }}
     }
     fun copy(s:String)=getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("6590B",s))
