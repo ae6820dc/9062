@@ -532,6 +532,25 @@ class Main:Activity(){
                     override fun onPortMessage(message:Any,p:WebExtension.Port){
                         if(t!=current||t.port!=p||message !is JSONObject)return
                         when{
+                            reading&&message.has("segments")->{
+                                val id=message.getInt("request")
+                                val batch=message.getJSONArray("segments")
+                                thread{
+                                    val result=runCatching{
+                                        val breaker=WordBreak()
+                                        val ranges=JSONArray()
+                                        repeat(batch.length()){idx->
+                                            val row=batch.getJSONArray(idx)
+                                            ranges.put(JSONArray(breaker.offsets(row.getString(1),row.getString(0))))
+                                        }
+                                        ranges
+                                    }.getOrNull()
+                                    runOnUiThread{
+                                        if(!isDestroyed && reading && t==current && t.port==p)
+                                            p.postMessage(JSONObject().put("request",id).put("ranges",result?:JSONArray()))
+                                    }
+                                }
+                            }
                             message.has("html")->export(message.getString("html").byteInputStream(),"6590B.html")
                             message.has("done")->reader("stop")
                             reading&&message.has("word")->{

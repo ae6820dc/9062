@@ -1,7 +1,7 @@
 {
- "manifest_version":2,"name":"6590B","version":"1.0",
+ "manifest_version":2,"name":"6590B","version":"1.0.1",
  "browser_specific_settings":{"gecko":{"id":"reader@6590b.hu"}},
  "permissions":["nativeMessaging","nativeMessagingFromContent","geckoViewAddons","<all_urls>","webRequest","webRequestBlocking"],
  "background":{"scripts":["filter.js"]},
- "content_scripts":[{"matches":["http://*/*","https://*/*"],"js":["reader.js"]}]
+ "content_scripts":[{"matches":["http://*/*","https://*/*"],"js":["detect.js","reader.js"]}]
 }
