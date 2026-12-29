@@ -67,9 +67,20 @@ class Main:Activity(){
     fun menu(title:String,items:List<String>,action:(Int)->Unit){
         AlertDialog.Builder(this).setTitle(title).setItems(items.toTypedArray()){_,i->action(i)}.show()
     }
-    fun ask(title:String,value:String="",multi:Boolean=false,ok:(String)->Unit){
+    fun ask(title:String,value:String="",multi:Boolean=false,folders:List<String> = emptyList(),ok:(String)->Unit){
         val input=EditText(this).apply{setSingleLine(!multi);if(multi)imeOptions=0x1000000;setText(value);selectAll();maxLines=12;importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS}
-        val dialog=AlertDialog.Builder(this).setTitle(title).setView(input).setPositiveButton("OK"){_,_->ok(input.text.toString().trim())}.setNegativeButton(android.R.string.cancel,null).create()
+        val content=if(folders.isEmpty()) input else LinearLayout(this).apply{
+            orientation=LinearLayout.VERTICAL
+            addView(input)
+            addView(ListView(context).apply{
+                adapter=ArrayAdapter(context,android.R.layout.simple_list_item_1,folders)
+                setOnItemClickListener{_,_,index,_->
+                    input.setText(folders[index])
+                    input.setSelection(input.length())
+                }
+            },LinearLayout.LayoutParams(-1, minOf(dp(280),resources.displayMetrics.heightPixels/3)))
+        }
+        val dialog=AlertDialog.Builder(this).setTitle(title).setView(content).setPositiveButton("OK"){_,_->ok(input.text.toString().trim())}.setNegativeButton(android.R.string.cancel,null).create()
         if(multi)dialog.window?.addFlags(8192)
         dialog.show()
     }
@@ -486,7 +497,14 @@ class Main:Activity(){
             0->tab.s.goForward()
             1->tab.s.loadUri(home())
             2->ask(l("Keresés","Find")){tab.s.finder.find(it,0)}
-            3->ask(l("Mappa","Folder")){val rows=db.rows(K.Marks);rows.add(JSONArray(listOf(tab.url,it)));db[K.Marks]=JSONArray(rows)}
+            3->{
+                val folders=db.rows(K.Marks).map{it.optString(1)}.filter{it.isNotBlank()}.distinct().sorted()
+                ask(l("Mappa","Folder"),folders=folders){name->
+                    val rows=db.rows(K.Marks)
+                    rows.add(JSONArray(listOf(tab.url,name)))
+                    db[K.Marks]=JSONArray(rows)
+                }
+            }
             4->library(K.Marks)
             5->library(K.History)
             6->safe(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
@@ -554,7 +572,7 @@ class Main:Activity(){
             12->vpnMenu()
             13->readerMenu()
             14->update()
-            15->confirm("6590B · 1.0\nProgram ID · $PID\nGeckoView · MPL 2.0\nWireGuard · Apache 2.0\n"+l("Licencek megnyitása?","Open licenses?")){if(it)open(SITE+"source_code/readme.html")}
+            15->confirm("6590B\nProgram ID · $PID\nGeckoView · MPL 2.0\nWireGuard · Apache 2.0\n"+l("Licencek megnyitása?","Open licenses?")){if(it)open(SITE+"source_code/readme.html")}
             16->share(SITE)
         }}
     }
@@ -712,12 +730,13 @@ class Main:Activity(){
         val meta=JSONObject(URL(SITE+"release.json").readText())
         val code=meta.getLong("code")
         val own=packageManager.getPackageInfo(packageName,PackageManager.GET_SIGNING_CERTIFICATES)
-        if(code<=own.longVersionCode)runOnUiThread{toast(l("Naprakész","Up to date"))}
+        val build=meta.optLong("build",code)
+        if(code<own.longVersionCode || (code==own.longVersionCode && build<=getString(R.string.release_build).toLong()))runOnUiThread{toast(l("Naprakész","Up to date"))}
         else runOnUiThread{
-            confirm(l("Frissítés letöltése?","Download update?")+" #$code"){if(it)job{
-                val f=File(File(cacheDir,"updates").apply{mkdirs()},"$code.apk")
+            confirm(l("Frissítés letöltése?","Download update?")+" #$build"){if(it)job{
+                val f=File(File(cacheDir,"updates").apply{mkdirs()},"$build.apk")
                 val hash=java.security.MessageDigest.getInstance("SHA-256")
-                val url=URL("https://github.com/ae6820dc/9062/releases/download/6590b-$code/browser.apk")
+                val url=URL("https://github.com/ae6820dc/9062/releases/download/6590b-$build/browser.apk")
                 java.security.DigestInputStream(url.openStream(),hash).use{input->f.outputStream().use{input.copyTo(it)}}
                 require(hash.digest().joinToString(""){"%02x".format(it)}==meta.getString("sha256"))
                 val apk=packageManager.getPackageArchiveInfo(f.path,PackageManager.GET_SIGNING_CERTIFICATES)!!

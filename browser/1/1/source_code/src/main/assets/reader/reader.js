@@ -1,7 +1,6 @@
 (()=>{
  const port=browser.runtime.connectNative('reader')
- let timer,words=[],i=0,lastScroll=0,mode
- addEventListener('touchmove',()=>lastScroll=Date.now(),{passive:true})
+ let timer,words=[],i=0,mode
  const style=document.createElement('style')
  style.textContent='::highlight(b6590){background:#ffe168;color:#141524}'
  document.documentElement.append(style)
@@ -17,7 +16,7 @@
    }
   }
  }
- function show(m){
+ function show(m,center=false){
   if(!words[i])return port.postMessage({done:true})
   const [node,start,word]=words[i]
   if(!node.isConnected)return port.postMessage({done:true})
@@ -26,10 +25,10 @@
   r.setEnd(node,start+word.length)
   if(window.Highlight&&CSS.highlights)CSS.highlights.set('b6590',new Highlight(r))
   else {const s=getSelection();s.removeAllRanges();s.addRange(r)}
-  const b=r.getBoundingClientRect()
-  if(Date.now()-lastScroll>4000&&(b.top<0||b.bottom>innerHeight)){
-   if(mode)mode.scrollTop+=b.top-innerHeight/3
-   else scrollBy(0,b.top-innerHeight/3)
+  if(center){
+   const b=r.getBoundingClientRect()
+   const top=mode?mode.getBoundingClientRect().top+mode.clientHeight/2:innerHeight/2
+   ;(mode||window).scrollBy({top:b.top+b.height/2-top,behavior:'instant'})
   }
   port.postMessage({i,word:word.slice(0,200),url:location.href})
   i++
@@ -47,7 +46,7 @@
     mode.textContent=text
     document.body.append(mode)
    }
-   if(m.cmd==='start'){scan();i=m.i<words.length?m.i:0;show(m)}
+   if(m.cmd==='start'){scan();i=m.i<words.length?m.i:0;show(m,true)}
   }catch{port.postMessage({done:true})}
  })
  port.onDisconnect.addListener(()=>clearTimeout(timer))

@@ -6,11 +6,12 @@ input=$(find build/outputs/apk/release -name '*unsigned.apk' -print -quit)
 "$tools/zipalign" -c -P 16 4 "$input"
 "$tools/apksigner" sign --ks "$KEYSTORE" --ks-pass env:STORE_PASSWORD --out "$apk" "$input"
 "$tools/apksigner" verify --verbose --print-certs "$apk"
+"$tools/apksigner" verify --print-certs "$apk" | grep -F 'certificate SHA-256 digest: bb18d82379c3f8dd86943510f6a3b5fbf9fe250a76bced1d947972b2df4df6b9'
 "$tools/aapt" dump badging "$apk" >build/badging.txt
 grep -E "^package:|^native-code:|^application-label:" build/badging.txt
 grep -q "^application-label:'6590B'" build/badging.txt
-grep -q "name='hu.b6590.app' versionCode='${BUILD_NUMBER:-1}'" build/badging.txt
+grep -q "name='hu.b6590.app' versionCode='1'" build/badging.txt
 cd ..
 sha256sum browser.apk >browser.apk.sha256
 sha256sum -c browser.apk.sha256
-printf '{"code":%d,"size":%d,"sha256":"%s"}\n' "${BUILD_NUMBER:-1}" "$(stat -c%s browser.apk)" "$(cut -d' ' -f1 browser.apk.sha256)" >release.json
+printf '{"code":1,"build":%d,"size":%d,"sha256":"%s"}\n' "${BUILD_NUMBER:-1}" "$(stat -c%s browser.apk)" "$(cut -d' ' -f1 browser.apk.sha256)" >release.json
