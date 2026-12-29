@@ -56,7 +56,7 @@ class Main:Activity(){
     var reading=false
     var fullscreen=false
     var tts:TextToSpeech?=null
-    private val pinLock by lazy{PinLock(this)}
+    val pinLock by lazy{PinLock(this)}
     var restoring=false
     var transferBusy=false
     var transferDialog:AlertDialog?=null
@@ -75,7 +75,13 @@ class Main:Activity(){
             current?.s?.setActive(false)
         }
     }
-    fun unlocked(){
+    private var onVerifiedTransfer:((CharArray)->Unit)?=null
+    fun verifyTransfer(action:(CharArray)->Unit){
+        // The system picker may have stopped this activity. The next unlock
+        // then authorizes just this pending transfer, without caching the PIN.
+        if(locked)onVerifiedTransfer=action else pinLock.verifyTransfer(action)
+    }
+    fun unlocked(pin:CharArray?=null){
         if(isFinishing||isDestroyed)return
         locked=false
         if(!ready)setup() else{
@@ -84,6 +90,9 @@ class Main:Activity(){
             window.decorView.alpha=1f
             receive()
         }
+        val transfer=onVerifiedTransfer
+        onVerifiedTransfer=null
+        if(pin!=null)transfer?.invoke(pin)
         val next=deferred;deferred=null;next?.invoke()
     }
     var ready=false
@@ -122,6 +131,11 @@ class Main:Activity(){
     fun job(block:()->Unit){thread {try{block()}catch(e:Exception){runOnUiThread{toast(l("Hiba","Error")+" · "+e.javaClass.simpleName)}}}}
     fun share(s:String)=startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,s),"6590B"))
     fun safe(i:Intent){runCatching{ startActivity(i) }.onFailure{toast(l("Nem támogatott","Unsupported"))}}
+    // Only the immediate in-process recreation after a confirmed import
+    // continues the unlocked session. Never put authorization in an Intent.
+    private class Restored(val time:Long)
+    override fun onRetainNonConfigurationInstance():Any? =
+        if(restoring && !locked)Restored(SystemClock.elapsedRealtime()) else null
     override fun onCreate(b:Bundle?){
         db=Store(this)
         en=db.yes(K.Language)
@@ -129,7 +143,9 @@ class Main:Activity(){
         setTheme(if(dark)android.R.style.Theme_Material_NoActionBar else android.R.style.Theme_Material_Light_NoActionBar)
         super.onCreate(b)
         pending=intent
-        locked=pinLock.active
+        val restored=lastNonConfigurationInstance as? Restored
+        locked=pinLock.active && !(restored!=null && db.yes(K.RestoreOnce) &&
+            SystemClock.elapsedRealtime()-restored.time in 0L..3000L)
         if(locked)window.addFlags(8192) else setup()
     }
     override fun onResume(){

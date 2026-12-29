@@ -37,10 +37,11 @@ class PinLock(private val main:Main){
             }
         }
     }
-    fun unlock()=checkPin(true){main.unlocked()}
+    fun unlock()=prompt(false,true){main.unlocked(it)}
+    fun verifyTransfer(action:(CharArray)->Unit)=prompt(false,false,action)
     private fun enroll()=prompt(true,false){}
-    private fun checkPin(lock:Boolean,ok:()->Unit)=prompt(false,lock,ok)
-    private fun prompt(create:Boolean,lock:Boolean,ok:()->Unit){
+    private fun checkPin(lock:Boolean,ok:()->Unit)=prompt(false,lock){ok()}
+    private fun prompt(create:Boolean,lock:Boolean,ok:(CharArray)->Unit){
         if(main.isFinishing || main.isDestroyed || dialog!=null)return
         val token=++epoch
         fun field(label:String)=EditText(main).apply{
@@ -103,8 +104,8 @@ class PinLock(private val main:Main){
                 val result=runCatching{
                     if(create)PinVerifier.create(chars) else if(PinVerifier.matches(chars,old))old else ""
                 }
-                chars.fill('0')
                 main.runOnUiThread{
+                    try{
                     if(token!=epoch || !d.isShowing || main.isDestroyed || main.isFinishing)return@runOnUiThread
                     val value=result.getOrNull()
                     if(value.isNullOrEmpty()){
@@ -125,8 +126,9 @@ class PinLock(private val main:Main){
                         }
                         dialog=null
                         d.dismiss()
-                        ok()
+                        ok(chars)
                     }
+                    }finally{chars.fill('0')}
                 }
             }
         }

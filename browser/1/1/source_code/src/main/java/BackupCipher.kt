@@ -8,10 +8,12 @@ import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.*
 
 object BackupCipher {
-    private val header="6590B-BACKUP-1\n".toByteArray()
+    private val legacy="6590B-BACKUP-1\n".toByteArray()
+    private val current="6590B-BACKUP-2\n".toByteArray()
+    class LegacyPasswordRequired:Exception()
     private const val limit=32*1024*1024
-    private fun cipher(password:CharArray,salt:ByteArray,iv:ByteArray,mode:Int):Cipher{
-        require(password.size>=10)
+    private fun cipher(password:CharArray,salt:ByteArray,iv:ByteArray,header:ByteArray,mode:Int):Cipher{
+        if(header===legacy)require(password.size>=10) else require(PinVerifier.valid(password))
         val spec=PBEKeySpec(password,salt,600000,256)
         val key=try{SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded}
             finally{spec.clearPassword()}
@@ -26,9 +28,12 @@ object BackupCipher {
         val random=SecureRandom()
         val salt=ByteArray(16).also{random.nextBytes(it)}
         val iv=ByteArray(12).also{random.nextBytes(it)}
-        return header+salt+iv+cipher(password,salt,iv,Cipher.ENCRYPT_MODE).doFinal(data)
+        return current+salt+iv+cipher(password,salt,iv,current,Cipher.ENCRYPT_MODE).doFinal(data)
     }
-    fun decrypt(password:CharArray,input:InputStream):ByteArray{
+    fun decrypt(password:CharArray,input:InputStream):ByteArray=read(password,input,false)
+    fun decryptLegacy(password:CharArray,input:InputStream):ByteArray=read(password,input,true)
+    private fun read(password:CharArray,input:InputStream,old:Boolean):ByteArray{
+        val header=if(old)legacy else current
         val out=ByteArrayOutputStream()
         val buf=ByteArray(32768)
         while(true){
@@ -39,8 +44,11 @@ object BackupCipher {
         }
         val bytes=out.toByteArray()
         val h=header.size
-        require(bytes.size>=h+44 && bytes.copyOfRange(0,h).contentEquals(header))
+        require(bytes.size>=h+44)
+        val prefix=bytes.copyOfRange(0,h)
+        if(!old && prefix.contentEquals(legacy))throw LegacyPasswordRequired()
+        require(prefix.contentEquals(header))
         return cipher(password,bytes.copyOfRange(h,h+16),bytes.copyOfRange(h+16,h+28),
-            Cipher.DECRYPT_MODE).doFinal(bytes,h+28,bytes.size-h-28)
+            header,Cipher.DECRYPT_MODE).doFinal(bytes,h+28,bytes.size-h-28)
     }
 }

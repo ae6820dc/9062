@@ -73,77 +73,95 @@ private fun Main.restorePrompt(data:ByteArray){
 
 fun Main.transfer(importing:Boolean){
     if(transferBusy || locked)return
+    if(!importing && !pinLock.enabled){
+        confirm(l("Az exportáláshoz először állíts be alkalmazás-PIN-t. Megnyitod a PIN-zárat?",
+            "Set an app PIN before exporting. Open PIN lock?")){if(it)pinLock.settings()}
+        return
+    }
     if(importing && Guard.running)return toast(l("Előbb bontsd a VPN-kapcsolatot.","Disconnect VPN first."))
-    fun password(uri:Uri){
-        if(locked||isFinishing||isDestroyed)return
-        fun field(label:String)=EditText(this).apply{
-            setSingleLine()
-            hint=label
-            inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
-            imeOptions=EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
-            isSaveEnabled=false
-            filterTouchesWhenObscured=true
-        }
-        val first=field(l("Mentési jelszó (min. 10 karakter)","Backup password (min. 10 characters)"))
-        val second=field(l("Jelszó ismét","Repeat password"))
-        val box=LinearLayout(this).apply{
-            orientation=LinearLayout.VERTICAL
-            val pad=dp(18)
-            setPadding(pad,pad,pad,0)
-            addView(first)
-            if(!importing)addView(second)
-        }
-        val d=AlertDialog.Builder(this).setTitle(if(importing)l("Importálás","Import") else l("Titkosított exportálás","Encrypted export"))
-            .setView(box).setPositiveButton("OK",null).setNegativeButton(android.R.string.cancel,null).create()
-        d.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        d.setOnDismissListener{first.text.clear();second.text.clear();if(transferDialog===d)transferDialog=null}
-        transferDialog=d
-        d.show()
-        d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
-            if(locked||transferBusy)return@setOnClickListener
-            if(first.length()<10 || (!importing && !android.text.TextUtils.equals(first.text,second.text))){
-                first.error=l("Legalább 10 karakter, egyező jelszavak","Use matching passwords of at least 10 characters")
+    val action=if(importing)Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT
+    pick(action,if(importing)"" else "6590B.backup"){uri->
+        if(uri==null)return@pick
+        if(pinLock.enabled)verifyTransfer{runTransfer(uri,importing,it)}
+        else afterUnlock{backupCode(uri,false)}
+    }
+}
+
+// Used on a new device, for an older PIN, or for pre-PIN password backups.
+private fun Main.backupCode(uri:Uri,legacy:Boolean){
+    if(locked||isFinishing||isDestroyed)return
+    val input=EditText(this).apply{
+        setSingleLine()
+        hint=if(legacy)l("Eredeti mentési jelszó","Original backup password") else l("A mentés PIN-je","Backup PIN")
+        inputType=if(legacy)InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            else InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        imeOptions=EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or EditorInfo.IME_ACTION_DONE
+        isSaveEnabled=false
+        filterTouchesWhenObscured=true
+    }
+    val d=AlertDialog.Builder(this).setTitle(if(legacy)l("Korábbi mentés","Older backup") else "6590B · PIN")
+        .setView(input).setPositiveButton("OK",null).setNegativeButton(android.R.string.cancel,null).create()
+    d.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    d.setOnDismissListener{input.text.clear();if(transferDialog===d)transferDialog=null}
+    transferDialog=d
+    d.show()
+    val button=d.getButton(AlertDialog.BUTTON_POSITIVE)
+    button.setOnClickListener{
+        val code=CharArray(input.length()){input.text[it]}
+        try{
+            if(if(legacy)code.size<10 else !PinVerifier.valid(code)){
+                input.error=if(legacy)l("Legalább 10 karakter","At least 10 characters") else l("4–12 számjegy","4–12 digits")
                 return@setOnClickListener
             }
-            val pass=CharArray(first.length()){first.text[it]}
-            first.text.clear();second.text.clear()
+            input.text.clear()
             d.dismiss()
-            transferBusy=true
-            val bytes=try{if(importing)null else snapshot()}catch(_:Exception){
-                pass.fill('0');transferBusy=false;return@setOnClickListener toast(l("Mentési hiba","Backup failed"))
+            runTransfer(uri,true,code,legacy)
+        }finally{code.fill('0')}
+    }
+    input.setOnEditorActionListener{_,_,_->button.performClick();true}
+}
+
+private fun Main.runTransfer(uri:Uri,importing:Boolean,code:CharArray,legacy:Boolean=false){
+    if(locked||transferBusy||isFinishing||isDestroyed)return
+    val bytes=try{if(importing)null else snapshot()}catch(_:Exception){
+        return toast(l("Mentési hiba","Backup failed"))
+    }
+    val pass=code.copyOf()
+    transferBusy=true
+    toast(l("Feldolgozás…","Processing…"))
+    thread{
+        val result=runCatching{
+            if(bytes==null)contentResolver.openInputStream(uri)!!.use{
+                if(legacy)BackupCipher.decryptLegacy(pass,it) else BackupCipher.decrypt(pass,it)
+            }else{
+                val sealed=BackupCipher.encrypt(pass,bytes)
+                contentResolver.openOutputStream(uri,"wt")!!.use{it.write(sealed)}
+                null
             }
-            toast(l("Feldolgozás…","Processing…"))
-            thread{
-                val result=runCatching{
-                    if(bytes==null)contentResolver.openInputStream(uri)!!.use{BackupCipher.decrypt(pass,it)}
-                    else{
-                        val sealed=BackupCipher.encrypt(pass,bytes)
-                        contentResolver.openOutputStream(uri,"wt")!!.use{it.write(sealed)}
-                        null
-                    }
-                }
-                pass.fill('0');bytes?.fill(0)
-                runOnUiThread{
-                    transferBusy=false
-                    if(isDestroyed||isFinishing)return@runOnUiThread
-                    afterUnlock{
-                        try{
-                            val data=result.getOrThrow()
-                            if(data==null)toast(l("Exportálás kész","Export complete"))
-                            else try{restorePrompt(data)}finally{data.fill(0)}
-                        }catch(_:Exception){
-                            toast(if(importing)l("Hibás jelszó vagy érvénytelen mentés","Wrong password or invalid backup") else l("Mentési hiba","Backup failed"))
-                        }
-                    }
+        }
+        pass.fill('0');bytes?.fill(0)
+        runOnUiThread{
+            transferBusy=false
+            if(isDestroyed||isFinishing){
+                result.getOrNull()?.fill(0)
+                return@runOnUiThread
+            }
+            afterUnlock{
+                try{
+                    val data=result.getOrThrow()
+                    if(data==null)toast(l("Exportálás kész","Export complete"))
+                    else try{restorePrompt(data)}finally{data.fill(0)}
+                }catch(_:BackupCipher.LegacyPasswordRequired){
+                    backupCode(uri,true)
+                }catch(_:javax.crypto.AEADBadTagException){
+                    if(importing)confirm(l("Hibás kód vagy sérült mentés. Megpróbálod a mentés eredeti kódjával?",
+                        "Incorrect code or damaged backup. Try the original code?")){if(it)backupCode(uri,legacy)}
+                    else toast(l("Mentési hiba","Backup failed"))
+                }catch(_:Exception){
+                    toast(if(importing)l("Érvénytelen vagy olvashatatlan mentés","Invalid or unreadable backup") else l("Mentési hiba","Backup failed"))
                 }
             }
         }
     }
-    val msg=l("A mentés a könyvjelzőket, előzményeket, normál fülek címeit és csoportjait, olvasási adatokat, beállításokat és VPN-profilokat a privát kulcsokkal együtt tartalmazza. A PIN, a privát fülek, a webhelyadatok és a letöltött fájlok kimaradnak. Külön mentési jelszó szükséges.",
-        "Includes bookmarks, history, regular tabs, reading data, settings and VPN profiles including private keys. Excludes the PIN, private tabs, site data and downloads. A separate backup password is required.")
-    confirm(msg){yes->if(yes&&!locked){
-        val action=if(importing)Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT
-        pick(action,if(importing)"" else "6590B.backup"){u->if(u!=null)afterUnlock{password(u)}}
-    }}
 }
