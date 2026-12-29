@@ -56,7 +56,36 @@ class Main:Activity(){
     var reading=false
     var fullscreen=false
     var tts:TextToSpeech?=null
+    private val pinLock by lazy{PinLock(this)}
+    var restoring=false
+    var transferBusy=false
+    var transferDialog:AlertDialog?=null
+    private var deferred:(()->Unit)?=null
+    fun afterUnlock(action:()->Unit){
+        if(locked)deferred=action else action()
+    }
     var locked=false
+    fun lockNow(){
+        locked=true
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        if(ready){
+            if(reading)reader("stop")
+            window.decorView.alpha=0f
+            web.visibility=View.INVISIBLE
+            current?.s?.setActive(false)
+        }
+    }
+    fun unlocked(){
+        if(isFinishing||isDestroyed)return
+        locked=false
+        if(!ready)setup() else{
+            current?.s?.setActive(true)
+            web.visibility=View.VISIBLE
+            window.decorView.alpha=1f
+            receive()
+        }
+        val next=deferred;deferred=null;next?.invoke()
+    }
     var ready=false
     var pending:Intent?=null
     var perm:((Boolean)->Unit)?=null
@@ -100,28 +129,30 @@ class Main:Activity(){
         setTheme(if(dark)android.R.style.Theme_Material_NoActionBar else android.R.style.Theme_Material_Light_NoActionBar)
         super.onCreate(b)
         pending=intent
-        locked=db.yes(K.Lock)
+        locked=pinLock.active
         if(locked)window.addFlags(8192) else setup()
     }
     override fun onResume(){
         super.onResume()
-        if(locked){
+        if(locked && pinLock.enabled)pinLock.unlock()
+        else if(locked){
             android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle("6590B")
                 .setNegativeButton(l("Kilépés","Exit"),mainExecutor){_,_->finish()}.build()
                 .authenticate(CancellationSignal(),mainExecutor,object:android.hardware.biometrics.BiometricPrompt.AuthenticationCallback(){
                     override fun onAuthenticationSucceeded(r:android.hardware.biometrics.BiometricPrompt.AuthenticationResult){
-                        locked=false
-                        if(!ready)setup() else {window.decorView.alpha=1f;web.visibility=View.VISIBLE; receive()}
+                        unlocked()
                     }
                     override fun onAuthenticationError(code:Int,msg:CharSequence){finish()}
                 })
         }
     }
     override fun onStop(){
+        pinLock.dismiss()
+        transferDialog?.dismiss()
         super.onStop()
-        if(ready){
+        if(ready&&!restoring){
             save()
-            if(db.yes(K.Lock)&&!isInPictureInPictureMode&&!isFinishing){locked=true;window.decorView.alpha=0f;web.visibility=View.INVISIBLE}
+            if(pinLock.active&&!isInPictureInPictureMode&&!isFinishing)lockNow()
         }
     }
     val gestures by lazy{getSharedPreferences("gestures",MODE_PRIVATE)}
@@ -275,7 +306,10 @@ class Main:Activity(){
         controller.ensureBuiltIn("resource://android/assets/reader/","reader@6590b.hu").accept({ e->
             if(e!=null)controller.setAllowedInPrivateBrowsing(e,true).accept({install(it?:e)},{install(e)})
         },{toast("Visual Reader · "+l("hiba","error"))})
-        if(db.yes(K.Restore,true))db.rows(K.Tabs).forEach{ open(it.getString(0),false,it.optString(1),it.optString(2)) }
+        val once=db.yes(K.RestoreOnce)
+        if(once)db[K.RestoreOnce]=false
+        if(once||db.yes(K.Restore,true))db.rows(K.Tabs).forEach{ open(it.getString(0),false,it.optString(1),it.optString(2)) }
+        if(once)pending=null
         receive()
         if(current==null)open(home())
         if(db.yes(K.Auto)&&!Guard.running&&db.rows(K.Profiles).isNotEmpty())connect()
@@ -316,6 +350,7 @@ class Main:Activity(){
         s.settings.userAgentOverride=db[K.UA].ifBlank{null}
         s.navigationDelegate=object:NavigationDelegate{
             override fun onLocationChange(session:GeckoSession,url:String?,permissions:List<CP>,hasUserGesture:Boolean){
+                if(restoring||isDestroyed)return
                 if(url=="about:blank"){
                     t.url=url
                     if(t==current){welcome.visibility=0;address.setText("")}
@@ -416,9 +451,10 @@ class Main:Activity(){
         address.setText(if(t.url=="about:blank")"" else t.url)
         number.text=(if(t.secret)"◈ " else "")+tabs.size
         reload.text=if(t.loading)"×" else "↻"
-        if(t.secret||db.yes(K.Lock))window.addFlags(8192) else window.clearFlags(8192)
+        if(t.secret||pinLock.active)window.addFlags(8192) else window.clearFlags(8192)
     }
     fun save(){
+        if(restoring||isDestroyed)return
         if(!db.yes(K.Restore,true))return
         val a=JSONArray()
         tabs.sortedBy{it==current}.filterNot{it.secret}.forEach{a.put(JSONArray(listOf(it.url,it.group,if(tabs.size<6||it==current)it.state else "")))}
@@ -467,9 +503,11 @@ class Main:Activity(){
         }
     }
     override fun onUserLeaveHint(){
-        if(ready&&!db.yes(K.Lock)&&fullscreen&&packageManager.hasSystemFeature("android.software.picture_in_picture"))runCatching{enterPictureInPictureMode(PictureInPictureParams.Builder().build())}
+        if(ready&&!pinLock.active&&fullscreen&&packageManager.hasSystemFeature("android.software.picture_in_picture"))runCatching{enterPictureInPictureMode(PictureInPictureParams.Builder().build())}
     }
     override fun onDestroy(){
+        pinLock.dismiss()
+        transferDialog?.dismiss()
         handler.removeCallbacksAndMessages(null)
         tts?.shutdown()
         if(ready){web.releaseSession();tabs.forEach{it.s.close()}}
@@ -569,7 +607,7 @@ class Main:Activity(){
         val keys=listOf(K.Ads,K.Track,K.HTTPS,K.JS,K.Cookies,K.DNS,K.Lock,K.Clear)
         val labels=listOf(l("Reklámszűrés","Block ads"),l("Követésvédelem","Tracking protection"),"HTTPS","JavaScript",l("Külső sütik tiltása","Block third-party cookies"),"DNS over HTTPS · Cloudflare",l("Biometrikus zár","Biometric lock"),l("Törlés kilépéskor","Clear on exit"))
         menu(l("Adatvédelem","Privacy"),keys.mapIndexed{i,k->flag(k)+labels[i]}+listOf(
-            (if(host in exceptions)"○ " else "✓ ")+host,l("Szűrők frissítése","Update filters"),l("Gyorsítótár törlése","Clear cache"),l("Adatok és fülek törlése","Clear data and tabs")
+            (if(host in exceptions)"○ " else "✓ ")+host,l("Szűrők frissítése","Update filters"),l("Gyorsítótár törlése","Clear cache"),l("Adatok és fülek törlése","Clear data and tabs"),(if(pinLock.enabled)"✓ " else "○ ")+l("PIN-zár","PIN lock")
         )){when(it){
             8->{if(!exceptions.add(host))exceptions.remove(host);db[K.Exceptions]=exceptions.joinToString("\n");filters();tab.s.reload()}
             9->job{
@@ -579,10 +617,12 @@ class Main:Activity(){
                 runOnUiThread{filters();toast("✓ "+list.size)}
             }
             10->engine.storageController.clearData(StorageController.ClearFlags.ALL_CACHES)
+            12->pinLock.settings()
             11->confirm(l("Törlés?","Clear?")){if(it){close(true);clear()}}
             else->{
                 val k=keys[it]
-                if(k==K.Lock&&!db.yes(k)&&getSystemService(android.hardware.biometrics.BiometricManager::class.java).canAuthenticate()!=0)toast(l("Nincs biometria","Biometrics unavailable"))
+                if(k==K.Lock && pinLock.enabled)toast(l("Előbb kapcsold ki a PIN-zárat.","Disable the PIN lock first."))
+                else if(k==K.Lock&&!db.yes(k)&&getSystemService(android.hardware.biometrics.BiometricManager::class.java).canAuthenticate()!=0)toast(l("Nincs biometria","Biometrics unavailable"))
                 else {toggle(k);filters();policy();tab.s.reload()}
             }
         }}
@@ -591,7 +631,7 @@ class Main:Activity(){
         menu("6590B",listOf(l("Előre","Forward"),l("Kezdőlap","Home"),l("Keresés az oldalon","Find in page"),
             "★ "+l("Mentés","Bookmark"),l("Könyvjelzők","Bookmarks"),l("Előzmények","History"),l("Letöltések","Downloads"),
             l("Asztali nézet","Desktop view"),l("Teljes képernyő","Fullscreen"),"Visual Reader",l("Megosztás","Share"),l("URL másolása","Copy URL"),
-            "HTML","PDF",l("Nyomtatás","Print"),l("Kezdőképernyőre","Pin shortcut"),l("Adatvédelem","Privacy"),l("Beállítások","Settings"),l("Kilépés","Exit")
+            "HTML","PDF",l("Nyomtatás","Print"),l("Kezdőképernyőre","Pin shortcut"),l("Adatvédelem","Privacy"),l("Beállítások","Settings"),l("Exportálás – böngészőadatok","Export browser data"),l("Importálás – böngészőadatok","Import browser data"),l("PIN-zár","PIN lock"),l("Kilépés","Exit")
         )){when(it){
             0->tab.s.goForward()
             1->tab.s.loadUri(home())
@@ -627,7 +667,10 @@ class Main:Activity(){
             }
             16->privacy()
             17->settings()
-            18->{save();if(db.yes(K.Clear))clear();finishAndRemoveTask()}
+            18->transfer(false)
+            19->transfer(true)
+            20->pinLock.settings()
+            21->{save();if(db.yes(K.Clear))clear();finishAndRemoveTask()}
         }}
     }
     fun library(k:K){
@@ -645,7 +688,7 @@ class Main:Activity(){
         menu("6590B",listOf("Magyar / English",l("Téma","Theme"),l("Kereső","Search"),l("Kezdőlap","Home"),l("Betűméret","Font scale"),"User-Agent",
             flag(K.Bottom)+l("Alsó címsor","Bottom bar"),flag(K.Restore)+l("Fülek visszaállítása","Restore tabs"),
             l("Könyvjelzők exportálása","Export bookmarks"),l("Könyvjelzők importálása","Import bookmarks"),flag(K.Download)+l("Letöltés megerősítése","Confirm download"),
-            l("Alapértelmezett böngésző","Default browser"),"VPN","Visual Reader",l("Frissítések","Updates"),l("Névjegy","About"),l("Alkalmazás megosztása","Share app"),l("Gesztusok","Gestures")
+            l("Alapértelmezett böngésző","Default browser"),"VPN","Visual Reader",l("Frissítések","Updates"),l("Névjegy","About"),l("Alkalmazás megosztása","Share app"),l("Gesztusok","Gestures"),l("PIN-zár","PIN lock")
         )){when(it){
             0->{toggle(K.Language);en=!en;address.hint=l("Cím vagy keresés","Search or URL");settings()}
             1->menu(l("Téma","Theme"),listOf("Auto",l("Világos","Light"),l("Sötét","Dark"))){db[K.Dark]=it;save();recreate()}
@@ -674,6 +717,7 @@ class Main:Activity(){
             15->confirm("6590B\nProgram ID · $PID\nGeckoView · MPL 2.0\nWireGuard · Apache 2.0\n"+l("Licencek megnyitása?","Open licenses?")){if(it)open(SITE+"source_code/readme.html")}
             16->share(SITE)
             17->gestureSettings()
+            18->pinLock.settings()
         }}
     }
     fun copy(s:String)=getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("6590B",s))

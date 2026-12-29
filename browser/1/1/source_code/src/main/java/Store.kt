@@ -37,6 +37,10 @@ enum class K(val id:String) {
     Voice("ea5680da7ae942a4c855f45883596233"),
     Position("8f9cc7b1dff1f0caf611275d8e43f7b8"),
     Count("9a6701fbff28176f7edfa2da56313b38"),
+    RestoreOnce("acf08868a7f046c39119e1107fcf841c"),
+    Pin("85a217426c464fd18eccf0e1e879ccf6"),
+    PinFailures("36738d70624b4f4ab931357b4f5dd320"),
+    PinUntil("4720f6cddb8248f28cb70ccfff4ccde6"),
     Lock("92686ad2c1c579f99249f96ebb9514a5"),
     Clear("1699c839003e8895486a96e881cc738b"),
     Download("310e7378fa0f6902b32ea3b3debbb448"),
@@ -69,6 +73,15 @@ class Store(context:Context) {
         c.init(Cipher.ENCRYPT_MODE,key)
         c.updateAAD(k.id.toByteArray())
         db.execSQL("REPLACE INTO records VALUES(?,?)",arrayOf(k.id,c.iv+c.doFinal(v.toString().toByteArray())))
+    }
+    fun restore(values:Map<K,String>,preferences:()->Unit){
+        db.beginTransaction()
+        try{
+            values.forEach{(k,v)->this[k]=v}
+            this[K.RestoreOnce]=true
+            preferences()
+            db.setTransactionSuccessful()
+        }finally{db.endTransaction()}
     }
     fun yes(k:K,default:Boolean=false)=get(k).ifEmpty{default.toString()}.toBoolean()
     fun rows(k:K)=JSONArray(get(k).ifEmpty{"[]"}).let { a -> MutableList(a.length()){a.getJSONArray(it)} }
