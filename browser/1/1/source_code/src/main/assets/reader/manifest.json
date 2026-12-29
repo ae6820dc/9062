@@ -1,5 +1,5 @@
 {
- "manifest_version":2,"name":"6590B","version":"1.0.1",
+ "manifest_version":2,"name":"6590B","version":"1.0.2",
  "browser_specific_settings":{"gecko":{"id":"reader@6590b.hu"}},
  "permissions":["nativeMessaging","nativeMessagingFromContent","geckoViewAddons","<all_urls>","webRequest","webRequestBlocking"],
  "background":{"scripts":["filter.js"]},

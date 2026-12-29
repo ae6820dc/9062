@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const {execFileSync}=require('node:child_process')
-const {chromium}=require('playwright')
+const {chromium,firefox}=require('playwright')
 const root='src/main/assets/reader/'
 const examples=[
  ['zh-Hans','我们喜欢学习中文。今天的天气很好！'],
@@ -81,8 +81,13 @@ async function check(browser,html,mode,legacy,limit=250){
  return words
 }
 ;(async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
+ const b=process.env.TEST_FIREFOX?await firefox.launch():await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
  try{
+  const ending='<article lang="zh"><p>——要像建设祖国一样建设自己。</p><p>那个五岁的小男孩</p></article>'
+  for(const mode of [false,true]){
+   const words=await check(b,ending,mode,false)
+   assert.deepEqual(words.slice(0,8),['要','像','建设','祖国','一样','建设','自己','那个'])
+  }
   for(const legacy of process.env.ICU_PROBE?[false,true]:[false]){
    const normal=await check(b,sample,false,legacy)
    assert.deepEqual(await check(b,sample,true,legacy),normal)

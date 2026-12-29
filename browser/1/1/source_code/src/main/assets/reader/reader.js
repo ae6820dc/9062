@@ -38,6 +38,9 @@
  ]
  // Some engines expose Segmenter without the necessary dictionary data.
  const probes={zh:'我们喜欢学习中文',ja:'日本語を読みます',th:'ประเทศไทยมีภาษาไทย',lo:'ສະບາຍດີຂ້ອຍເປັນຄົນລາວ',km:'ប្រទេសកម្ពុជាមានភាសាខ្មែរ'}
+ // Gecko can report isWordLike=false for the last word before punctuation.
+ // Keep the engine's boundaries, but classify the actual text on both paths.
+ const containsWord=part=>/[\p{L}\p{N}]/u.test(part.segment)
  function segmenter(tag){
   if(typeof Intl.Segmenter!=='function')return null
   if(!segmenters.has(tag)){
@@ -45,7 +48,7 @@
     const engine=new Intl.Segmenter(tag,{granularity:'word'})
     const probe=probes[tag.split('-')[0]]
     if(probe){
-     const result=Array.from(engine.segment(probe)).filter(part=>part.isWordLike)
+     const result=Array.from(engine.segment(probe)).filter(containsWord)
      if(result.length<2||result.every(part=>part.segment.length===1)){
       segmenters.set(tag,null)
       return null
@@ -121,7 +124,7 @@
      if(size>=16384||batch.length>=64)return request()
     }else{
      for(const part of engine.segment(run.text)){
-      if(part.isWordLike)add(run,part.index,part.index+part.segment.length)
+      if(containsWord(part))add(run,part.index,part.index+part.segment.length)
       if(words.length>=100000)break
      }
     }
