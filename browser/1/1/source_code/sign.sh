@@ -6,7 +6,7 @@ input=$(find build/outputs/apk/release -name '*unsigned.apk' -print -quit)
 "$tools/zipalign" -c -P 16 4 "$input"
 "$tools/apksigner" sign --ks "$KEYSTORE" --ks-pass env:STORE_PASSWORD --out "$apk" "$input"
 "$tools/apksigner" verify --verbose --print-certs "$apk"
-"$tools/apksigner" verify --print-certs "$apk" | grep -F 'certificate SHA-256 digest: bb18d82379c3f8dd86943510f6a3b5fbf9fe250a76bced1d947972b2df4df6b9'
+"$tools/apksigner" verify --print-certs "$apk" | grep -F 'certificate SHA-256 digest: 25a47939aaa16fe92c49e19737e468600cfefcef043990d1998a4bf57bd09c1d'
 "$tools/aapt" dump badging "$apk" >build/badging.txt
 grep -E "^package:|^native-code:|^application-label:" build/badging.txt
 grep -q "^application-label:'6590B'" build/badging.txt
