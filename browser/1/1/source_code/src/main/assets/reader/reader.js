@@ -1,6 +1,6 @@
 (()=>{
  const port=browser.runtime.connectNative('reader')
- let timer,words=[],i=0,mode
+ let timer,words=[],i=0,mode,lastRange
  const style=document.createElement('style')
  style.textContent='::highlight(b6590){background:#ffe168;color:#141524}'
  document.documentElement.append(style)
@@ -102,14 +102,14 @@
    function request(){
     const request=++serial
     pending={request,complete(ranges){
-     if(ranges.length!==batch.length)return port.postMessage({done:true})
+     if(ranges.length!==batch.length)return port.postMessage({done:true,run:m.run})
      for(let j=0;j<batch.length;j++){
       const pairs=ranges[j]
       for(let k=0;k<pairs.length&&words.length<100000;k+=2)add(batch[j],pairs[k],pairs[k+1])
      }
      resume()
     }}
-    port.postMessage({request,segments})
+    port.postMessage({run:m.run,request,segments})
    }
    while(words.length<100000){
     const next=iterator.next()
@@ -131,14 +131,19 @@
    }
    if(batch.length)return request()
    i=m.i<words.length?m.i:0
+   // Insertions before the highlighted word can shift its ordinal on a rescan.
+   if(m.resume && lastRange && lastRange.startContainer.isConnected){
+    const anchored=words.findIndex(w=>w[0]===lastRange.startContainer && w[1]===lastRange.startOffset)
+    if(anchored>=0)i=anchored
+   }
    show(m,true)
   }
   resume()
  }
  function show(m,center=false){
-  if(!words[i])return port.postMessage({done:true})
+  if(!words[i])return port.postMessage({done:true,run:m.run})
   const [node,start,word,endNode,end]=words[i]
-  if(!node.isConnected||!endNode.isConnected)return port.postMessage({done:true})
+  if(!node.isConnected||!endNode.isConnected)return port.postMessage({done:true,run:m.run})
   const r=new Range()
   r.setStart(node,start)
   r.setEnd(endNode,end)
@@ -149,9 +154,10 @@
    const top=mode?mode.getBoundingClientRect().top+mode.clientHeight/2:innerHeight/2
    ;(mode||window).scrollBy({top:b.top+b.height/2-top,behavior:'instant'})
   }
-  port.postMessage({i,word:word.slice(0,200),url:location.href})
+  lastRange=r
+  port.postMessage({run:m.run,i,word:word.slice(0,200),url:location.href})
   i++
-  timer=setTimeout(()=>{try{show(m)}catch{port.postMessage({done:true})}},60000/m.speed)
+  timer=setTimeout(()=>{try{show(m)}catch{port.postMessage({done:true,run:m.run})}},60000/m.speed)
  }
  port.onMessage.addListener(m=>{
   try{
@@ -165,6 +171,7 @@
    pending=null
    clearTimeout(timer)
    if(m.cmd==='mode'){
+    lastRange=null
     if(mode){mode.remove();mode=null;modeRuns=[];return}
     const source=document.querySelector('article,main')||document.body
     const text=source.innerText
@@ -191,7 +198,7 @@
     document.body.append(mode)
    }
    if(m.cmd==='start')scan(m)
-  }catch{port.postMessage({done:true})}
+  }catch{port.postMessage({done:true,run:m.run})}
  })
  port.onDisconnect.addListener(()=>clearTimeout(timer))
 })()

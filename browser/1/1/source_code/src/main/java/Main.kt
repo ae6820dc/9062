@@ -30,6 +30,8 @@ class Tab(val secret:Boolean,var url:String,var group:String){
     var progress=0
     var loading=false
     var position=0
+    var positionUrl:String?=null
+    var readerRun=0L
 }
 class Main:Activity(){
     companion object { lateinit var engine:GeckoRuntime
@@ -375,7 +377,8 @@ class Main:Activity(){
                 if(url==null||!http(url))return
                 if(t==current)welcome.visibility=8
                 t.url=url
-                if(t==current){address.setText(url);reading=false;play.text="▶";tts?.stop()}
+                // Fragment changes and history.replaceState keep the same reader alive.
+                if(t==current)address.setText(url)
                 if(!secret){
                     val h=db.rows(K.History)
                     if(h.lastOrNull()?.optString(0)!=url){h.add(JSONArray(listOf(url)));db[K.History]=JSONArray(h.takeLast(400))}
@@ -542,11 +545,19 @@ class Main:Activity(){
     fun bind(t:Tab,e:WebExtension){
         t.s.webExtensionController.setMessageDelegate(e,object:WebExtension.MessageDelegate{
             override fun onConnect(port:WebExtension.Port){
+                if(t.port!=null && t.port!=port && t==current && reading)reader("stop")
+                t.positionUrl=null
                 t.port=port
                 port.setDelegate(object:WebExtension.PortDelegate{
-                    override fun onDisconnect(p:WebExtension.Port){if(t.port==p)t.port=null}
+                    override fun onDisconnect(p:WebExtension.Port){
+                        if(t.port!=p)return
+                        t.port=null
+                        t.positionUrl=null
+                        if(t==current && reading && !isDestroyed)reader("stop")
+                    }
                     override fun onPortMessage(message:Any,p:WebExtension.Port){
                         if(t!=current||t.port!=p||message !is JSONObject)return
+                        if(message.has("run") && message.optLong("run")!=t.readerRun)return
                         when{
                             reading&&message.has("segments")->{
                                 val id=message.getInt("request")
@@ -568,13 +579,15 @@ class Main:Activity(){
                                 }
                             }
                             message.has("html")->export(message.getString("html").byteInputStream(),"6590B.html")
-                            message.has("done")->reader("stop")
+                            reading&&message.has("done")->reader("stop")
                             reading&&message.has("word")->{
                                 t.position=message.getInt("i")
+                                val page=message.optString("url").takeIf{http(it)}?:t.url
+                                t.positionUrl=page
                                 if(!t.secret){
                                     val rows=db.rows(K.Position)
-                                    rows.removeAll{it.optString(0)==t.url}
-                                    rows.add(JSONArray(listOf(t.url,t.position)))
+                                    rows.removeAll{it.optString(0)==page}
+                                    rows.add(JSONArray(listOf(page,t.position)))
                                     db[K.Position]=JSONArray(rows.takeLast(250))
                                     db[K.Count]=(db[K.Count].toLongOrNull()?:0)+1
                                 }
@@ -586,7 +599,7 @@ class Main:Activity(){
             }
         },"reader")
     }
-    fun reader(cmd:String){
+    fun reader(cmd:String,restart:Boolean=false){
         if(cmd!="html"){
             reading=cmd=="start"&&tab.port!=null
             play.text=if(reading)"Ⅱ" else "▶"
@@ -594,8 +607,19 @@ class Main:Activity(){
         }
         if(tab.port==null){if(cmd!="stop")toast(l("Az oldal nem érhető el az olvasó számára.","Reader unavailable on this page."));return}
         if(cmd=="mode")tab.readerMode=!tab.readerMode
-        if(reading&&!tab.secret)tab.position=db.rows(K.Position).firstOrNull{it.optString(0)==tab.url}?.optInt(1)?:0
-        tab.port?.postMessage(JSONObject().put("cmd",cmd).put("speed",db[K.WPM].toIntOrNull()?:120).put("i",tab.position))
+        val samePage=tab.positionUrl?.substringBefore('#')==tab.url.substringBefore('#')
+        if(cmd=="start"){
+            tab.readerRun++
+            if(restart)tab.position=0
+            else if(!samePage)tab.position=if(tab.secret)0 else
+                db.rows(K.Position).firstOrNull{it.optString(0)==tab.url}?.optInt(1)?:0
+        }
+        val payload=JSONObject().put("cmd",cmd).put("run",tab.readerRun)
+            .put("speed",db[K.WPM].toIntOrNull()?:120).put("i",tab.position)
+            .put("resume",samePage&&!restart)
+        runCatching{tab.port?.postMessage(payload)}.onFailure{
+            if(cmd!="html"){reading=false;play.text="▶";tts?.stop()}
+        }
     }
     fun voice(){
         tts?.setSpeechRate(db[K.Rate].toFloatOrNull()?:1f)
@@ -611,7 +635,7 @@ class Main:Activity(){
             3->ask("0.2 – 4",db[K.Rate]){db[K.Rate]=(it.toFloatOrNull()?:1f).coerceIn(.2f,4f);voice()}
             4->{val voices=tts?.voices?.filterNot{it.isNetworkConnectionRequired}?.map{it.name}.orEmpty()
                 if(voices.isEmpty())toast("—") else menu("TTS",voices){db[K.Voice]=voices[it];voice()}}
-            5->{tab.position=0;db[K.Position]=JSONArray(db.rows(K.Position).filterNot{it.optString(0)==tab.url});reader("start")}
+            5->{tab.position=0;db[K.Position]=JSONArray(db.rows(K.Position).filterNot{it.optString(0)==tab.url});reader("start",restart=true)}
         }}
     }
     fun policy(){
