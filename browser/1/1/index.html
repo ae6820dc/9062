@@ -7,12 +7,19 @@
 <main><nav><strong><img width="42" src="icon.svg" alt="">6590B</strong><a href="#install">Telepítés ↓</a></nav>
 <header><div><b>ANDROID 10+</b><h1>6590B</h1>
 <p>Magyar és angol böngésző GeckoView motorral, olvasássegítővel és saját WireGuard-profilokkal.</p>
-<p><strong>A 7-es buildre közvetlenül telepíthető.</strong> Ha az első kiadást használod, előbb exportáld a könyvjelzőket, majd távolítsd el a régi alkalmazást. Az eltávolítás törli a helyi adatokat.</p>
-<a id="download" href="https://github.com/ae6820dc/9062/releases/download/6590b-10/browser.apk">↓　APK letöltése</a><br><small id="size">256.4 MiB · 268908189 bájt</small></div><img src="icon.svg" alt=""></header>
-<aside>Program ID　<code>2630a3b5c1157af8</code><br>SHA-256　<code id="hash">adc76c5cc5449a3eda99f5f3cd6d261c72c92d04305abec8171d5e40fe57a05d</code></aside>
+<p><strong>A 7-es és 10-es buildre közvetlenül telepíthető.</strong> Ha az első kiadást használod, előbb exportáld a könyvjelzőket, majd távolítsd el a régi alkalmazást. Az eltávolítás törli a helyi adatokat.</p>
+<a id="download" href="https://github.com/ae6820dc/9062/releases/download/6590b-12/browser.apk">↓　APK letöltése</a><br><small id="size">256.5 MiB · 268936861 bájt</small></div><img src="icon.svg" alt=""></header>
+<aside>Program ID　<code>2630a3b5c1157af8</code><br>SHA-256　<code id="hash">4e21a110577c02fa721c42f27fb52138e5937f02c44c9d1b7caa146e09f52626</code></aside>
 <section><article><b>01 / BÖNGÉSZÉS</b><h2>Fülek és mappák</h2>Rendezd csoportba a füleidet, ments könyvjelzőket, vagy nyiss privát munkamenetet. A weboldalakat PDF-ben is elmentheted.</article>
 <article><b>02 / VISUAL READER</b><h2>Szóról <mark>szóra</mark></h2>A lebegő gomb indít és megállít. Hosszan nyomva állíthatod a tempót és a felolvasást. A kezdősebesség 120 szó percenként.</article>
 <article><b>03 / WIREGUARD</b><h2>Saját kapcsolat</h2>Importálj .conf fájlt vagy QR-képet. Válassz a böngésző és a teljes készülék között. Nincs mellékelt szerver, a böngészés VPN nélkül is működik.</article></section>
+<h2>PIN-zár</h2>
+<p>A ⋮ menüben válaszd a <b>PIN-zár</b> pontot, majd adj meg kétszer egy 4–12 számjegyű kódot. A böngésző indításkor és a háttérből visszatérve kéri. Ugyanitt zárolhatsz azonnal, módosíthatod vagy kikapcsolhatod a PIN-t. A PIN a biometrikus zár helyett használható. Elfelejtett PIN esetén az alkalmazás adatainak törlése szükséges.</p>
+<h2>Költözés másik telefonra</h2>
+<ol><li>⋮ → <b>Exportálás – böngészőadatok</b>. Válassz helyet a 6590B.backup fájlnak és adj meg külön, legalább 10 karakteres jelszót. Őrizd meg biztonságosan.</li>
+<li>Az új telefonon válaszd a ⋮ → <b>Importálás – böngészőadatok</b> menüpontot, nyisd meg a fájlt és add meg a mentés jelszavát. Aktív VPN esetén előbb bontsd a kapcsolatot.</li>
+<li>Ellenőrizd az összesítést. A jóváhagyás lecseréli a célkészülék böngészőadatait és beállításait. A helyi zárolás megmarad. Az import ellenőrzéséig őrizd meg az eredeti adatokat.</li></ol>
+<p>A mentés tartalmazza a könyvjelzőket és mappákat, előzményeket, normál fülek címeit és csoportjait, olvasási adatokat, beállításokat, szűrőket és a VPN-profilokat a privát kulcsokkal együtt. A PIN, a privát fülek, a sütik, a webhelyek tárolt adatai, a jelszavak és a letöltött fájlok kimaradnak.</p>
 <h2>Gyorsműveletek</h2>
 <ul><li>Az oldal tetején húzd lefelé az ujjad, majd a jelző kivilágosodásakor engedd el a frissítéshez.</li>
 <li>Húzd a fülek számát balra vagy jobbra a váltáshoz. Hosszan nyomva új fület nyithatsz.</li>
@@ -20,7 +27,7 @@
 <li>A keresősávban a nyilakkal léptethetsz, a szövegre koppintva módosíthatod a keresést. A × bezárja a sávot.</li>
 <li>A Beállítások → Gesztusok menüben külön kapcsolhatod a lehúzást és a fülváltást.</li></ul>
 <h2 id="install">Telepítés</h2><ol><li>Töltsd le a browser.apk fájlt. Ellenőrizd a méretet és az SHA-256 értéket.</li><li>Nyisd meg a fájlt. Szükség esetén engedélyezd ennek a forrásnak az alkalmazástelepítést az Android beállításaiban.</li><li>Válaszd a Telepítés gombot. Utána visszavonhatod a forrás engedélyét.</li></ol>
-<footer><h2>Változásnapló</h2><p>Gesztusok, gyorsműveletek, többlépéses keresés és betöltésjelző.</p><p>Javítás · Választható könyvjelzőmappák, az olvasási hely középre igazítása indításkor.</p><p>Első kiadás. GeckoView, Visual Reader, titkosított helyi tárolás és WireGuard-kliens.</p>
+<footer><h2>Változásnapló</h2><p>PIN-zár és titkosított exportálás, importálás a főmenüben.</p><p>Gesztusok, gyorsműveletek, többlépéses keresés és betöltésjelző.</p><p>Javítás · Választható könyvjelzőmappák, az olvasási hely középre igazítása indításkor.</p><p>Első kiadás. GeckoView, Visual Reader, titkosított helyi tárolás és WireGuard-kliens.</p>
 <a href="source_code/readme.html">Műszaki korlátok, tesztek és licencek ↗</a></footer></main>
 <script>fetch('release.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{
  document.querySelector('#hash').textContent=m.sha256
