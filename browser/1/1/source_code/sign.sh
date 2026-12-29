@@ -10,8 +10,8 @@ input=$(find build/outputs/apk/release -name '*unsigned.apk' -print -quit)
 "$tools/aapt" dump badging "$apk" >build/badging.txt
 grep -E "^package:|^native-code:|^application-label:" build/badging.txt
 grep -q "^application-label:'6590B'" build/badging.txt
-grep -q "name='hu.b6590.app' versionCode='1'" build/badging.txt
+grep -q "name='hu.b6590.app' versionCode='${BUILD_NUMBER:-1}'" build/badging.txt
 cd ..
 sha256sum browser.apk >browser.apk.sha256
 sha256sum -c browser.apk.sha256
-printf '{"code":1,"build":%d,"size":%d,"sha256":"%s"}\n' "${BUILD_NUMBER:-1}" "$(stat -c%s browser.apk)" "$(cut -d' ' -f1 browser.apk.sha256)" >release.json
+printf '{"code":%d,"size":%d,"sha256":"%s"}\n' "${BUILD_NUMBER:-1}" "$(stat -c%s browser.apk)" "$(cut -d' ' -f1 browser.apk.sha256)" >release.json

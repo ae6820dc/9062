@@ -730,13 +730,12 @@ class Main:Activity(){
         val meta=JSONObject(URL(SITE+"release.json").readText())
         val code=meta.getLong("code")
         val own=packageManager.getPackageInfo(packageName,PackageManager.GET_SIGNING_CERTIFICATES)
-        val build=meta.optLong("build",code)
-        if(code<own.longVersionCode || (code==own.longVersionCode && build<=getString(R.string.release_build).toLong()))runOnUiThread{toast(l("Naprakész","Up to date"))}
+        if(code<=own.longVersionCode)runOnUiThread{toast(l("Naprakész","Up to date"))}
         else runOnUiThread{
-            confirm(l("Frissítés letöltése?","Download update?")+" #$build"){if(it)job{
-                val f=File(File(cacheDir,"updates").apply{mkdirs()},"$build.apk")
+            confirm(l("Frissítés letöltése?","Download update?")+" #$code"){if(it)job{
+                val f=File(File(cacheDir,"updates").apply{mkdirs()},"$code.apk")
                 val hash=java.security.MessageDigest.getInstance("SHA-256")
-                val url=URL("https://github.com/ae6820dc/9062/releases/download/6590b-$build/browser.apk")
+                val url=URL("https://github.com/ae6820dc/9062/releases/download/6590b-$code/browser.apk")
                 java.security.DigestInputStream(url.openStream(),hash).use{input->f.outputStream().use{input.copyTo(it)}}
                 require(hash.digest().joinToString(""){"%02x".format(it)}==meta.getString("sha256"))
                 val apk=packageManager.getPackageArchiveInfo(f.path,PackageManager.GET_SIGNING_CERTIFICATES)!!

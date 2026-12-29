@@ -18,5 +18,5 @@
 <script>fetch('release.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{
  document.querySelector('#hash').textContent=m.sha256
  document.querySelector('#size').textContent=(m.size/1048576).toFixed(1)+' MiB · '+m.size+' bájt'
- document.querySelector('#download').href='https://github.com/ae6820dc/9062/releases/download/6590b-'+Number(m.build??m.code)+'/browser.apk'
+ document.querySelector('#download').href='https://github.com/ae6820dc/9062/releases/download/6590b-'+Number(m.code)+'/browser.apk'
 })</script></html>
