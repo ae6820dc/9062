@@ -1,0 +1,102 @@
+name: Publish portable Windows packages
+on:
+  push:
+    branches: ['publish-portable-1.1.2.0']
+    paths: ['.github/workflows/publish-portable-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-portable-6590b-windows-v1.1.2.0
+  cancel-in-progress: false
+jobs:
+  portable:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: 6590b-windows-v1.1.2.0
+      APP: 6590B
+    steps:
+      - name: Download verified original release archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p original
+          gh release download "$TAG" --pattern "6590B-x64.zip" --dir original
+          echo "58f8e778602fac83f7265999dd819773f36f2e0ebe8ea2430d3a6b3f7a97b856  original/6590B-x64.zip" | sha256sum --check
+          gh release download "$TAG" --pattern "6590B-arm64.zip" --dir original
+          echo "42c31b45a63a8ccbc2312104988f27cd59a6c691678d17cfe1c4221ccf3212e6  original/6590B-arm64.zip" | sha256sum --check
+      - name: Extract unchanged application payloads and validate PE architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import io, os, struct, zipfile, pathlib, hashlib
+          app = os.environ["APP"]
+          excluded = {"appxmanifest.xml", "appxblockmap.xml", "appxsignature.p7x", "[content_types].xml", "appxmetadata"}
+          for arch, expected in (("x64", 0x8664), ("arm64", 0xaa64)):
+              root = pathlib.Path(f"{app}-portable-{arch}")
+              with zipfile.ZipFile(f"original/{app}-{arch}.zip") as outer:
+                  names = [name for name in outer.namelist() if pathlib.PurePosixPath(name).name.lower() == f"{app}-{arch}.msix".lower()]
+                  assert len(names) == 1, names
+                  with zipfile.ZipFile(io.BytesIO(outer.read(names[0]))) as msix:
+                      assert msix.testzip() is None
+                      for item in msix.infolist():
+                          relative = pathlib.PurePosixPath(item.filename)
+                          assert not relative.is_absolute() and ".." not in relative.parts and "\\" not in item.filename
+                          if relative.parts[0].lower() in excluded:
+                              continue
+                          msix.extract(item, root)
+              for required in ("Desktop.exe", "Desktop.dll", "Desktop.runtimeconfig.json", "coreclr.dll"):
+                  assert (root / required).is_file(), required
+              data = (root / "Desktop.exe").read_bytes()
+              assert data[:2] == b"MZ"
+              offset = struct.unpack_from("<I", data, 0x3c)[0]
+              assert data[offset:offset+4] == b"PE\x00\x00"
+              assert struct.unpack_from("<H", data, offset+4)[0] == expected
+              (root / "START-HERE.txt").write_text(f"{app} Windows portable ({arch})\nExtract the entire ZIP into a writable folder and double-click Desktop.exe. Keep all files together. No MSIX installation is needed. Microsoft Edge WebView2 Runtime must be installed. Settings and documents may be stored in your Windows user profile. This is an unsigned application.\n", encoding="utf-8")
+              out = root.with_suffix(".zip")
+              with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+                  for f in sorted(root.rglob("*")):
+                      if f.is_file():
+                          archive.write(f, f.relative_to(root))
+              with zipfile.ZipFile(out) as archive:
+                  assert archive.testzip() is None
+                  assert archive.read("Desktop.exe") == data
+              print(f"{arch} PE architecture verified; {out}: {out.stat().st_size} bytes")
+          PY
+      - name: Smoke test unpackaged x64 executable on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $folder = (Resolve-Path "$env:APP-portable-x64").Path
+          $p = Start-Process -FilePath (Join-Path $folder 'Desktop.exe') -WorkingDirectory $folder -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(30)
+            do {
+              Start-Sleep -Seconds 2
+              $p.Refresh()
+              if ($p.HasExited) { throw "Portable application exited: $($p.ExitCode)" }
+            } while ($p.MainWindowHandle -eq 0 -and (Get-Date) -lt $deadline)
+            if ($p.MainWindowHandle -eq 0) { throw 'No application window appeared' }
+            Write-Host "Portable application window opened; process ID $($p.Id)"
+          } finally {
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
+      - name: Add portable archives without replacing existing release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum "$APP-portable-x64.zip" "$APP-portable-arm64.zip" > SHA256SUMS-portable.txt
+          gh release upload "$TAG" "$APP-portable-x64.zip" "$APP-portable-arm64.zip" SHA256SUMS-portable.txt
+      - name: Verify public downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p verified
+          for arch in x64 arm64; do
+            curl --fail --silent --show-error --location --retry 3 "https://github.com/$GH_REPO/releases/download/$TAG/$APP-portable-$arch.zip" -o "verified/$APP-portable-$arch.zip"
+          done
+          cd verified
+          sha256sum --check ../SHA256SUMS-portable.txt
