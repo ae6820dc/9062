@@ -8,7 +8,6 @@ import android.graphics.*
 import android.net.*
 import android.os.*
 import android.provider.Settings
-import android.speech.tts.TextToSpeech
 import android.view.*
 import android.widget.*
 import org.json.*
@@ -57,7 +56,6 @@ class Main:Activity(){
     val tab get()=current!!
     var reading=false
     var fullscreen=false
-    var tts:TextToSpeech?=null
     val pinLock by lazy{PinLock(this)}
     var restoring=false
     var transferBusy=false
@@ -319,7 +317,6 @@ class Main:Activity(){
         if(db.yes(K.Bottom))root.addView(bar)
         setContentView(root)
         File(cacheDir,"images").listFiles()?.filter{it.lastModified()<System.currentTimeMillis()-3600000}?.forEach{it.delete()}
-        tts=TextToSpeech(this){if(it==TextToSpeech.SUCCESS)voice()}
         val controller=engine.webExtensionController
         controller.ensureBuiltIn("resource://android/assets/reader/","reader@6590b.hu").accept({ e->
             if(e!=null)controller.setAllowedInPrivateBrowsing(e,true).accept({install(it?:e)},{install(e)})
@@ -528,7 +525,6 @@ class Main:Activity(){
         pinLock.dismiss()
         transferDialog?.dismiss()
         handler.removeCallbacksAndMessages(null)
-        tts?.shutdown()
         if(ready){web.releaseSession();tabs.forEach{it.s.close()}}
         super.onDestroy()
     }
@@ -591,7 +587,6 @@ class Main:Activity(){
                                     db[K.Position]=JSONArray(rows.takeLast(250))
                                     db[K.Count]=(db[K.Count].toLongOrNull()?:0)+1
                                 }
-                                if(db.yes(K.Speak))tts?.speak(message.getString("word"),TextToSpeech.QUEUE_FLUSH,null,"6590B")
                             }
                         }
                     }
@@ -603,7 +598,6 @@ class Main:Activity(){
         if(cmd!="html"){
             reading=cmd=="start"&&tab.port!=null
             play.text=if(reading)"Ⅱ" else "▶"
-            if(!reading)tts?.stop()
         }
         if(tab.port==null){if(cmd!="stop")toast(l("Az oldal nem érhető el az olvasó számára.","Reader unavailable on this page."));return}
         if(cmd=="mode")tab.readerMode=!tab.readerMode
@@ -618,24 +612,16 @@ class Main:Activity(){
             .put("speed",db[K.WPM].toIntOrNull()?:120).put("i",tab.position)
             .put("resume",samePage&&!restart)
         runCatching{tab.port?.postMessage(payload)}.onFailure{
-            if(cmd!="html"){reading=false;play.text="▶";tts?.stop()}
+            if(cmd!="html"){reading=false;play.text="▶"}
         }
-    }
-    fun voice(){
-        tts?.setSpeechRate(db[K.Rate].toFloatOrNull()?:1f)
-        tts?.voices?.firstOrNull{it.name==db[K.Voice]&&!it.isNetworkConnectionRequired}?.let{tts?.voice=it}
     }
     fun readerMenu(){
         menu("Visual Reader · "+db[K.Count].ifEmpty{"0"}+" "+l("szó","words"),listOf(
-            l("Olvasó mód","Reader mode"),"WPM · "+db[K.WPM].ifEmpty{"120"},flag(K.Speak)+" TTS",l("Beszédsebesség","Speech rate"),l("Hang","Voice"),l("Elejéről","Restart")
+            l("Olvasó mód","Reader mode"),"WPM · "+db[K.WPM].ifEmpty{"120"},l("Elejéről","Restart")
         )){when(it){
             0->reader("mode")
             1->ask("WPM ≥ 10",db[K.WPM].ifEmpty{"120"}){db[K.WPM]=(it.toIntOrNull()?:120).coerceIn(10,1200)}
-            2->toggle(K.Speak)
-            3->ask("0.2 – 4",db[K.Rate]){db[K.Rate]=(it.toFloatOrNull()?:1f).coerceIn(.2f,4f);voice()}
-            4->{val voices=tts?.voices?.filterNot{it.isNetworkConnectionRequired}?.map{it.name}.orEmpty()
-                if(voices.isEmpty())toast("—") else menu("TTS",voices){db[K.Voice]=voices[it];voice()}}
-            5->{tab.position=0;db[K.Position]=JSONArray(db.rows(K.Position).filterNot{it.optString(0)==tab.url});reader("start",restart=true)}
+            2->{tab.position=0;db[K.Position]=JSONArray(db.rows(K.Position).filterNot{it.optString(0)==tab.url});reader("start",restart=true)}
         }}
     }
     fun policy(){
