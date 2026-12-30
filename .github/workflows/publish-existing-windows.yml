@@ -1,0 +1,50 @@
+name: Publish existing Windows packages
+on:
+  push:
+    branches: ['publish-windows-1.1.2.0']
+    paths: ['.github/workflows/publish-existing-windows.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-6590b-windows-v1.1.2.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: 6590b-windows-v1.1.2.0
+    steps:
+      - name: Download and verify the original artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --method GET "repos/$GH_REPO/actions/artifacts/18230110738/zip" > "6590B-x64.zip"
+          echo "58f8e778602fac83f7265999dd819773f36f2e0ebe8ea2430d3a6b3f7a97b856  6590B-x64.zip" | sha256sum --check
+          unzip -tq "6590B-x64.zip"
+          gh api --method GET "repos/$GH_REPO/actions/artifacts/18230266491/zip" > "6590B-arm64.zip"
+          echo "42c31b45a63a8ccbc2312104988f27cd59a6c691678d17cfe1c4221ccf3212e6  6590B-arm64.zip" | sha256sum --check
+          unzip -tq "6590B-arm64.zip"
+          sha256sum "6590B-x64.zip" "6590B-arm64.zip" > SHA256SUMS.txt
+      - name: Create and publish release without rebuilding
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite it."
+            exit 1
+          fi
+          gh release create "$TAG" --target "431a7b07d33aaf24d5a0b285c81c46d546ca8189" --draft --latest=false --title "6590B Windows 1.1.2.0" --notes "Original Windows x64 and ARM64 build archives. Extract the appropriate ZIP and follow the included installation instructions. No application changes or rebuild. SHA-256 checksums included." "6590B-x64.zip" "6590B-arm64.zip" SHA256SUMS.txt
+          gh release view "$TAG" --json assets --jq '.assets[] | [.name,.size] | @tsv'
+          gh release edit "$TAG" --draft=false --latest=false
+      - name: Verify the public download URLs and archive checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 "https://github.com/$GH_REPO/releases/download/$TAG/6590B-x64.zip" -o "/tmp/6590B-x64.zip"
+          echo "58f8e778602fac83f7265999dd819773f36f2e0ebe8ea2430d3a6b3f7a97b856  /tmp/6590B-x64.zip" | sha256sum --check
+          curl --fail --silent --show-error --location --retry 3 "https://github.com/$GH_REPO/releases/download/$TAG/6590B-arm64.zip" -o "/tmp/6590B-arm64.zip"
+          echo "42c31b45a63a8ccbc2312104988f27cd59a6c691678d17cfe1c4221ccf3212e6  /tmp/6590B-arm64.zip" | sha256sum --check
