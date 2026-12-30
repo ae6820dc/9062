@@ -17,7 +17,7 @@ partial class Desktop
         public string Home {get;set;} = "about:blank";
         public string Search {get;set;} = "https://duckduckgo.com/?q=%s";
         public int Speed {get;set;} = 240;
-        public bool Voice {get;set;}
+        public Dictionary<string,List<string>> MarkFolders {get;set;} = new();
         public bool Bottom {get;set;}
         public bool Restore {get;set;} = true;
         public bool Ads {get;set;} = true;
@@ -102,7 +102,7 @@ partial class Desktop
             welcome.Controls.Add(button);
         }
         Welcome(L("Keresés vagy webcím","Search or enter URL"),()=>address.Focus());
-        Welcome("★  "+L("Könyvjelzők","Bookmarks"),()=>Library(data.Marks));
+        Welcome("★  "+L("Könyvjelzők","Bookmarks"),ManageMarks);
         Welcome("◈  "+L("Új privát fül","New private tab"),()=>New(true));
         play=Add("▶",48,()=>Read(page.Reading?"stop":"start"));
         play.Height=48;
@@ -270,7 +270,27 @@ partial class Desktop
     }
     void Mark()
     {
-        if(Http(page.Url)&&!data.Marks.Contains(page.Url))data.Marks.Add(page.Url);
+        if(!Http(page.Url))return;
+        using var dialog=new Form{Text=L("Mappa","Folder"),StartPosition=FormStartPosition.CenterParent,
+            FormBorderStyle=FormBorderStyle.FixedDialog,ClientSize=new Size(370,132),MinimizeBox=false,MaximizeBox=false,ShowInTaskbar=false};
+        var label=new Label{Text=L("Válasszon mappát, vagy írjon be új nevet:","Choose a folder or enter a new name:"),AutoSize=true,Location=new Point(12,12)};
+        var folders=new ComboBox{Location=new Point(12,40),Width=346,DropDownStyle=ComboBoxStyle.DropDown};
+        folders.Items.Add("");
+        folders.Items.AddRange(data.MarkFolders.Keys.OrderBy(n=>n,StringComparer.CurrentCultureIgnoreCase).Cast<object>().ToArray());
+        var ok=new Button{Text=L("Mentés","Save"),DialogResult=DialogResult.OK,Location=new Point(192,84),Width=80};
+        var cancel=new Button{Text=L("Mégse","Cancel"),DialogResult=DialogResult.Cancel,Location=new Point(278,84),Width=80};
+        dialog.Controls.AddRange(new Control[]{label,folders,ok,cancel});
+        dialog.AcceptButton=ok;dialog.CancelButton=cancel;
+        if(dialog.ShowDialog(this)!=DialogResult.OK)return;
+        var name=folders.Text.Trim();
+        var rows=data.Marks;
+        if(name.Length>0){
+            if(!data.MarkFolders.TryGetValue(name,out rows)){
+                rows=new List<string>();
+                data.MarkFolders[name]=rows;
+            }
+        }
+        if(!rows.Contains(page.Url))rows.Add(page.Url);
         Save();
     }
     string Input(string label,string value) => Microsoft.VisualBasic.Interaction.InputBox(label,Title,value);
@@ -286,6 +306,7 @@ partial class Desktop
             (Flag(data.Https)+"HTTPS",()=>data.Https=!data.Https),
             (Flag(data.JS)+"JavaScript",()=>{data.JS=!data.JS;foreach(var t in pages)t.CoreWebView2.Settings.IsScriptEnabled=data.JS;}),
             ("Magyar / English",()=>{data.English=!data.English;MessageBox.Show(L("Indítsa újra az alkalmazást.","Restart the application."));}),
+            (L("Névjegy","About"),About),
             (L("Böngészési adatok törlése","Clear browsing data"),async ()=>{
                 if(MessageBox.Show(L("Előzmények, sütik és webhelyadatok törlése?","Delete history, cookies and site data?"),Title,MessageBoxButtons.YesNo)==DialogResult.Yes){
                     data.History.Clear();closed.Clear();Save();
@@ -295,9 +316,19 @@ partial class Desktop
     }
     void ManageMarks()
     {
-        MenuItems((L("Könyvjelzők","Bookmarks"),()=>Library(data.Marks)),
-            (L("Törlés","Delete"),()=>MenuItems(data.Marks.Select<string,(string,Action)>(s=>(s[..Math.Min(s.Length,90)],()=>data.Marks.Remove(s))).ToArray())));
+        var items=new List<(string,Action)>{(L("Mappa nélkül","Without folder"),()=>ManageFolder(data.Marks))};
+        foreach(var folder in data.MarkFolders.OrderBy(x=>x.Key,StringComparer.CurrentCultureIgnoreCase))
+            items.Add(("📁 "+folder.Key,()=>ManageFolder(folder.Value)));
+        MenuItems(items.ToArray());
     }
+    void ManageFolder(List<string> rows)
+    {
+        if(rows.Count==0){MessageBox.Show(L("Üres","Empty"),Title);return;}
+        MenuItems(rows.Select<string,(string,Action)>(url=>(url[..Math.Min(url.Length,90)],()=>MenuItems(
+            (L("Megnyitás","Open"),()=>Navigate(url)),
+            (L("Törlés","Delete"),()=>{rows.Remove(url);Save();})))).ToArray());
+    }
+    void About()=>MessageBox.Show($"{Title}\nProgram ID · {ProgramId}\nStorage key · {StorageKey}\nMicrosoft Edge WebView2",L("Névjegy","About"),MessageBoxButtons.OK,MessageBoxIcon.Information);
     void More()=>MenuItems(
         (L("Előre","Forward"),()=>Web.GoForward()),
         (L("Kezdőlap","Home"),()=>Navigate(data.Home)),
@@ -324,8 +355,7 @@ partial class Desktop
     void Reader()=>MenuItems(
         ("▶ / Ⅱ",()=>Read(page.Reading?"stop":"start")),
         (L("Olvasó mód","Reader mode"),()=>Read("mode")),
-        (data.Speed+" WPM",()=>{if(int.TryParse(Input("WPM",data.Speed.ToString()),out int n))data.Speed=Math.Clamp(n,30,1200);}),
-        ((data.Voice?"✓ ":"○ ")+L("Felolvasás","Read aloud"),()=>data.Voice=!data.Voice));
+        (data.Speed+" WPM",()=>{if(int.TryParse(Input("WPM",data.Speed.ToString()),out int n))data.Speed=Math.Clamp(n,30,1200);}));
     async void Read(string cmd)
     {
         if(!Http(page.Url))return;
@@ -334,7 +364,7 @@ partial class Desktop
         play.Text=t.Reading?"Ⅱ":"▶";
         string LoadAsset(string name)=>File.ReadAllText(Path.Combine(AppContext.BaseDirectory,name));
         string js=LoadAsset("Bridge.js").Replace("/* READER */",LoadAsset("reader/detect.js")+";\n"+LoadAsset("reader/reader.js")+";");
-        try{await t.ExecuteScriptAsync(js+$"\nwindow.__visual6590('{cmd}',{data.Speed},{JsonSerializer.Serialize(data.Voice)});");}
+        try{await t.ExecuteScriptAsync(js+$"\nwindow.__visual6590('{cmd}',{data.Speed});");}
         catch(InvalidOperationException){t.Reading=false;}
     }
     bool AppKey(Keys key)
