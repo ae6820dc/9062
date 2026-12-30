@@ -1,0 +1,93 @@
+name: Publish 6590B Windows 1.1.3.0
+on:
+  push:
+    branches: ['publish-windows-1.1.3.0']
+    paths: ['.github/workflows/publish-windows-1.1.3.0.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-6590b-1.1.3.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: 6590b-windows-v1.1.3.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 79ef1c1d5b9dfaa36c0a17e1ae1e390c30d5d1f0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build x64 and ARM64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          ./browser/windows/1/1/build.ps1 -Arch x64 -Version 1.1.3.0
+          ./browser/windows/1/1/build.ps1 -Arch arm64 -Version 1.1.3.0
+      - name: Validate executable architectures and create archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib, zipfile, struct
+          base = pathlib.Path("browser/windows/1/1/out")
+          for arch, machine in [("x64",0x8664),("arm64",0xaa64)]:
+              root=base/arch
+              data=(root/"Desktop.exe").read_bytes()
+              offset=struct.unpack_from("<I",data,0x3c)[0]
+              assert data[offset:offset+4]==b"PE\x00\x00"
+              assert struct.unpack_from("<H",data,offset+4)[0]==machine
+              assert (root/"Desktop.dll").is_file()
+              assert (root/"reader"/"reader.js").is_file()
+              assert "speechSynthesis" not in (root/"Bridge.js").read_text(encoding="utf-8")
+              (root/"START-HERE.txt").write_text("Extract all files and launch Desktop.exe. Requires Microsoft Edge WebView2 Runtime. No MSIX installation is needed. The executable is unsigned.\n",encoding="utf-8")
+              with zipfile.ZipFile(f"6590B-portable-{arch}.zip","w",zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+                  for f in root.rglob("*"):
+                      if f.is_file() and f.name not in ("AppxManifest.xml","Desktop.pdb"):
+                          z.write(f,f.relative_to(root))
+              with zipfile.ZipFile(f"6590B-{arch}.zip","w",zipfile.ZIP_STORED) as z:
+                  z.write(base/f"6590B-{arch}.msix",f"6590B-{arch}.msix")
+              for fname in [f"6590B-portable-{arch}.zip",f"6590B-{arch}.zip"]:
+                  with zipfile.ZipFile(fname) as z: assert z.testzip() is None
+              print(f"Verified {arch} packages")
+          PY
+      - name: Smoke test portable x64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Expand-Archive -Path 6590B-portable-x64.zip -DestinationPath smoke
+          $folder=(Resolve-Path smoke).Path
+          $p=Start-Process -FilePath (Join-Path $folder Desktop.exe) -WorkingDirectory $folder -PassThru
+          try {
+            $deadline=(Get-Date).AddSeconds(30)
+            do {
+              Start-Sleep -Seconds 2
+              $p.Refresh()
+              if ($p.HasExited) {throw "Application exited: $($p.ExitCode)"}
+            } while ($p.MainWindowHandle -eq 0 -and (Get-Date) -lt $deadline)
+            if ($p.MainWindowHandle -eq 0) {throw "No application window"}
+            Write-Host "Portable application window opened"
+          } finally {
+            if (!$p.HasExited) {Stop-Process -Id $p.Id -Force}
+          }
+      - name: Publish new release
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum 6590B-*.zip > SHA256SUMS.txt
+          gh release create "$TAG" --target "79ef1c1d5b9dfaa36c0a17e1ae1e390c30d5d1f0" --latest=false --title "6590B Windows 1.1.3.0" --notes "About with Program ID and storage key; bookmark folder selection; visual-only reader. Existing bookmarks and storage IDs retained. Portable ZIP: extract all files and run Desktop.exe." 6590B-*.zip SHA256SUMS.txt
+      - name: Verify public downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir verified
+          for f in 6590B-*.zip; do
+            curl --fail --silent --show-error --location --retry 3 "https://github.com/$GH_REPO/releases/download/$TAG/$f" -o "verified/$f"
+          done
+          cd verified
+          sha256sum --check ../SHA256SUMS.txt
