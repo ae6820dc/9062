@@ -19,4 +19,7 @@
   <Target Name="WinFormsOnly" BeforeTargets="ResolveAssemblyReferences">
     <ItemGroup><Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'"/></ItemGroup>
   </Target>
+  <ItemGroup Condition="'$(StartupObject)' == 'WindowsCheck'">
+    <Compile Include="WindowsCheck.cs.txt" />
+  </ItemGroup>
 </Project>

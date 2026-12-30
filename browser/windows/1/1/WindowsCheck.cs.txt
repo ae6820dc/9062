@@ -1,0 +1,57 @@
+using Microsoft.Web.WebView2.WinForms;
+
+partial class Desktop
+{
+    internal static async Task WaitFor(Func<Task<bool>> condition)
+    {
+        for(int i=0;i<150;i++){
+            if(await condition())return;
+            await Task.Delay(100);
+        }
+        throw new TimeoutException("WebView2 state not reached");
+    }
+
+    internal async Task Verify(bool restart)
+    {
+        await WaitFor(()=>Task.FromResult(initialized));
+        Shortcut(Keys.F11);
+        if(!full)throw new Exception("F11");
+        Shortcut(Keys.Escape);
+        if(full)throw new Exception("Escape");
+        Size=new Size(650,600);
+        if(restart){
+            if(pages.Count!=1 || !data.Marks.Contains("https://example.org/") || data.Speed!=211)
+                throw new Exception("DPAPI restore");
+            return;
+        }
+        data.Speed=211;
+        data.Marks.Add("https://example.org/");
+        await Open("about:blank",true,true);
+        if(!Web.Profile.IsInPrivateModeEnabled)throw new Exception("private profile");
+        Save();
+
+    }
+}
+
+class WindowsCheck
+{
+    [STAThread]
+    static int Main(string[] args)
+    {
+        ApplicationConfiguration.Initialize();
+        var result=1;
+        using var form=new Desktop();
+        form.Shown+=async (_,_)=>{
+            try
+            {
+                await form.Verify(args[0]=="restore");
+                Console.WriteLine($"PASS Windows WebView2 {args[0]}");
+                result=0;
+            }
+            catch(Exception e){Console.Error.WriteLine(e);}
+            finally{form.Close();}
+        };
+        Application.Run(form);
+        return result;
+    }
+}

@@ -36,3 +36,15 @@ jobs:
           name: 6590B-${{ matrix.arch }}
           path: browser/windows/1/1/out/*.msix
           if-no-files-found: error
+      - name: Test WebView2 persistence on Windows
+        if: matrix.arch == 'x64'
+        timeout-minutes: 4
+        working-directory: browser/windows/1/1
+        shell: pwsh
+        run: |
+          dotnet publish Desktop.csproj -r win-x64 -c Release --self-contained true -p:StartupObject=WindowsCheck -p:OutputType=Exe -p:DisableWinExeOutputInference=true -o "$env:RUNNER_TEMP/check"
+          if ($LASTEXITCODE) { throw "test build" }
+          foreach ($phase in "write","restore") {
+            & "$env:RUNNER_TEMP/check/Desktop.exe" $phase
+            if ($LASTEXITCODE) { throw "WebView2 $phase" }
+          }

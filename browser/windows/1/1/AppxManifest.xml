@@ -17,7 +17,7 @@
     <Application Id="Desktop" Executable="Desktop.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements DisplayName="6590B" Description="6590B" BackgroundColor="#102239"
         Square150x150Logo="Logo150.png" Square44x44Logo="Logo44.png">
-        <uap:DefaultTile Square310x310Logo="Logo310.png"/>
+        <uap:DefaultTile Wide310x150Logo="LogoWide.png" Square310x310Logo="Logo310.png"/>
       </uap:VisualElements>
     </Application>
   </Applications>
