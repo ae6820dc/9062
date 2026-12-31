@@ -49,6 +49,7 @@
     </section>
     <div class="controls">
       <button class="primary" id="toggle" type="button" aria-pressed="false">Diktálás indítása</button>
+      <button id="copy" type="button" disabled>Másolás</button>
       <button id="save" type="button" disabled>Mentés HTML-be</button>
       <button id="import" type="button" disabled>HTML importálása</button>
       <input id="import-file" type="file" accept=".html,.htm,text/html" hidden>
@@ -64,7 +65,7 @@
     const STORAGE_KEY = 'f4193ac760e2bd58';
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const el = id => document.getElementById(id);
-    const ui = { preview:el('preview'),final:el('final'),interim:el('interim'),count:el('count'),autosave:el('autosave'),toggle:el('toggle'),save:el('save'),import:el('import'),file:el('import-file'),clear:el('clear'),status:el('status') };
+    const ui = { preview:el('preview'),final:el('final'),interim:el('interim'),count:el('count'),autosave:el('autosave'),toggle:el('toggle'),copy:el('copy'),save:el('save'),import:el('import'),file:el('import-file'),clear:el('clear'),status:el('status') };
     let confirmed='', draft='', intended=false, active=null, stopping=false, terminal='', restartTimer=null, rapidEnds=0;
     const IMPORT_LIMIT=16*1024*1024;
     let importing=false;
@@ -203,6 +204,7 @@
       ui.toggle.textContent=stopping?'Leállítás…':intended?'Diktálás leállítása':'Diktálás indítása';
       ui.toggle.setAttribute('aria-pressed',String(intended));
       ui.toggle.disabled=!Recognition||stopping||restoring||importing;
+      ui.copy.disabled=!entire||restoring||importing;
       ui.save.disabled=!confirmed||intended||stopping||restoring||importing;
       ui.import.disabled=intended||stopping||restoring||importing;
       ui.clear.disabled=!entire||intended||stopping||restoring||importing;
@@ -321,6 +323,27 @@
         '<footer>Mentve: '+escapeText(savedAt)+'<br>Program ID: '+PROGRAM_ID+'</footer>'+
         '<script>(function(){const button=document.getElementById("copy"),note=document.getElementById("note"),status=document.getElementById("message");button.onclick=async()=>{const text=note.textContent;try{if(navigator.clipboard){await navigator.clipboard.writeText(text);status.textContent="Kimásolva.";return;}}catch{}const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");field.style.cssText="position:fixed;left:0;top:0;opacity:0";document.body.append(field);field.focus();field.select();field.setSelectionRange(0,field.value.length);let ok=false;try{ok=document.execCommand("copy");}catch{}field.remove();if(ok){status.textContent="Kimásolva.";button.focus();}else{const range=document.createRange();range.selectNodeContents(note);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent="A szöveg kijelölve. Válaszd a Másolás parancsot.";}};})();</scr'+'ipt></body></html>';
     }
+
+    ui.copy.onclick=async()=>{
+      const text=noteText();
+      if(!text)return;
+      try{
+        if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);setStatus('Kimásolva.');return;}
+      }catch{}
+      const field=document.createElement('textarea');
+      field.value=text;field.setAttribute('readonly','');
+      field.style.cssText='position:fixed;left:0;top:0;opacity:0';
+      document.body.append(field);field.focus();field.select();
+      field.setSelectionRange(0,field.value.length);
+      let ok=false;try{ok=document.execCommand('copy');}catch{}
+      field.remove();
+      if(ok){setStatus('Kimásolva.');ui.copy.focus();}
+      else{
+        const range=document.createRange();range.selectNodeContents(ui.preview);
+        const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+        setStatus('A szöveg kijelölve. Válaszd a Másolás parancsot.');
+      }
+    };
     ui.save.onclick=()=>{
       if(!confirmed||intended||stopping||importing)return;
       const time=Date.now(),name=Math.floor(time/1000)+'.html';
